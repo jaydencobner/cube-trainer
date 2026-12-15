@@ -8,7 +8,7 @@ if (params.has("trainer")) {
   for (const method of methods) {
     const dropdown = document.createElement("details");
     dropdown.className = "methods card";
-    dropdown.open = params.get("method") === method.id;
+    dropdown.open = (params.get("method") === "4lll" ? "fundamentals" : params.get("method")) === method.id;
     const summary = document.createElement("summary");
     summary.textContent = method.title;
     dropdown.append(summary);

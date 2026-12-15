@@ -6,7 +6,7 @@ const chart = progressChart(get("chart"), get("readout"));
 const palette = cubePalette.colours;
 let rows = [], request;
 for (const t of trainers) get("trainer").add(new Option(t.id.toUpperCase(), t.id));
-get("trainer").value = "ep";
+get("trainer").value = "pll";
 
 
 function render() {

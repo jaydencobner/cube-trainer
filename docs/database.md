@@ -6,7 +6,7 @@ The unit of recognition history is **one presented question**. An incorrect answ
 
 ## What a chart needs
 
-For “How is my Ua recognition changing for each top colour?”, select one account, 4LLL, EP and Ua. Order eligible attempts independently within each top colour. Each point in [the worked query](ua-by-colour.sql) is the median of the latest 50 correct, uninterrupted responses of that colour, plotted at the last attempt's presentation time. This is a rolling window, not a daily average.
+For “How is my Ua recognition changing for each top colour?”, select one account, PLL and Ua. Order eligible attempts independently within each top colour. Each point in [the worked query](ua-by-colour.sql) is the median of the latest 50 correct, uninterrupted responses of that colour, plotted at the last attempt's presentation time. This is a rolling window, not a daily average.
 
 - Keep sparse colours visible in the legend with their sample count. Do not plot a zero for missing data. The first point needs 50 samples.
 - Calculate windows **before** cutting to a display date range. Use the same timezone for date boundaries and axis labels.
@@ -54,7 +54,7 @@ A session remembers the local profile. Anyone on this trusted installation can s
 
 | Table | Fields | Keys and rules |
 |---|---|---|
-| method | id text PK, title text | Stable slug, e.g. 4lll. |
+| method | id text PK, title text | Stable slug, e.g. fundamentals. |
 | trainer | id text PK, method_id text FK, title text, kind text | Globally unique slug matching current deep links. Initial kind is recognition. |
 | trainer_revision | trainer_id text FK, revision integer, definition jsonb, source_commit text, published_at timestamptz | PK(trainer_id, revision). Immutable snapshot of the generator, labels, palette and rendering rules, with a source commit for the implementation. |
 | case_definition | trainer_id text FK, case_id text, label text, retired_at timestamptz? | PK(trainer_id, case_id). Stable case slug distinct from display text. |
@@ -62,12 +62,12 @@ A session remembers the local profile. Anyone on this trusted installation can s
 
 The JS catalogue is the authoring source. Publish a new revision only when the drill changes. Import in one transaction, reject conflicting reimports, never overwrite a published revision. Do not derive keys from array offsets. Case IDs are explicit in the trainer definitions. Use deterministic view keys based on the actual pattern within a revision. Preserve the presented answer labels in the revision.
 
-| 4LLL trainer | Proposed case IDs in current display order | Distinct views per case |
+| Original trainer | Proposed case IDs in current display order | Distinct views per case |
 |---|---|---|
 | eo | four-flip, adj-flip, opp-flip | 1, 4, 2 |
 | co | sune, antisune, h, pi, u, t, l | 4, 4, 2, 4, 4, 4, 4 |
 | cp | diag, hol, hof, hor, hob | 4, 4, 4, 4, 4 |
-| ep | h, z, ua, ub | 4, 8, 16, 16 |
+| ep (historical) | h, z, ua, ub | 4, 8, 16, 16 |
 
 This gives 19 cases and 97 views before applying top colours. CO H and EP H are separate identities. If an answer key is corrected later, retain the original judgement. Any corrected analysis must explicitly name its correction policy.
 

@@ -22,7 +22,7 @@ test("PostgreSQL storage", async t => {
 
     await t.test("repeatable setup and immutable catalogue", async () => {
       for (const [table, n] of Object.entries({
-        schema_migration: 3, trainer_revision: 12, case_definition: 4893, case_view: 77104,
+        schema_migration: 4, trainer_revision: 11, case_definition: 4889, case_view: 77060,
       })) assert.equal((await row("SELECT count(*)::int AS n FROM " + table)).n, n);
       const changed = structuredClone(methods);
       changed[0].trainers[0].title = "changed";
@@ -34,10 +34,10 @@ test("PostgreSQL storage", async t => {
     const owner = randomUUID(), other = randomUUID(), preset = randomUUID(), session = randomUUID();
     await sql(`INSERT INTO account(id,username) VALUES
       ($1,'A'),($2,'B')`, [owner, other]);
-    await sql("INSERT INTO profile VALUES ($1,$2,'ep','practice','{}',now())", [preset, owner]);
+    await sql("INSERT INTO profile VALUES ($1,$2,'pll','practice','{}',now())", [preset, owner]);
     const start = id => sql(`INSERT INTO practice_session
       (id,account_id,trainer_id,revision,profile_id,started_at,status,timezone,device_class,app_version,timing_version,settings)
-      VALUES ($1,$2,'ep',1,$3,now(),'active','UTC','desktop','test',1,
+      VALUES ($1,$2,'pll',1,$3,now(),'active','UTC','desktop','test',1,
       '{"cases":["ua","ub"],"colours":["White","Yellow"]}')`, [session, id, preset]);
 
     await t.test("preset ownership and frozen session configuration", async () => {
@@ -57,7 +57,7 @@ test("PostgreSQL storage", async t => {
       FROM generate_series(1,104) i`;
     const details = `INSERT INTO recognition(attempt_id,trainer_id,revision,case_id,view_key,
         top_colour,answer_ids,submitted_case_id,stimulus)
-      SELECT id,'ep',1,'ua',(SELECT view_key FROM case_view WHERE trainer_id='ep' AND case_id='ua' LIMIT 1),
+      SELECT id,'pll',1,'ua',(SELECT view_key FROM case_view WHERE trainer_id='pll' AND case_id='ua' LIMIT 1),
         CASE WHEN ordinal%2=1 THEN 'White' ELSE 'Yellow' END,ARRAY['ua','ub'],
         CASE WHEN ordinal=104 THEN 'ub' ELSE 'ua' END,'{}' FROM attempt`;
 
@@ -81,9 +81,9 @@ test("PostgreSQL storage", async t => {
         [["White",50],["Yellow",51],["White",52],["Yellow",53]]);
       const measurements = require("../backend/statistics.cjs");
       const { analyse } = require("../public/statistics/metrics.js");
-      const rows = await measurements(db, owner, "ep");
+      const rows = await measurements(db, owner, "pll");
       assert.equal(rows.length, 104);
-      assert.deepEqual(await measurements(db, other, "ep"), []);
+      assert.deepEqual(await measurements(db, other, "pll"), []);
       const options = { group: "colour", caseId: "ua", metric: "median", size: 50, since: 0 };
       const report = analyse(rows, options);
       assert.equal(report.answered,103);
@@ -95,7 +95,7 @@ test("PostgreSQL storage", async t => {
       assert.equal(analyse(rows,{...options,since:Date.parse(rows[101].at)}).lines[0].points.length,1);
       await sql("DELETE FROM account WHERE id=$1", [owner]);
       assert.equal((await sql("SELECT * FROM recognition")).rowCount, 0);
-      assert.equal((await row("SELECT count(*)::int AS n FROM case_view")).n, 77104);
+      assert.equal((await row("SELECT count(*)::int AS n FROM case_view")).n, 77060);
     });
   } finally {
     await sql("ROLLBACK");
@@ -119,6 +119,12 @@ test("upgrade preserves existing account IDs and separates duplicate names", asy
       VALUES ('a@example.test','Cube','fixture',now()),('b@example.test','cube','fixture',now()),
              ('c@example.test','Pending','!',NULL) RETURNING id`);
     await run("003_local_profiles.sql");
+    await db.query(`UPDATE account SET preferences =
+      '{"nicknames":{"ep":{"ua":"Old","ub":"Cycle"},"pll":{"ua":"New"}}}'`);
+    await run("004_consolidate_ep.sql");
+    const {rows:[prefs]} = await db.query("SELECT preferences FROM account LIMIT 1");
+    assert.deepEqual(prefs.preferences.nicknames.pll,{ua:"New",ub:"Cycle"});
+    assert.equal(prefs.preferences.nicknames.ep.ua,"Old");
     const after = await db.query("SELECT id,username FROM account WHERE username IS NOT NULL");
     assert.deepEqual(after.rows.map(r => r.id).sort(),before.rows.slice(0,2).map(r => r.id).sort());
     assert.deepEqual(after.rows.map(r => r.username.toLowerCase()).sort(),["cube","cube-2"]);

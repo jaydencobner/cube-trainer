@@ -82,11 +82,6 @@ const lessons = {
     cue: "C = same, O = opposite, A = adjacent. Read straight (s) unless both pairs are A.",
     read: readBH,
   },
-  ep: {
-    lead: "Start with the BH name. Are the first and last letters the same?",
-    cue: "Same ends → solved, H or Z. Different ends → Ua or Ub. Check the middle letter next.",
-    read: readEP,
-  },
 };
 
 let fullCases;

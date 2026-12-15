@@ -7,7 +7,7 @@ npm ci
 npm start
 ```
 
-Open [Cube Trainer](http://127.0.0.1:8000/) and choose **4LLL**. Stop the server with Ctrl+C.
+Open [Cube Trainer](http://127.0.0.1:8000/) and choose **Fundamentals**. Stop the server with Ctrl+C.
 Use `npm run dev` for automatic server restarts during development.
 To change the port in PowerShell, set `$env:PORT = "8080"` before starting.
 
@@ -63,7 +63,7 @@ The Node server serves browser files from `public/`. Keep secrets, SQL, tests an
 | `backend/` | Server, API, accounts, tracking and database migrations |
 | `tests/` | Browser logic, HTTP and PostgreSQL tests |
 
-For another screen, add its HTML, page script, styles and navigation link. The server discovers public HTML, JS and CSS by path. For another recognition drill within 4LLL, extend `public/trainers/4lll.js` and run `npm run db:setup`. Method links expand the dropdown on the homepage. Trainer links open the selected drill.
+For another screen, add its HTML, page script, styles and navigation link. The server discovers public HTML, JS and CSS by path. For another recognition drill within Fundamentals, extend `public/trainers/fundamentals.js` and run `npm run db:setup`. Method links expand the dropdown on the homepage. Trainer links open the selected drill.
 
 ## Local API
 
@@ -104,7 +104,7 @@ Old credential values remain in PostgreSQL but the app no longer reads them.
 
 ## Statistics
 
-Sign in, open Statistics and select EP, Ua, Top colour and Median time.
+Sign in, open Statistics and select PLL, Ua, Top colour and Median time.
 Choose 50 for an independent rolling median of the most recent 50 correct responses per colour.
 Use Individual attempts for short histories. The period limits display dates and summary totals.
 Windows can include earlier attempts. Times exclude mistakes, accuracy includes them, and both
@@ -115,8 +115,7 @@ for one trainer. Filtering and aggregation run in the browser.
 
 Run `npm run db:setup` after updating to register BH. Choose Fundamentals → BH.
 The labels follow the [ZBTrain edge notation](https://zbtrain.vercel.app/guide/case-names.html).
-BH asks for the four-sticker pattern, including CsC. EP asks for the corresponding
-permutation with the corners solved and omits CsC. Its prerequisite link is optional.
+BH asks for the four-sticker pattern, including CsC. Choose Advanced last layer → PLL → Corners solved to practise H, Z, Ua and Ub. PLL statistics include earlier EP attempts.
 Use 1 through 9, 0, - and = in displayed order, or select a mirror pair to drill it alone.
 
 ## Unraid with Docker Compose

@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const {methods} = require("../public/trainers/catalogue.js");
 const {collPairs} = require("../public/trainers/advanced.js");
 const {createLastLayer} = require("../public/trainers/last-layer.js");
-const [,coll,zb] = methods[2].trainers;
-const engine = createLastLayer(coll,methods[1].trainers[1],collPairs);
+const [,coll,zb] = methods[1].trainers;
+const engine = createLastLayer(coll,methods[0].trainers.find(t => t.id === "bh"),collPairs);
 
 function permutations(xs) {
   if (!xs.length) return [[]];
@@ -76,7 +76,7 @@ for (const item of zb.cases) {
 assert.equal(ids.size,493);
 
 // Project the engine's visible stickers onto the OLL top colour mask.
-const ollTrainer = methods[2].trainers.find(t => t.id === "oll");
+const ollTrainer = methods[1].trainers.find(t => t.id === "oll");
 const lookup = new Map();
 for (const co of twists) for (const eo of flips) {
   const state = {co,eo,cp:[0,1,2,3],ep:[0,1,2,3]};
@@ -103,7 +103,7 @@ assert.equal(ollKeys.size,57);
 
 // Decode only the painted stickers, including hidden back/left flips.
 const {stickerColours,cubePalette} = require("../public/trainers/catalogue.js");
-const oc = methods[2].trainers.find(t => t.id === "ollcp");
+const oc = methods[1].trainers.find(t => t.id === "ollcp");
 assert.equal(oc.groups.length,58);
 assert.equal(oc.cases.length,331);
 assert.equal(new Set(oc.cases.map(c=>c.id)).size,331);
@@ -130,8 +130,8 @@ assert.equal(images.size,5180);
 
 // Check every rendered 1LLL view against its OLLCP and BH projections.
 const {read1LLL} = require("../public/trainers/1lll.js");
-const one = methods[2].trainers.find(t => t.id === "1lll");
-const bh = methods[1].trainers.find(t => t.id === "bh");
+const one = methods[1].trainers.find(t => t.id === "1lll");
+const bh = methods[0].trainers.find(t => t.id === "bh");
 const parents = new Map(oc.cases.map(c => [c.name,new Set(c.views.map(v=>v.join()))]));
 const known = new Map(zb.cases.map(c => [engine.readZBLL(c.views[0]).ids.full,c.id]));
 assert.equal(one.groups.length,332);

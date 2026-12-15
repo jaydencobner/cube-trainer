@@ -64,6 +64,10 @@ const nicknameTrainers = methods.flatMap(m => m.trainers);
 const picker = el("nickname-trainer");
 const nicknameForm = el("nickname-form");
 const query = new URLSearchParams(location.search);
+if (query.get("trainer") === "ep") {
+  query.set("trainer","pll");
+  query.set("group","Solved");
+}
 const requested = query.get("trainer");
 for (const t of nicknameTrainers) picker.add(new Option(t.id.toUpperCase() + " · " + t.title,t.id));
 if (nicknameTrainers.some(t => t.id === requested)) picker.value = requested;

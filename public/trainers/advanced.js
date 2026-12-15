@@ -101,7 +101,7 @@ function advancedLastLayer(bh) {
     }),
   };
   const generate = typeof module === "undefined" ? buildZBLL : require("./zbll.js").buildZBLL;
-  const oll = typeof module === "undefined" ? buildOLL(fourLLL) : require("./oll.js").buildOLL(require("./4lll.js"));
+  const oll = typeof module === "undefined" ? buildOLL(fundamentals) : require("./oll.js").buildOLL(require("./fundamentals.js"));
   const engine = typeof module === "undefined" ? createLastLayer : require("./last-layer.js").createLastLayer;
   const makeCP = typeof module === "undefined" ? buildOLLCP : require("./ollcp.js");
   const codes = typeof module === "undefined" ? ollCodes : require("./oll.js").ollCodes;
@@ -172,7 +172,7 @@ function subsetTrainer(trainer, group) {
   const cases = trainer.id === "pll" ? trainer.cases.map(item => ({
     ...item, views:item.views.filter(view => view[4] === group)
   })).filter(item => item.views.length) : trainer.cases.filter(item => item.group === group);
-  const prompt = trainer.id === "oll" ? trainer.prompt : group === "Oriented" ? "Use 4LLL CP recognition. Choose Adj for any headlights case and Diag for a diagonal swap." :
+  const prompt = trainer.id === "oll" ? trainer.prompt : group === "Oriented" ? "Use CP recognition from Fundamentals. Choose Adj for any headlights case and Diag for a diagonal swap." :
     group === "H" ? "Compare the two top corners above the matching side stickers, then the opposite pair." :
     group === "Pi" ? "Use the side stickers to find the angle. Compare one pair of top corners, then the opposite pair." :
     ["Sune","Antisune","T","U","L"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;

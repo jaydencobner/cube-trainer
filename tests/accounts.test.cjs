@@ -54,16 +54,16 @@ test("local account lifecycle", async t => {
   const owner = (await call("me")).id;
   const nick = {id:owner,trainer:"bh",names:{csc:"  Double match "}};
   await call("nicknames",nick);
-  await call("nicknames",{...nick,trainer:"ep",names:{ua:"Cycle"}});
-  assert.deepEqual((await call("me")).nicknames,{bh:{csc:"Double match"},ep:{ua:"Cycle"}});
+  await call("nicknames",{...nick,trainer:"pll",names:{ua:"Cycle"}});
+  assert.deepEqual((await call("me")).nicknames,{bh:{csc:"Double match"},pll:{ua:"Cycle"}});
   await call("nicknames",{...nick,names:{unknown:"Bad"}},400);
   await call("nicknames",{...nick,names:{csc:"x".repeat(41)}},400);
   await call("nicknames",{...nick,names:{ua:"Wrong trainer"}},400);
-  const session = { id: randomUUID(), owner, trainer: "ep", revision: 1, start: Date.now(),
+  const session = { id: randomUUID(), owner, trainer: "pll", revision: 1, start: Date.now(),
     zone: "UTC", device: "desktop", cases: ["ua","ub"], colours: ["White"] };
   const attempt = { id: randomUUID(), ordinal: 1, presented: session.start, us: 847000,
     caseId: "ua", answer: "ub", input: "keyboard", interrupted: true, events: [{kind:"blur",us:1000},{kind:"focus",us:5000}],
-    view: [0,0,1,2], colour: "White" };
+    view: [0,0,1,2,"Solved"], colour: "White" };
   await call("tracking", { session: {...session, owner: randomUUID()}, attempt }, 401);
   await call("tracking", { session, attempt: {...attempt,view:[0]} }, 400);
   await call("tracking", { session, attempt });
@@ -87,7 +87,7 @@ test("local account lifecycle", async t => {
   assert.equal(history[0].elapsed_us, "847000");
   assert.equal(history[0].event_count, 2);
   assert.equal(history[0].interrupted, true);
-  const statsURL = base + "/api/v1/account/statistics?trainer=ep";
+  const statsURL = base + "/api/v1/account/statistics?trainer=pll";
   assert.equal((await fetch(statsURL)).status,401);
   const stats = await (await fetch(statsURL, {headers:{cookie}})).json();
   assert.equal(stats.rows[0].seconds,0.847);
@@ -139,7 +139,7 @@ test("local account lifecycle", async t => {
   await call("nicknames",{...nick,names:{"csc-2-3":""}});
   assert.deepEqual((await call("me")).nicknames.bh,{csc:"Double match"});
   await call("nicknames",{...nick,names:{csc:""}});
-  assert.deepEqual((await call("me")).nicknames,{bh:{},ep:{ua:"Cycle"},zbll:{"t-61":"Memory"}});
+  assert.deepEqual((await call("me")).nicknames,{bh:{},pll:{ua:"Cycle"},zbll:{"t-61":"Memory"}});
   await call("delete", { username:"Cube", id:owner });
   assert.equal((await db.query("SELECT count(*)::int AS n FROM account")).rows[0].n, 0);
 });

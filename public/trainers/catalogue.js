@@ -2,12 +2,11 @@
 
 // The browser loads the method scripts before this file, including on file://.
 const methods = [
-  typeof module === "undefined" ? fourLLL : require("./4lll.js"),
   typeof module === "undefined" ? fundamentals : require("./fundamentals.js"),
 ];
 
 const buildAdvanced = typeof module === "undefined" ? advancedLastLayer : require("./advanced.js").advancedLastLayer;
-methods.push(buildAdvanced(methods[1].trainers.find(t => t.id === "bh")));
+methods.push(buildAdvanced(methods[0].trainers.find(t => t.id === "bh")));
 
 const cubePalette = (() => {
   const colours = [

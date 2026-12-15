@@ -10,7 +10,7 @@ module.exports = async function measurements(pool, owner, trainer) {
     JOIN attempt a ON a.session_id = s.id
     JOIN recognition r ON r.attempt_id = a.id
     JOIN case_definition c ON c.trainer_id = r.trainer_id AND c.case_id = r.case_id
-    WHERE s.account_id = $1 AND s.trainer_id = $2 AND a.outcome = 'answered'
+    WHERE s.account_id = $1 AND (s.trainer_id = $2 OR ($2 = 'pll' AND s.trainer_id = 'ep')) AND a.outcome = 'answered'
     ORDER BY a.presented_at, a.session_id, a.ordinal`, [owner, trainer]);
   return rows;
 };

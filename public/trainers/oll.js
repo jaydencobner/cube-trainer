@@ -15,9 +15,10 @@ function ollCodes() {
   `.trim().split(/\s+/);
 }
 
-function buildOLL(four) {
+function buildOLL(fundamentals) {
   const codes = ollCodes();
-  const [eo,co] = four.trainers;
+  const eo = fundamentals.trainers.find(t => t.id === "eo");
+  const co = fundamentals.trainers.find(t => t.id === "co");
   const match = (trainer,indices) => trainer.cases.find(c =>
     c.views.some(v => v.length === indices.length && v.every(i => indices.includes(i))))?.name;
   const cases = codes.map((code,index) => {

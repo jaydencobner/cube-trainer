@@ -2,7 +2,8 @@
 
 const trainerId = params.get("trainer");
 const method = methods.find(item => item.trainers.some(t => t.id === trainerId));
-if (!method) location.replace("index.html");
+if (trainerId === "ep") location.replace("trainer.html?trainer=pll&group=Solved" + (location.hash || ""));
+else if (!method) location.replace("index.html");
 else {
   const trainer = method.trainers.find(t => t.id === trainerId);
   document.title = trainer.title + " | " + method.title + " | Cube Trainer";

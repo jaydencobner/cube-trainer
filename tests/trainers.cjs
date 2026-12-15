@@ -50,20 +50,20 @@ function page(url) {
       }
     `, context);
   }
-  return { nodes, document, advance: ms => clock += ms, data: vm.runInContext("fourLLL", context) };
+  return { nodes, document, advance: ms => clock += ms, data: vm.runInContext("fundamentals", context) };
 }
 
 async function run() {
   const home = page("").nodes;
   assert.equal(home.menu.hidden, false);
-  const route = "index.html?method=4lll";
+  const route = "index.html?method=fundamentals";
   assert.equal(home.methods.children[0].open, false);
   const group = page(route);
   const dropdown = group.nodes.methods.children[0];
   assert.equal(dropdown.open, true);
-  assert.equal(dropdown.children[0].textContent, "4LLL");
+  assert.equal(dropdown.children[0].textContent, "Fundamentals");
   const cards = dropdown.children.slice(1);
-  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","ep"].map(id => "trainer.html?trainer=" + id));
+  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","aoc","bh"].map(id => "trainer.html?trainer=" + id));
   for (const card of cards) {
     const { nodes, document, advance } = page(card.href);
     assert.equal(nodes.home.href, route);
@@ -78,7 +78,7 @@ async function run() {
     assert.equal(nodes.setup.hidden, false);
   }
 
-  const aoc = home.methods.children[1].children[1];
+  const aoc = cards[3];
   assert.equal(aoc.href, "trainer.html?trainer=aoc");
   const drill = page(aoc.href);
   assert.equal(drill.nodes.colours.children.length,3);
@@ -87,7 +87,7 @@ async function run() {
   drill.document.keydown({key:"2",type:"keydown",timeStamp:947});
   assert.match(drill.nodes.times.textContent, /0.847 s/);
   const { methods, cubePalette, stickerColours } = require("../public/trainers/catalogue.js");
-  const trainer = methods[1].trainers[0];
+  const trainer = methods[0].trainers.find(t => t.id === "aoc");
   for (const top of cubePalette.colours) for (const c of trainer.cases) for (const view of c.views) {
     const paints = stickerColours(trainer,view,top.name);
     assert.equal(paints.length,2);
@@ -96,8 +96,8 @@ async function run() {
     assert.equal(c.name, a === b ? "CORRECT" : (a ^ b) === 1 ? "OPP" : "ADJ");
   }
 
-  const [eo, co, cp, ep] = group.data.trainers;
-  const bh = methods[1].trainers.find(t => t.id === "bh");
+  const [eo, co, cp] = group.data.trainers;
+  const bh = methods[0].trainers.find(t => t.id === "bh");
   const labels = new Map();
   const rel = (a,b) => ["C","A","O","A"][(a-b+4)%4];
   for (const item of bh.cases) for (const v of item.views) {
@@ -126,8 +126,7 @@ async function run() {
     const mirror = v.slice(0,4).reverse().map(i => (5-i)%4);
     assert.equal(labels.get(mirror.join()), [...item.name].reverse().join(""));
   }
-  for (const item of ep.cases) for (const v of item.views) assert.ok(labels.has(v.join()));
-  const [pll, coll] = methods[2].trainers;
+  const [pll, coll] = methods[1].trainers;
   const { subsetTrainer, collPairs } = require("../public/trainers/advanced.js");
   assert.equal(pll.cases.length,21);
   assert.equal(coll.cases.length,42);
@@ -143,7 +142,7 @@ async function run() {
         const key = view.slice(0,4).join();
         assert(labels.has(key) && !seen.has(key));
         seen.add(key);
-        if (group === "Solved") assert(ep.cases.find(c => c.name === item.name).views.some(v => v.join() === key));
+        if (group === "Solved") assert(["H","Z","Ua","Ub"].includes(item.name));
       }
       assert.equal(seen.size,group === "Solved" ? 44 : 48);
     }
@@ -230,7 +229,7 @@ async function run() {
   assert.equal(angleCodes.size,120);
   assert(masks.size > 8);
   const engine = require("../public/trainers/last-layer.js").createLastLayer(coll,bh,collPairs);
-  const zb = methods[2].trainers.find(t => t.id === "zbll");
+  const zb = methods[1].trainers.find(t => t.id === "zbll");
   assert.equal(zb.groups.length,43);
   assert.equal(new Set(zb.cases.map(c => c.id)).size,493);
   const seenZB = new Map();
@@ -266,7 +265,7 @@ async function run() {
   assert.equal(practice.nodes.answers.children.length,12);
   practice.document.keydown({key:"=",type:"keydown",timeStamp:947});
   assert.match(practice.nodes.score.textContent,/1 correct/);
-  for (const [trainer, count] of [[eo,7],[co,26],[cp,20],[ep,44]]) {
+  for (const [trainer, count] of [[eo,7],[co,26],[cp,20]]) {
     const unique = new Set();
     for (const item of trainer.cases) for (const view of item.views) {
       unique.add(view.join());
@@ -279,7 +278,7 @@ async function run() {
     }
     assert.equal(unique.size, count);
   }
-  assert(ep.cases.find(c => c.name === "Ua").views.some(v => v.join() === "0,0,1,2"));
+  assert(pll.cases.find(c => c.name === "Ua").views.some(v => v.join() === "0,0,1,2,Solved"));
 
   // A single top colour and a one-view case must never leave an empty view pool.
   const { nodes } = page("trainer.html?trainer=eo");
@@ -296,6 +295,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all twelve trainers and 100 EO rounds passed.");
+  console.log("Navigation, all eleven trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

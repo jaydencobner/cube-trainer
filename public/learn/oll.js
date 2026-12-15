@@ -1,7 +1,7 @@
 "use strict";
 
 function ollReading(item,view) {
-  const [eo,co] = fourLLL.trainers;
+  const {eo,co} = zbTrainers;
   const corners = item.group === "Oriented" ? "Corners oriented" : caseLabel(co,item.group);
   const edges = caseLabel(eo,item.edges);
   const flipped = ["front","right","back","left"].filter((_,i) => !view.includes([1,5,7,3][i]));
@@ -62,7 +62,7 @@ function setupOLL(guide,trainer) {
     <div class="zb-angles" aria-live="polite"></div>`;
   guide.append(study);
   const [groups,cases] = study.querySelectorAll("select");
-  for (const group of trainer.groups) groups.add(new Option(caseLabel(cp ? zbTrainers.oll : fourLLL.trainers[1],group),group));
+  for (const group of trainer.groups) groups.add(new Option(caseLabel(cp ? zbTrainers.oll : zbTrainers.co,group),group));
   groups.value = trainer.group;
   groups.onchange = () => location.assign("trainer.html?trainer="+trainer.id+"&group="+encodeURIComponent(groups.value)+"#learn");
   for (const item of trainer.cases) cases.add(new Option(caseLabel(trainer,item.name),item.id));

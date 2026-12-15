@@ -45,7 +45,7 @@ async function publish(db, catalogue) {
     for (const trainer of method.trainers) {
       const { id, revision, title, cases } = trainer;
       await db.query(`INSERT INTO trainer VALUES ($1,$2,$3,'recognition')
-        ON CONFLICT (id) DO UPDATE SET title = excluded.title`, [id, method.id, title]);
+        ON CONFLICT (id) DO UPDATE SET title = excluded.title, method_id = excluded.method_id`, [id, method.id, title]);
       const definition = { trainer, palette: cubePalette, format: trainer.format ?? "last-layer-15-v1" };
       const result = await db.query(`INSERT INTO trainer_revision
         (trainer_id, revision, definition, source_commit) VALUES ($1,$2,$3,$4)

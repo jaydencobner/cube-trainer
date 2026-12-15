@@ -18,7 +18,7 @@ const crossedPairs = [
   ["1 · Front edge + right corner", [10,14]], ["2 · Right edge + front corner", [13,11]]
 ];
 
-function edgeGuide(guide, trainer, branches) {
+function edgeGuide(guide, trainer, branches, read) {
   guide.querySelector(".lesson-grid").hidden = true;
   const flow = document.createElement("div");
   flow.id = "edge-flow";
@@ -96,7 +96,7 @@ function edgeGuide(guide, trainer, branches) {
       for (const attr of ["id","aria-labelledby","aria-describedby"]) svg.removeAttribute(attr);
       const card = document.createElement("div");
       const caption = document.createElement("b");
-      const [result,why] = lessons[trainer.id].read(view);
+      const [result,why] = read(view);
       svg.setAttribute("aria-label",why);
       caption.textContent = isBH ? caseLabel(bh,name,view) : caseLabel(bh,name,view) + " → " + caseLabel(trainer,result);
       card.append(svg,caption);
@@ -127,7 +127,7 @@ const bhBranches = [
 ];
 
 const epBranches = [
-  ["Same ends","Same first and last letter?", "CsC is solved, so it never appears in the EP drill. OsO is H. The other two are Z.",["CsC","OsO","AsA","OxO"]],
+  ["Same ends","Same first and last letter?", "CsC is solved, so it never appears in this subset. OsO is H. The other two are Z.",["CsC","OsO","AsA","OxO"]],
   ["Different · s","Follow C → A → O → C.", "One step forward is Ua. One step backwards is Ub. Reverse the two letters to get the mirror.",["CsA","AsC","AsO","OsA","OsC","CsO"]],
   ["Different · x","Which letter comes first?", "C first gives Ua. O first gives Ub. These two patterns mirror one another.",["CxO","OxC"]],
 ];

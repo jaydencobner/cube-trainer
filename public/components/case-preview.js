@@ -16,7 +16,7 @@ function casePreview(trainer, item, preferredGroup) {
     return item.group ?? "";
   }
   // Show every orientation before repeating it in the next colour scheme.
-  const views = ["bh","ep","pll"].includes(trainer.id)
+  const views = ["bh","pll"].includes(trainer.id)
     ? [0,1,2,3].flatMap(i => item.views.filter((_,j) => j % 4 === i))
     : item.views;
   let index = views.findIndex(view => group(view) === preferredGroup);

@@ -41,9 +41,9 @@ function setupGuide(trainer) {
     link.textContent = "Learn AOC →";
     byId("lesson-cue").append(" ", link);
   }
-  if (trainer.id === "bh" || trainer.id === "ep") {
+  if (trainer.id === "bh" || (trainer.id === "pll" && trainer.group === "Solved")) {
     guide.addEventListener("toggle", () => {
-      if (guide.open && !byId("edge-flow")) edgeGuide(guide, trainer, trainer.id === "bh" ? bhBranches : epBranches);
+      if (guide.open && !byId("edge-flow")) edgeGuide(guide, trainer, trainer.id === "bh" ? bhBranches : epBranches, lesson.read);
     });
     return;
   }
@@ -133,6 +133,11 @@ function setupGuide(trainer) {
 }
 
 function subsetLesson(trainer) {
+  if (trainer.id === "pll" && trainer.group === "Solved") return {
+    lead: "Start with the BH name. Are the first and last letters the same?",
+    cue: "Same ends → solved, H or Z. Different ends → Ua or Ub. Check the middle letter next.",
+    read: readEP,
+  };
   if (trainer.id === "pll") return {
     lead: trainer.group + " · Read the BH name, then look up the PLL below.",
     cue: "The corner pattern stays fixed for this drill. Changing it can change the answer for the same four stickers.",

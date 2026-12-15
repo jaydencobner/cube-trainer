@@ -10,7 +10,7 @@ WITH eligible AS (
     JOIN attempt AS a ON a.session_id = s.id
     JOIN recognition AS r ON r.attempt_id = a.id
     WHERE s.account_id = $1
-      AND s.trainer_id = 'ep'
+      AND s.trainer_id IN ('pll','ep')
       AND r.case_id = 'ua'
       AND r.submitted_case_id = r.case_id
       AND a.outcome = 'answered'
