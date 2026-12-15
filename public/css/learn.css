@@ -71,3 +71,17 @@
 .zb-angles b:last-child{color:var(--accent)}
 @media(max-width:760px){.zb-angles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:.85rem}.zb-controls{grid-template-columns:1fr}.zb-study{padding:0 10px 14px}}
 .full-subsets{width:100%;min-width:0;align-self:end}.full-subsets label{min-width:0}
+.deduce{line-height:1.5;overflow-wrap:anywhere}
+.deduce h3{margin:22px 0 6px}
+.deduce p,.deduce details{margin:10px 0;color:var(--muted)}
+.deduce summary,.deduce .current,.deduce .cp-result,.deduce .order{color:var(--accent);font-weight:700}
+.deduce summary{cursor:pointer}
+.deduce .looks,.deduce .near{display:flex;align-items:center;gap:12px;text-align:center;justify-content:center}
+.deduce .looks div,.deduce .near div{flex:1;max-width:190px;min-width:0}
+.deduce .near p{flex:1;max-width:310px;text-align:left}
+.deduce svg{display:block;width:100%;height:auto;margin:10px auto}
+.deduce .guesses{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.deduce table{width:100%;text-align:center;border-collapse:collapse;font-size:.9rem}
+.deduce td,.deduce th{padding:5px 1px;border-bottom:1px solid var(--line)}
+.deduce .current{background:#d5fa7912}
+@media(max-width:600px){.deduce .guesses{grid-template-columns:repeat(4,1fr)}.deduce table,.deduce .looks{font-size:.78rem}}

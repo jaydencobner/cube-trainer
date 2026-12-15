@@ -96,7 +96,10 @@ function setupZBLL(guide, trainer) {
   if (!full) study.querySelector("label").append(advancedSubsetPicker(zbTrainers.zbll,trainer.group,
     group => location.assign("trainer.html?trainer=zbll&group=" + encodeURIComponent(group) + "#learn")));
   let mode = "Both";
-  const controls = ["Both",step+" only","BH only"].map(text => {
+  const deduce = full ? deductionStudy(study) : null;
+  const modes = ["Both",step+" only","BH only"];
+  if (full) modes.push("Deduce");
+  const controls = modes.map(text => {
     const button = document.createElement("button");
     button.className = "secondary";
     button.textContent = text;
@@ -109,6 +112,9 @@ function setupZBLL(guide, trainer) {
     const item = trainer.cases.find(c => c.id === select.value);
     controls.forEach(b => b.setAttribute("aria-pressed",b.textContent === mode));
     cards.replaceChildren();
+    cards.hidden = mode === "Deduce";
+    if (deduce) deduce(item,cards.hidden);
+    if (cards.hidden) return;
     for (const [angle,view] of item.views.slice(0,4).entries()) {
       const {corner,detail,pattern,bhView} = full ? fullReading(item,view) : zbReading(item,view);
       const card = document.createElement("article");
