@@ -29,7 +29,9 @@ function accountHandler(pool) {
     const fail = (status, error) => json(status, { error });
     const origin = "http://" + req.headers.host;
     const port = req.socket.localPort;
-    if (!["127.0.0.1","localhost"].some(host => origin === "http://" + host + ":" + port))
+    const allowed = process.env.APP_ORIGIN ? [process.env.APP_ORIGIN] :
+      ["http://127.0.0.1:" + port, "http://localhost:" + port];
+    if (!allowed.includes(origin))
       return fail(403, "Use the local server address.");
     const cookie = req.headers.cookie?.match(/(?:^|; *)cube_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     const setCookie = value => res.setHeader("Set-Cookie",

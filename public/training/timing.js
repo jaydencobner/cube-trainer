@@ -1,5 +1,15 @@
 "use strict";
 
+// Plain HTTP on a LAN lacks randomUUID but still provides getRandomValues.
+function timingId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join("-");
+}
+
 function createTiming(trainer) {
   const status = byId("save-status");
   const display = byId("times");
@@ -73,7 +83,7 @@ function createTiming(trainer) {
   return {
     start(cases, colours, owner) {
       session = {
-        id: crypto.randomUUID(), owner, start: date(performance.now()), cases, colours,
+        id: timingId(), owner, start: date(performance.now()), cases, colours,
         trainer: trainer.id, revision: trainer.revision,
         zone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         device: navigator.maxTouchPoints ? "touch" : "desktop",
@@ -88,7 +98,7 @@ function createTiming(trainer) {
         if (round !== current) return;
         current.start = performance.now();
         current.presented = date(current.start);
-        current.id = crypto.randomUUID();
+        current.id = timingId();
         current.ordinal = ++ordinal;
         current.interrupted ||= document.hidden || !document.hasFocus();
       });

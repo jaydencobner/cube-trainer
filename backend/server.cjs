@@ -73,7 +73,8 @@ if (require.main === module) {
   const pool = process.env.DATABASE_URL ? createPool() : undefined;
   const server = createServer(pool);
   server.on("close", () => pool?.end());
-  server.listen(port, "127.0.0.1", () => console.log("Cube Trainer http://127.0.0.1:" + port));
+  const host = process.env.HOST || "127.0.0.1";
+  server.listen(port, host, () => console.log("Cube Trainer", process.env.APP_ORIGIN || "http://" + host + ":" + port));
 }
 
 module.exports = { createServer };

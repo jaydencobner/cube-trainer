@@ -56,3 +56,32 @@ test("catalogue is read-only and keeps non-public files private", async () => {
   assert.equal(head.status, 200);
   assert.equal(await head.text(), "");
 });
+
+test("LAN profiles accept only the configured address and matching origin", async t => {
+  const previous = process.env.APP_ORIGIN;
+  t.after(() => {
+    if (previous === undefined) delete process.env.APP_ORIGIN;
+    else process.env.APP_ORIGIN = previous;
+  });
+  const origin = "http://192.168.1.10:8088";
+  process.env.APP_ORIGIN = origin;
+  const handle = require("../backend/accounts.cjs").accountHandler({});
+  const req = {socket:{localPort:8000}, method:"GET", headers:{host:"localhost:8000"}};
+  const status = () => handle("me", req, {}, code => code);
+  assert.equal(await status(), 403);
+  req.headers.host = new URL(origin).host;
+  assert.equal(await status(), 200);
+  req.method = "POST";
+  req.headers.origin = "http://another-host";
+  req.headers["content-type"] = "application/json";
+  assert.equal(await status(), 403);
+});
+
+test("LAN timing IDs work without secure-context randomUUID", () => {
+  const code = require("node:fs").readFileSync("public/training/timing.js","utf8");
+  const id = require("node:vm").runInNewContext(code + "\ntimingId", {
+    crypto: { getRandomValues: array => require("node:crypto").randomFillSync(array) }
+  });
+  assert.match(id(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.notEqual(id(), id());
+});

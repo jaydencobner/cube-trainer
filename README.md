@@ -118,3 +118,20 @@ The labels follow the [ZBTrain edge notation](https://zbtrain.vercel.app/guide/c
 BH asks for the four-sticker pattern, including CsC. EP asks for the corresponding
 permutation with the corners solved and omits CsC. Its prerequisite link is optional.
 Use 1 through 9, 0, - and = in displayed order, or select a mirror pair to drill it alone.
+
+## Unraid with Docker Compose
+
+Use a trusted LAN only. Anyone who can reach the site can select any profile. Keep PostgreSQL private and do not forward the web port to the internet.
+
+Check `docker compose version` on Unraid. If needed install Compose Manager Plus from Apps. Put this branch's source in a dedicated directory such as /mnt/user/appdata/cube-trainer/source. From that directory in the Unraid terminal, replace the sample IP with the server's LAN IPv4 address. On first installation only, generate a dedicated .env file.
+
+```sh
+(umask 077; set -C; printf 'UNRAID_IP=192.168.1.50\nCUBE_PORT=8088\nCUBE_PASSWORD=%s\n' "$(openssl rand -hex 32)" > .env)
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=50 web db
+```
+
+Open http://192.168.1.50:8088 with the configured IP and port. Use that exact address for profiles. Check /api/v1/ready and save a practice attempt. Edit .env if the port is occupied and rerun Compose. Keep the same password across updates. To update, replace the source while keeping .env and rerun `docker compose up -d --build`.
+
+PostgreSQL 17 starts empty on first install. It stores profiles and attempts in /mnt/user/appdata/cube-trainer/postgres outside the build directory. The web container applies migrations at startup. Existing Windows data needs a separate transfer. Before upgrades, save a database dump somewhere safe with `docker compose exec -T db pg_dump -U cube_app -d cube_trainer -Fc > cube-trainer.dump` and copy it off the server.
