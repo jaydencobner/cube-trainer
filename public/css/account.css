@@ -17,7 +17,19 @@
 #nicknames{margin-top:20px;border-block:1px solid var(--line);padding:15px 0}
 #nicknames summary,#nickname-back{color:var(--accent);font-weight:650;cursor:pointer}
 #nickname-trainer{display:block;width:100%;padding:10px;margin-top:8px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:9px;font:inherit}
-#nickname-fields{max-height:42vh;overflow:auto;padding:3px 10px 3px 3px;margin-bottom:14px}
-#nickname-fields label{display:grid;grid-template-columns:32% 1fr;align-items:center;margin-bottom:8px}
-#nickname-fields input{margin:0;min-width:0}
 #nickname-back{display:inline-block;margin-top:12px}
+.account:has(#nicknames[open]:not([hidden])){max-width:850px}
+#nickname-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;max-height:55vh;overflow:auto;padding:3px 8px 3px 3px;margin-bottom:18px}
+.nickname-card{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:10px;padding:12px 16px 12px 8px;border-radius:15px;border:1px solid var(--line);background:#161923}
+.nickname-card:focus-within{border-color:var(--accent)}
+.nickname-card label{margin:0;font-weight:700;font-size:1rem}
+.nickname-card input{min-width:0;font-size:1rem;font-weight:400}
+.case-preview{display:grid;gap:7px;place-items:center;padding:6px 0;border:none;border-radius:9px;background:transparent}
+.case-preview:hover:enabled{background:#242937}
+.case-preview:disabled{opacity:1;cursor:default}
+.case-preview>span{display:grid;place-items:center;width:100%;max-width:118px;aspect-ratio:1.29}
+.case-preview svg{width:100%;height:auto}
+.case-preview small{white-space:pre-line;font-size:.74rem;color:var(--accent)}
+.case-preview .colour-pair{grid-template-columns:1fr 1fr;gap:6px}
+.case-preview .colour-pair span{width:100%;aspect-ratio:1;border-radius:6px}
+@media(max-width:520px){.account .card{padding:15px}.nickname-card{padding:8px;gap:8px}#nickname-fields{padding-right:3px}}

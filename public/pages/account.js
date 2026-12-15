@@ -74,7 +74,11 @@ function renderNicknames() {
   const fields = el("nickname-fields");
   fields.replaceChildren();
   el("nickname-status").textContent = "";
+  const group = requested === trainer.id && query.get("group");
+  fields.scrollTop = 0;
   for (const item of trainer.cases) {
+    const card = document.createElement("div");
+    card.className = "nickname-card";
     const label = document.createElement("label");
     const input = document.createElement("input");
     input.name = item.id;
@@ -83,13 +87,18 @@ function renderNicknames() {
     input.placeholder = "Nickname";
     input.value = active.nicknames?.[trainer.id]?.[item.id] ?? "";
     label.append(item.name,input);
-    fields.append(label);
+    card.append(casePreview(trainer,item,group),label);
+    fields.append(card);
   }
-  const group = requested === trainer.id && query.get("group");
+  if (group && trainer.id === "coll") {
+    const index = trainer.cases.findIndex(item => item.group === group);
+    if (index >= 0) fields.scrollTop = fields.children[index].offsetTop - fields.children[0].offsetTop;
+  }
   el("nickname-back").href = "trainer.html?trainer=" + trainer.id + (group ? "&group=" + encodeURIComponent(group) : "");
   el("nickname-back").textContent = "Practise " + trainer.id.toUpperCase() + " →";
 }
 picker.onchange = renderNicknames;
+el("nickname-fields").oninput = () => { el("nickname-status").textContent = ""; };
 nicknameForm.onsubmit = async event => {
   event.preventDefault();
   const status = el("nickname-status");
@@ -100,7 +109,8 @@ nicknameForm.onsubmit = async event => {
     const result = await request("nicknames", {id:owner.id, trainer:picker.value, names});
     if (active !== owner) return;
     owner.nicknames = result.nicknames;
-    renderNicknames();
+    for (const field of el("nickname-fields").querySelectorAll("input"))
+      field.value = owner.nicknames[picker.value][field.name] ?? "";
     status.textContent = "Saved for " + owner.username + ".";
   } catch (error) { status.textContent = error.message; }
   finally { nicknameForm.inert = false; }

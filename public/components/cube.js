@@ -1,8 +1,9 @@
 "use strict";
 
 // Keep the SVG inline at runtime so file:// drills can change individual stickers.
-function createCube(trainer) {
-  byId("cube").innerHTML = `<svg
+function createCube(trainer, preview) {
+  const container = preview ?? byId("cube");
+  container.innerHTML = `<svg
    width="130.60378"
    height="100.6998"
    viewBox="0 0 130.60378 100.6998"
@@ -83,7 +84,15 @@ function createCube(trainer) {
     </g>
   </g>
 </svg>`;
-  const stickers = Array.from({ length: 15 }, (_, index) => byId("path" + (3513 + index)));
+  const stickers = Array.from({ length: 15 }, (_, index) => {
+    const id = "path" + (3513 + index);
+    return preview ? container.querySelector("#" + id) : byId(id);
+  });
+  if (preview) {
+    // Multiple independent previews can sit alongside the same form.
+    for (const node of container.querySelectorAll("[id]")) node.removeAttribute("id");
+    for (const attr of ["aria-labelledby","aria-describedby"]) container.firstElementChild.removeAttribute(attr);
+  }
   const names = [
     "top front-left", "top front", "top front-right", "top left", "centre",
     "top right", "top back-left", "top back", "top back-right",
@@ -98,6 +107,10 @@ function createCube(trainer) {
       sticker.style.fill = paint?.fill ?? "#565e71";
       if (paint) description.push(names[i] + " " + paint.name);
     });
+    if (preview) {
+      container.firstElementChild.setAttribute("aria-label", description.join(", "));
+      return;
+    }
     byId("active-colour").style.setProperty("--dot", colour.fill);
     byId("cube-description").textContent = description.join(", ");
   }
