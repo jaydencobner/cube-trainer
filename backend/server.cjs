@@ -13,7 +13,7 @@ const files = new Map([
 ]);
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
-function createServer() {
+function createServer(pool) {
   return http.createServer(async (req, res) => {
     function send(status, type, body) {
       res.writeHead(status, {
@@ -31,6 +31,15 @@ function createServer() {
     }
     const pathname = req.url.split("?", 1)[0];
     try {
+      if (pathname === "/api/v1/ready") {
+        if (!pool) return json(503, { database: "not configured" });
+        try {
+          await pool.query("SELECT 1 FROM trainer_revision LIMIT 1");
+          return json(200, { database: "connected" });
+        } catch {
+          return json(503, { database: "unavailable" });
+        }
+      }
       const handler = routes.get(pathname);
       if (handler) return json(200, await handler());
       const file = files.get(pathname);
@@ -45,11 +54,14 @@ function createServer() {
 }
 
 if (require.main === module) {
+  const { createPool } = require("./db/pool.cjs");
   const port = Number(process.env.PORT ?? 8000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535");
   }
-  const server = createServer();
+  const pool = process.env.DATABASE_URL ? createPool() : undefined;
+  const server = createServer(pool);
+  server.on("close", () => pool?.end());
   server.listen(port, "127.0.0.1", () => console.log("Cube Trainer http://127.0.0.1:" + port));
 }
 

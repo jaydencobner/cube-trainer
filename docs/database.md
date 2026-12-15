@@ -1,6 +1,6 @@
 # Cube Trainer · PostgreSQL design
 
-**Status — proposal for review.** The current server remains read-only. This document defines the first migration and the recording contract. It does not create a database or collect data.
+**Status** The PostgreSQL migrations and catalogue import are implemented. See the [setup guide](../README.md). The server remains read-only. Authentication, capture, sync and analysis UI below describe future work.
 
 The unit of recognition history is **one presented question**. An incorrect answer is still a measurement. A retry creates another attempt. Changing a filter, a chart or a case label never rewrites history.
 
@@ -60,7 +60,7 @@ Keep login sessions separate from practice sessions. Authorise all reads and wri
 | case_definition | trainer_id text FK, case_id text, label text, retired_at timestamptz? | PK(trainer_id, case_id). Stable case slug distinct from display text. |
 | case_view | trainer_id text, revision integer, case_id text, view_key text, pattern jsonb | PK on the first four fields. Composite FKs to trainer_revision and case_definition. Pattern records canonical visible positions and values before top-colour substitution. |
 
-The JS catalogue is the authoring source. Publish a new revision only when the drill changes. Import in one transaction, reject conflicting reimports, never overwrite a published revision. Do not derive keys from array offsets. Add explicit case IDs at implementation time. Use deterministic view keys based on the actual pattern within a revision. Preserve the presented answer labels in the revision.
+The JS catalogue is the authoring source. Publish a new revision only when the drill changes. Import in one transaction, reject conflicting reimports, never overwrite a published revision. Do not derive keys from array offsets. Case IDs are explicit in the trainer definitions. Use deterministic view keys based on the actual pattern within a revision. Preserve the presented answer labels in the revision.
 
 | 4LLL trainer | Proposed case IDs in current display order | Distinct views per case |
 |---|---|---|
