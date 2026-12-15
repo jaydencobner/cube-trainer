@@ -111,13 +111,13 @@ function setupGuide(trainer) {
         const diagrams = byId("rules");
         diagrams.replaceChildren();
         const pairs = collPairs(view, trainer.group);
-        if (["Sune","Antisune","Pi","T","U"].includes(trainer.group)) {
+        if (trainer.group !== "Oriented") {
           const indices = pairs.flatMap(pair => pair.indices.map(i => trainer.sides[i]));
           comparisonDiagram(diagrams, "Angle", indices, stickerColours(trainer,view,top));
         }
         for (const pair of pairs) {
           const indices = pair.indices.map(i => trainer.sides[i]);
-          comparisonDiagram(diagrams, pair.label + (pair.reversed === undefined ? "" : pair.reversed ? " · reverse" : " · direct"),
+          comparisonDiagram(diagrams, pair.label,
             indices, stickerColours(trainer,view,top));
         }
       }
@@ -137,29 +137,33 @@ function subsetLesson(trainer) {
     rows: trainer.cases.map(item => [item.name, [...new Set(item.views.map(v => readBH(v)[0]))].join(" / ")]),
     read: view => [null, trainer.group + " + " + readBH(view)[0]],
   };
+  if (trainer.group === "Oriented") return {
+    lead: lessons.cp.lead,
+    cue: "If either pink pair is ADJ, choose Adj. If both pairs are OPP, choose Diag.",
+    rows: [],
+    read(view) {
+      const [name, reason] = lessons.cp.read([view[1],view[3],view[4],view[6]]);
+      return [name === "diag" ? "Diag" : "Adj", reason];
+    },
+  };
+  const cues = {
+    L: "Compare the two diagonally opposite top stickers. Keep the one that stays pink and compare it with the pink side sticker.",
+    H: "Start above the two matching top-colour stickers on the side. Compare that pair on top, then the opposite pair. Two OPP pairs give H1, two ADJ give H2, one match and one OPP give H3, and two matches give H4.",
+    Pi: "One top-colour sticker on the front? Read right then left. One on the right? Read front then back. If you see three in total, reverse that order.",
+  };
   return {
     lead: trainer.group + " · Follow the two pink pairs as you change the angle.",
-    cue: ["T","U"].includes(trainer.group)
-      ? "Compare the two top corners that don’t show the top colour. Keep the nearer one and compare it with the highlighted side sticker."
-      : trainer.group === "Pi"
-      ? "One top-colour sticker on the front? Read right then left. One on the right? Read front then back. If you see three in total, reverse that order."
-      : ["Sune","Antisune"].includes(trainer.group)
-      ? "First look at the two pink stickers on top. Keep the one that stays pink for the second look and compare it with the pink side sticker."
-      : "Use the side sticker at each outer corner if the top colour points up. Otherwise use the sticker above it. If the top colour faces you on the side, reverse that pair’s reading. Swap CORRECT and OPP. ADJ stays ADJ.",
+    cue: cues[trainer.group] ?? "Compare the two pink stickers on top. Keep the one that stays pink for the second look and compare it with the pink side sticker.",
     rows: [],
     read(view) {
       const pairs = collPairs(view, trainer.group);
-      const readings = pairs.map(({label, indices:[a,b], reversed}) => {
-        const raw = relation(view[a],view[b]);
-        const result = relation(view[a],(view[b] + (reversed ? 2 : 0)) % 4);
-        return label + " " + (raw === result ? result : raw + " → " + result);
-      });
+      const readings = pairs.map(({label, indices:[a,b]}) => label + " " + relation(view[a],view[b]));
       if (trainer.group === "Pi" && pairs.every(({indices:[a,b]}) => relation(view[a],view[b]) === "ADJ")) {
         const vertical = view[2] === view[7];
         readings.push(vertical ? "Both ADJ. The nearest and farthest corners match. That gives Pi2 when reading left and right pairs, Pi4 when reading front and back pairs." :
           "Both ADJ. The left and right corners match. That gives Pi4 when reading left and right pairs, Pi2 when reading front and back pairs.");
       }
-      if (["Sune","Antisune","T","U"].includes(trainer.group)) {
+      if (["Sune","Antisune","T","U","L"].includes(trainer.group)) {
         const [{indices:[a,shared]}, {indices:[,b]}] = pairs;
         if (relation(view[a],view[shared]) === "ADJ" && relation(view[shared],view[b]) === "ADJ") {
           const tie = relation(view[a],view[b]) === "CORRECT" ? "match" : "are opposite";

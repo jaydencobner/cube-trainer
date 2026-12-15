@@ -77,7 +77,7 @@ function advancedLastLayer(bh) {
     Diag: "ybr yob ygo yrg",
   };
   const coll = {
-    id:"coll", revision:6, title:"Corners of the last layer",
+    id:"coll", revision:7, title:"Corners of the last layer",
     summary:"Recognise COLL from two corner comparisons at any angle.",
     prompt:"Find the top colour on each corner. Compare the outer left sticker with its reference on the near corner, then do the same on the right.",
     groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],
@@ -103,11 +103,22 @@ function advancedLastLayer(bh) {
   return {id:"advanced", title:"PLL & COLL", trainers:[pll,coll]};
 }
 
-// Indices refer to the eight entries in a COLL view. Follow the colours
-// around the near corner from its top-colour sticker, wherever it moved.
-// If an outer reference faces away, use the other side of BOTH pieces.
-// That reverses same/opposite and preserves adjacent.
+// Indices refer to the eight entries in a COLL view.
 function collPairs(view, group) {
+  if (group === "Oriented") return [
+    {label:"Front pair", indices:[1,3]}, {label:"Right pair", indices:[4,6]}
+  ];
+  if (group === "L") {
+    // The diagonal on top is fixed by CO. The visible side markers
+    // determine which end of the diagonal is used again.
+    const [other, shared, side] = view[2] === 4
+      ? (view[1] === 4 ? [0,5,3] : [5,0,4])
+      : (view[4] === 4 ? [2,7,6] : [2,7,1]);
+    return [
+      {label:"First look", indices:[other,shared]},
+      {label:"Second look", indices:[shared,side]},
+    ];
+  }
   if (group === "T" || group === "U") {
     // Same two top corners for both families. The second look uses the
     // nearer of these and the side sticker across the adjacent edge.
@@ -119,11 +130,11 @@ function collPairs(view, group) {
       {label:"Second look", indices:[shared,side]},
     ];
   }
-  if (group === "Pi") {
+  if (group === "Pi" || group === "H") {
     // Top pairs along right, front, left and back, in diagram order.
-    // A single side marker puts the first pair near us, three put it far away.
-    const three = view[1] === 4;
-    const front = view[3] === 4;
+    // Pi uses the number of markers. H starts directly above the markers.
+    const three = group === "Pi" && view[1] === 4;
+    const front = group === "H" ? view[4] === 4 : view[3] === 4;
     const [first, second] = three
       ? (front ? [[7,5],[0,2]] : [[0,7],[2,5]])
       : (front ? [[2,5],[0,7]] : [[0,2],[7,5]]);
@@ -142,15 +153,7 @@ function collPairs(view, group) {
       {label:"Second look", indices:[shared,side]},
     ];
   }
-  const near = [2,3,4];
-  const twist = near.findIndex(i => view[i] === 4);
-  function pair(label, up, side, step) {
-    const reversed = view[side] === 4;
-    const outer = view[up] === 4 ? side : up;
-    const inner = near[(twist + (reversed ? 3-step : step)) % 3];
-    return {label, indices:[outer,inner], reversed};
-  }
-  return [pair("Front",0,1,1), pair("Right",5,6,2)];
+  throw new Error("Unknown COLL group " + group);
 }
 
 function subsetTrainer(trainer, group) {
@@ -159,8 +162,10 @@ function subsetTrainer(trainer, group) {
   const cases = trainer.id === "pll" ? trainer.cases.map(item => ({
     ...item, views:item.views.filter(view => view[4] === group)
   })).filter(item => item.views.length) : trainer.cases.filter(item => item.group === group);
-  const prompt = group === "Pi" ? "Use the side stickers to find the angle. Compare one pair of top corners, then the opposite pair." :
-    ["Sune","Antisune","T","U"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;
+  const prompt = group === "Oriented" ? "Use 4LLL CP recognition. Choose Adj for any headlights case and Diag for a diagonal swap." :
+    group === "H" ? "Compare the two top corners above the matching side stickers, then the opposite pair." :
+    group === "Pi" ? "Use the side stickers to find the angle. Compare one pair of top corners, then the opposite pair." :
+    ["Sune","Antisune","T","U","L"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;
   return {...trainer, group, cases, prompt, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
 }
 

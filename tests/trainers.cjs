@@ -155,8 +155,7 @@ async function run() {
     }
     assert.equal(seen.size,644);
   }
-  // Reconstruct the three home face indices independently from the near
-  // corner and the two outer stickers. Check both CP comparisons.
+  // Verify both looks in SVG coordinates for each angle.
   const masks = new Set();
   const angleCodes = new Map();
   for (const item of coll.cases) for (const v of item.views) {
@@ -178,7 +177,26 @@ async function run() {
       }
       continue;
     }
-    if (["Sune","Antisune","T","U"].includes(item.group)) {
+    if (item.group === "H") {
+      const refs = pairs.map(p => p.indices.map(i => coll.sides[i]));
+      assert.deepEqual(refs, v[4] === 4 ? [[2,8],[0,6]] : [[0,2],[6,8]]);
+      const code = pairs.map(({indices:[a,b]}) => rel(v[a],v[b])).sort().join("");
+      assert.equal(code, {H1:"OO",H2:"AA",H3:"CO",H4:"CC"}[item.name]);
+      continue;
+    }
+    if (item.group === "Oriented") {
+      assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),[[9,11],[14,12]]);
+      const cpCase = cp.cases.find(c => c.views.some(u => u.join() === [v[1],v[3],v[4],v[6]].join()));
+      assert.ok(cpCase);
+      assert.equal(cpCase.name === "diag",item.name === "Diag");
+      continue;
+    }
+    if (item.group === "L") {
+      const expected = {"9,12":[[0,8],[8,11]], "14":[[2,6],[6,12]],
+        "":[[8,0],[0,14]], "11":[[2,6],[6,9]]};
+      const markers = [9,11,12,14].filter(i => v[coll.sides.indexOf(i)] === 4);
+      assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),expected[markers.join()]);
+    } else {
       // Independent SVG coordinates for both looks at each oriented corner.
       const expected = {
         Sune: {0:[[6,8],[8,14]], 6:[[8,2],[2,9]], 8:[[0,2],[2,12]], 2:[[6,0],[0,11]]},
@@ -188,6 +206,9 @@ async function run() {
       }[item.group];
       const oriented = [0,2,6,8].filter(i => v[coll.sides.indexOf(i)] === 4).join();
       assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),expected[oriented]);
+    }
+    {
+      const oriented = v.flatMap((x,i) => x === 4 ? [i] : []).join();
       const [{indices:[a,shared]}, {indices:[,b]}] = pairs;
       let code = rel(v[a],v[shared]) + rel(v[shared],v[b]);
       if (code === "AA") code += rel(v[a],v[b]);
@@ -196,15 +217,8 @@ async function run() {
       angleCodes.set(key,item.name);
       continue;
     }
-    const y = v.indexOf(4,2);
-    const first = 2 + (y-2+1)%3;
-    const near = v[first] ?? (v[2+(y-2+2)%3]+3)%4;
-    const left = v[0] === 4 ? v[1] : (v[0]+(v[1] === 4 ? 1 : 0))%4;
-    const right = v[5] === 4 ? v[6] : (v[5]+(v[6] === 4 ? 3 : 0))%4;
-    const actual = pairs.map(({indices:[a,b],reversed}) => rel(v[a],(v[b]+(reversed?2:0))%4));
-    assert.deepEqual(actual,[rel(left,near),rel(right,(near+1)%4)]);
   }
-  assert.equal(angleCodes.size,96);
+  assert.equal(angleCodes.size,120);
   assert(masks.size > 8);
   const practice = page("trainer.html?trainer=bh");
   await practice.nodes.start.click();
