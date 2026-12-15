@@ -25,15 +25,24 @@ const cubePalette = (() => {
   return { colours, rings };
 })();
 
+// Rotate the U, F and R stickers together. The two BH letters always
+// refer to the same physical corner colours, regardless of twist.
+function bhPositions(view) {
+  const [top,front,right] = [[2,11,14],[11,14,2],[14,2,11]][view[4] ?? 0];
+  return {top, sides:[10,front,right,13]};
+}
+
 function stickerColours(trainer, view, top) {
   const { colours, rings } = cubePalette;
   if (trainer.format === "pair-v1") return view.map(i => colours[rings[top]?.[i]]);
-  const active = new Set(trainer.fixed);
+  const bh = trainer.id === "bh" && view[4] ? bhPositions(view) : null;
+  const sides = bh?.sides ?? trainer.sides;
+  const active = new Set(bh ? [1,3,4,5,7,bh.top] : trainer.fixed);
   if (!trainer.sides) view.forEach(i => active.add(i));
   const ring = rings[top];
   const colour = colours.find(c => c.name === top);
   return Array.from({ length: 15 }, (_, i) => {
-    const side = trainer.sides?.indexOf(i) ?? -1;
+    const side = sides?.indexOf(i) ?? -1;
     if (trainer.format === "corner-pairs-v2" && side >= 0 && view[side] === 4) return colour;
     return side >= 0 && ring && view[side] != null ? colours[ring[view[side]]] : active.has(i) ? colour : null;
   });

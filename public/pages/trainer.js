@@ -10,7 +10,16 @@ else {
   back.href = "index.html?method=" + method.id;
   back.textContent = "← " + method.title;
   back.hidden = false;
-  const drill = subsetTrainer(trainer, params.get("group"));
+  const drill = {...subsetTrainer(trainer, params.get("group"))};
+  if (trainer.id === "bh") {
+    const modes = ["Upright","Front twist","Right twist","Twisted","Mixed"];
+    const mode = Math.max(0, modes.indexOf(params.get("group")));
+    drill.groups = modes;
+    drill.group = modes[mode];
+    drill.groupLabel = "Corner orientation";
+    drill.cases = trainer.cases.map(item => ({...item, views:item.views.filter(v =>
+      mode === 4 || (mode === 3 ? !!v[4] : (v[4] ?? 0) === mode))}));
+  }
   if (drill.groups) {
     const nav = byId("subset");
     nav.hidden = false;
@@ -23,6 +32,15 @@ else {
       nav.append(link);
     }
   }
-  initialiseTrainer(drill);
+  if (profileRequest) profileRequest.then(user => {
+    caseNicknames = user?.nicknames ?? {};
+    if (user) {
+      const link = byId("nickname-link");
+      link.href = "account.html?trainer=" + trainer.id + (drill.group ? "&group=" + encodeURIComponent(drill.group) : "") + "#nicknames";
+      link.hidden = false;
+    }
+    initialiseTrainer(drill);
+  });
+  else initialiseTrainer(drill);
 }
 

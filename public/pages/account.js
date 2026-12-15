@@ -31,6 +31,8 @@ async function load() {
   try {
     const { profiles, user } = await request("profiles");
     active = user;
+    el("nicknames").hidden = !user;
+    if (user) renderNicknames();
     el("current").textContent = user ? "Training as " + user.username : "Choose a profile or create one to save your results.";
     el("home").textContent = user ? "Continue training" : "Continue as guest";
     el("guest").hidden = el("delete").hidden = !user;
@@ -57,3 +59,49 @@ el("delete").onclick = () => {
   if (username !== null) select("delete", { username, id: active.id });
 };
 window.addEventListener("pageshow", load);
+
+const nicknameTrainers = methods.flatMap(m => m.trainers);
+const picker = el("nickname-trainer");
+const nicknameForm = el("nickname-form");
+const query = new URLSearchParams(location.search);
+const requested = query.get("trainer");
+for (const t of nicknameTrainers) picker.add(new Option(t.id.toUpperCase() + " · " + t.title,t.id));
+if (nicknameTrainers.some(t => t.id === requested)) picker.value = requested;
+if (location.hash === "#nicknames") el("nicknames").open = true;
+
+function renderNicknames() {
+  const trainer = nicknameTrainers.find(t => t.id === picker.value);
+  const fields = el("nickname-fields");
+  fields.replaceChildren();
+  el("nickname-status").textContent = "";
+  for (const item of trainer.cases) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.name = item.id;
+    input.maxLength = 40;
+    input.autocomplete = "off";
+    input.placeholder = "Nickname";
+    input.value = active.nicknames?.[trainer.id]?.[item.id] ?? "";
+    label.append(item.name,input);
+    fields.append(label);
+  }
+  const group = requested === trainer.id && query.get("group");
+  el("nickname-back").href = "trainer.html?trainer=" + trainer.id + (group ? "&group=" + encodeURIComponent(group) : "");
+  el("nickname-back").textContent = "Practise " + trainer.id.toUpperCase() + " →";
+}
+picker.onchange = renderNicknames;
+nicknameForm.onsubmit = async event => {
+  event.preventDefault();
+  const status = el("nickname-status");
+  const names = Object.fromEntries(new FormData(nicknameForm));
+  const owner = active;
+  nicknameForm.inert = true;
+  try {
+    const result = await request("nicknames", {id:owner.id, trainer:picker.value, names});
+    if (active !== owner) return;
+    owner.nicknames = result.nicknames;
+    renderNicknames();
+    status.textContent = "Saved for " + owner.username + ".";
+  } catch (error) { status.textContent = error.message; }
+  finally { nicknameForm.inert = false; }
+};

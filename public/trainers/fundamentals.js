@@ -19,15 +19,17 @@ const fundamentals = (() => {
   function bhCase(name, front, right) {
     return {
       id: name.toLowerCase(), name,
-      views: [0,1,2,3].map(offset =>
-        [front,0,1,right].map(side => (side + offset) % 4)),
+      views: [0,1,2].flatMap(twist => [0,1,2,3].map(offset => {
+        const view = [front,0,1,right].map(side => (side + offset) % 4);
+        return twist ? [...view, twist] : view;
+      })),
     };
   }
 
   const bh = {
-    id: "bh", revision: 1, title: "Baum–Harris recognition",
+    id: "bh", revision: 2, title: "Baum–Harris recognition",
     summary: "Recognise the 12 four-sticker patterns used in EP.",
-    prompt: "Read the front edge and corner, then the right edge and corner. Choose the BH pattern.",
+    prompt: "Follow the near corner as it twists. Read the front edge first, then the right edge.",
     fixed: [0,1,2,3,4,5,6,7,8], sides: [10,11,14,13],
     cases: [
       bhCase("CsC",0,1), bhCase("AsA",1,0),

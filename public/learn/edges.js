@@ -44,7 +44,20 @@ function edgeGuide(guide, trainer, branches) {
     flow.prepend(reminder);
   }
   const grid = flow.querySelector(".edge-grid");
-  let selected = 0, offset = 0;
+  let selected = 0, offset = 0, orientation = 0;
+  const examples = isBH ? trainer : bh;
+  if (isBH) {
+    const hint = document.createElement("p");
+    hint.textContent = "When the top colour moves to the front, the front reference moves right and the right reference moves up. When it moves right, the front reference moves up and the right reference moves to the front.";
+    pairs.after(hint);
+    if (examples.cases[0].views.length > 4) {
+      const rotate = document.createElement("button");
+      rotate.className = "secondary";
+      rotate.textContent = "Next orientation";
+      rotate.onclick = () => { orientation = (orientation + 4) % examples.cases[0].views.length; draw(); };
+      hint.after(rotate);
+    }
+  }
   const buttons = branches.map(([label],i) => {
     const button = document.createElement("button");
     button.className = "secondary";
@@ -59,11 +72,21 @@ function edgeGuide(guide, trainer, branches) {
     buttons.forEach((button,i) => button.setAttribute("aria-pressed", i === selected));
     flow.querySelector("h3").textContent = title;
     flow.querySelector("section p").textContent = hint;
-    const comparisons = branches[selected] === bhBranches[3] ? crossedPairs : straightPairs;
-    if (isBH) showPairs(pairs, comparisons);
+    const sample = examples.cases[0].views[orientation + offset];
+    const {sides} = bhPositions(sample);
+    const cross = branches[selected] === bhBranches[3];
+    const comparisons = [
+      ["1 · Front edge", [10, sides[cross ? 2 : 1]]],
+      ["2 · Right edge", [13, sides[cross ? 1 : 2]]],
+    ];
+    if (isBH) {
+      pairs.replaceChildren();
+      for (const [label, indices] of comparisons)
+        comparisonDiagram(pairs,label,indices,stickerColours(bh,sample,"Yellow"));
+    }
     grid.replaceChildren();
     for (const name of names) {
-      const view = bh.cases.find(c => c.name === name).views[offset];
+      const view = examples.cases.find(c => c.name === name).views[orientation + offset];
       const svg = byId("svg1").cloneNode(true);
       const paints = stickerColours(bh,view,"Yellow");
       for (let i=0; i<15; i++) {
@@ -75,7 +98,7 @@ function edgeGuide(guide, trainer, branches) {
       const caption = document.createElement("b");
       const [result,why] = lessons[trainer.id].read(view);
       svg.setAttribute("aria-label",why);
-      caption.textContent = trainer.id === "bh" ? name : name + " → " + result;
+      caption.textContent = isBH ? caseLabel(bh,name) : caseLabel(bh,name) + " → " + caseLabel(trainer,result);
       card.append(svg,caption);
       if (isBH) {
         const strip = document.createElement("div");
@@ -97,10 +120,10 @@ function edgeGuide(guide, trainer, branches) {
 }
 
 const bhBranches = [
-  ["Front C","What’s the right pair?", "The front edge matches its corner. Read the right pair to finish the name. The two pairs below each cube show front first, then right.",["CsC","CsA","CsO"]],
-  ["Front O","What’s the right pair?", "The front edge is opposite its corner. Read the right pair to finish the name.",["OsC","OsA","OsO"]],
+  ["Front C","What’s the right pair?", "The front edge matches its reference. Read the right pair to finish the name. The two pairs below each cube show front first, then right.",["CsC","CsA","CsO"]],
+  ["Front O","What’s the right pair?", "The front edge is opposite its reference. Read the right pair to finish the name.",["OsC","OsA","OsO"]],
   ["Front A","Is the right pair ADJ too?", "If the right pair matches or is opposite, keep the straight reading. If both are ADJ, choose Both A.",["AsC","AsO"]],
-  ["Both A","Compare each edge with the corner sticker on the other face.", "Below each cube, the first pair starts at the front edge and the second at the right edge. Two matches keep the name AsA. Otherwise use x between the two new letters.",["AsA","CxO","OxC","OxO"]],
+  ["Both A","Swap the two corner references and compare again.", "Below each cube, the first pair starts at the front edge and the second at the right edge. Two matches keep the name AsA. Otherwise use x between the two new letters.",["AsA","CxO","OxC","OxO"]],
 ];
 
 const epBranches = [

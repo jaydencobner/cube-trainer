@@ -19,6 +19,17 @@
       <h1>Local profiles</h1>
       <p id="current">Loading profiles…</p>
       <div id="profiles"></div>
+      <details id="nicknames" hidden>
+        <summary>Case nicknames</summary>
+        <p>Nicknames appear beside the standard names. Clear a field to restore the original.</p>
+        <form id="nickname-form">
+          <label>Trainer<select id="nickname-trainer"></select></label>
+          <div id="nickname-fields"></div>
+          <button class="primary">Save nicknames</button>
+          <p role="status" id="nickname-status"></p>
+          <a id="nickname-back"></a>
+        </form>
+      </details>
       <form id="create" hidden>
         <label>New username<input name="username" autocomplete="off" maxlength="50" required></label>
         <button class="primary">Create profile</button>
@@ -33,6 +44,10 @@
     </section>
   </main>
 </div>
+<script src="trainers/4lll.js"></script>
+<script src="trainers/fundamentals.js"></script>
+<script src="trainers/advanced.js"></script>
+<script src="trainers/catalogue.js"></script>
 <script src="pages/account.js"></script>
 </body>
 </html>

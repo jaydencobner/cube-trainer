@@ -36,21 +36,23 @@ function accountHandler(pool) {
     const cookie = req.headers.cookie?.match(/(?:^|; *)cube_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     const setCookie = value => res.setHeader("Set-Cookie",
       "cube_session=" + value + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + (value ? 2592000 : 0));
-    const current = async () => cookie && (await pool.query(`SELECT a.id, a.username FROM account a
+    const tracking = action === "tracking";
+    const current = async () => cookie && (await pool.query(`SELECT a.id, a.username,
+      CASE WHEN $2 THEN a.preferences->'nicknames' END AS nicknames FROM account a
       JOIN login_session s ON s.account_id=a.id WHERE a.username IS NOT NULL AND s.token_digest=$1
-      AND s.revoked_at IS NULL AND s.expires_at>now()`, [digest(cookie)])).rows[0];
+      AND s.revoked_at IS NULL AND s.expires_at>now()`, [digest(cookie), !tracking])).rows[0];
     if (action === "statistics" && req.method === "GET") {
       const user = await current();
       if (!user) return fail(401, "Sign in to view statistics.");
       const trainer = new URL(req.url, origin).searchParams.get("trainer");
       if (!trainer) return fail(400, "Choose a trainer.");
-      return json(200, { rows: await require("./statistics.cjs")(pool, user.id, trainer) });
+      return json(200, { nicknames:user.nicknames, rows: await require("./statistics.cjs")(pool, user.id, trainer) });
     }
     if (action === "history" && req.method === "GET") {
       const user = await current();
       if (!user) return fail(401, "Sign in to view your history.");
       const attempts = await require("./history.cjs")(pool, user.id);
-      return json(200, { attempts });
+      return json(200, { attempts, nicknames:user.nicknames });
     }
     if (action === "profiles" && req.method === "GET") {
       const { rows } = await pool.query("SELECT username FROM account WHERE username IS NOT NULL ORDER BY lower(username)");
@@ -60,7 +62,6 @@ function accountHandler(pool) {
     if (req.method !== "POST") return fail(405, "POST required.");
     if (req.headers.origin !== origin || req.headers["content-type"] !== "application/json")
       return fail(403, "Same-origin JSON required.");
-    const tracking = action === "tracking";
     if (tracking ? limited("timing:" + req.socket.remoteAddress, 600) : limited(req.socket.remoteAddress, 60)) return fail(429, "Try again in a minute.");
     let data;
     try {
@@ -68,12 +69,13 @@ function accountHandler(pool) {
       req.setEncoding("utf8");
       for await (const chunk of req) {
         raw += chunk;
-        if (raw.length > 4096) return fail(413, "Request too large.");
+        if (raw.length > (action === "nicknames" ? 16384 : 4096)) return fail(413, "Request too large.");
       }
       data = JSON.parse(raw);
-      if (!data || typeof data !== "object" || (!tracking && Object.values(data).some(v => typeof v !== "string"))) throw Error();
+      if (!data || typeof data !== "object" || (!tracking && action !== "nicknames" && Object.values(data).some(v => typeof v !== "string"))) throw Error();
     } catch { return fail(400, "Invalid request."); }
 
+    if (action === "nicknames") return require("./nicknames.cjs")(pool, await current(), data, json);
     if (tracking) {
       return require("./tracking.cjs").saveTracking(await current(), data, work => transaction(pool, work), json);
     }

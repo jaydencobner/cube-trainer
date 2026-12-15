@@ -3,7 +3,7 @@
 module.exports = async function history(pool, owner) {
   const { rows } = await pool.query(`
     SELECT a.presented_at, a.elapsed_us, a.outcome, a.interrupted, a.input_method,
-           r.trainer_id, r.top_colour, target.label AS expected, submitted.label AS answer,
+           r.trainer_id, r.case_id, r.submitted_case_id, r.top_colour, target.label AS expected, submitted.label AS answer,
            r.submitted_case_id = r.case_id AS correct,
            (SELECT count(*)::int FROM attempt_event e WHERE e.attempt_id=a.id) AS event_count
     FROM practice_session s

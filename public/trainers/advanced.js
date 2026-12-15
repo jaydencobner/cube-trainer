@@ -19,7 +19,7 @@ function advancedLastLayer(bh) {
       if (!cases.has(name)) cases.set(name, {id:name.toLowerCase(), name, views:[]});
       const pattern = bh.cases.find(c => c.name === columns[i]);
       // Keep CP in the recorded view even when two subsets share a BH pattern.
-      for (const view of pattern.views) cases.get(name).views.push([...view, group]);
+      for (const view of pattern.views.filter(v => v.length === 4)) cases.get(name).views.push([...view, group]);
     });
   }
   const pll = {

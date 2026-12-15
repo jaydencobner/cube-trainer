@@ -14,3 +14,10 @@
 #profiles button{text-align:left;overflow-wrap:anywhere}
 #profiles [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 #delete{color:var(--bad)}
+#nicknames{margin-top:20px;border-block:1px solid var(--line);padding:15px 0}
+#nicknames summary,#nickname-back{color:var(--accent);font-weight:650;cursor:pointer}
+#nickname-trainer{display:block;width:100%;padding:10px;margin-top:8px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:9px;font:inherit}
+#nickname-fields{max-height:42vh;overflow:auto;padding:3px 10px 3px 3px;margin-bottom:14px}
+#nickname-fields label{display:grid;grid-template-columns:32% 1fr;align-items:center;margin-bottom:8px}
+#nickname-fields input{margin:0;min-width:0}
+#nickname-back{display:inline-block;margin-top:12px}

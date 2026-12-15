@@ -134,7 +134,7 @@ function initialiseTrainer(trainer) {
       key.textContent = shortcuts[index];
       key.setAttribute("aria-hidden", "true");
       button.setAttribute("aria-keyshortcuts", shortcuts[index]);
-      button.append(name, key);
+      button.append(caseLabel(trainer,name), key);
       button.addEventListener("click", event => answer(name, id, button, event));
       answers.append(button);
     });
@@ -153,17 +153,17 @@ function initialiseTrainer(trainer) {
     if (matched) {
       correct += 1;
       updateScore();
-      showRound("Correct. " + name + ".");
+      showRound("Correct. " + caseLabel(trainer,name) + ".");
       return;
     }
     updateScore();
     clicked.classList.add("incorrect");
     for (const button of answers.children) {
-      if (button.firstChild.textContent === activeRound.name) button.classList.add("correct");
+      if (button.firstChild.textContent === caseLabel(trainer,activeRound.name)) button.classList.add("correct");
       button.disabled = true;
     }
     feedback.className = "feedback wrong";
-    feedback.textContent = "The case was " + activeRound.name + ".";
+    feedback.textContent = "The case was " + caseLabel(trainer,activeRound.name) + ".";
     if (trainer.groups || lessons[trainer.id]) {
       byId("why").textContent = recognise(trainer.id, activeRound.view, activeRound.colour.name)[1];
       byId("why").hidden = false;
@@ -180,7 +180,7 @@ function initialiseTrainer(trainer) {
         { name: "Grey", fill: "#565e71" };
     }
   });
-  makeChoices(byId("cases"), cases, selectedCases, () => {});
+  makeChoices(byId("cases"), cases.map(c => ({...c,label:caseLabel(trainer,c.name)})), selectedCases, () => {});
   if (trainer.presets) {
     const controls = byId("presets");
     controls.hidden = false;

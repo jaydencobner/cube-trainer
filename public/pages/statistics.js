@@ -42,7 +42,7 @@ async function load() {
   get("colour").replaceChildren(new Option(trainer.axes ? "All axes" : "All colours", ""));
   for (const label of options) get("colour").add(new Option(label, label));
   get("caseId").replaceChildren(new Option("All cases",""));
-  for (const c of trainer.cases) get("caseId").add(new Option(c.name,c.id));
+
   get("input").replaceChildren(new Option("All inputs",""));
   get("report").hidden = get("login").hidden = true;
   rows = [];
@@ -57,7 +57,10 @@ async function load() {
     if (!response.ok) throw Error();
     const data = await response.json();
     if (controller.signal.aborted) return;
+    caseNicknames = data.nicknames ?? {};
+    for (const c of trainer.cases) get("caseId").add(new Option(caseLabel(trainer,c.name),c.id));
     rows = data.rows;
+    for (const row of rows) row.label = caseLabel(trainer,row.label);
     if (trainer.axes) {
       for (const row of rows) {
         const axis = trainer.axes.find(pair => pair.includes(row.colour));

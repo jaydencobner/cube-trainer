@@ -14,7 +14,7 @@ async function loadHistory() {
       return;
     }
     if (!response.ok) throw Error();
-    const { attempts } = await response.json();
+    const { attempts, nicknames } = await response.json();
     get("status").textContent = attempts.length
       ? "Latest " + attempts.length + " attempts · Local time · Newest first"
       : "No saved attempts yet. Start a drill while signed in.";
@@ -24,8 +24,12 @@ async function loadHistory() {
       const result = answered ? (a.correct ? "Correct" : "Incorrect") : "Abandoned";
       const time = answered ? (Number(a.elapsed_us) / 1e6).toFixed(3) + " s" : "—";
       const axis = fundamentals.trainers.find(t => t.id === a.trainer_id)?.axes?.find(pair => pair.includes(a.top_colour));
+      const label = (id,name) => {
+        const nickname = nicknames?.[a.trainer_id]?.[id];
+        return nickname ? name + " · " + nickname : name;
+      };
       const values = [date.format(new Date(a.presented_at)), a.trainer_id.toUpperCase(),
-        a.expected, axis?.join(" / ") ?? a.top_colour, a.answer || "—", time, a.input_method || "—",
+        label(a.case_id,a.expected), axis?.join(" / ") ?? a.top_colour, label(a.submitted_case_id,a.answer) || "—", time, a.input_method || "—",
         result + (a.interrupted ? " · Interrupted" : "")];
       for (const value of values) row.insertCell().textContent = value;
       row.lastElementChild.className = result.toLowerCase();

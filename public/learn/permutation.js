@@ -50,7 +50,7 @@ function createPermutationFlow(guide, trainer) {
       const shift = name === "HoR" || name === "HoB" ? 1 : 0;
       const card = comparisonDiagram(cards, rule, null, stickerColours(trainer, views[(offset + shift) % 4], "Yellow"));
       const result = document.createElement("b");
-      result.textContent = name;
+      result.textContent = caseLabel(trainer,name);
       card.append(result);
     }
   }

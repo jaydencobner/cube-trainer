@@ -78,7 +78,7 @@ const lessons = {
     },
   },
   bh: {
-    lead: "Compare the two pink positions in each diagram. Start with the front edge.",
+    lead: "Follow the two pink pairs. Always start with the front edge.",
     cue: "C = same, O = opposite, A = adjacent. Read straight (s) unless both pairs are A.",
     read: readBH,
   },

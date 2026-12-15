@@ -52,6 +52,13 @@ test("local account lifecycle", async t => {
   assert.equal((await call("me")).username, "Cube");
   assert.deepEqual((await (await fetch(base + "/api/v1/account/profiles")).json()).profiles, ["Cube"]);
   const owner = (await call("me")).id;
+  const nick = {id:owner,trainer:"bh",names:{csc:"  Double match "}};
+  await call("nicknames",nick);
+  await call("nicknames",{...nick,trainer:"ep",names:{ua:"Cycle"}});
+  assert.deepEqual((await call("me")).nicknames,{bh:{csc:"Double match"},ep:{ua:"Cycle"}});
+  await call("nicknames",{...nick,names:{unknown:"Bad"}},400);
+  await call("nicknames",{...nick,names:{csc:"x".repeat(41)}},400);
+  await call("nicknames",{...nick,names:{ua:"Wrong trainer"}},400);
   const session = { id: randomUUID(), owner, trainer: "ep", revision: 1, start: Date.now(),
     zone: "UTC", device: "desktop", cases: ["ua","ub"], colours: ["White"] };
   const attempt = { id: randomUUID(), ordinal: 1, presented: session.start, us: 847000,
@@ -92,8 +99,8 @@ test("local account lifecycle", async t => {
   const aoc = await (await fetch(base + "/api/v1/account/statistics?trainer=aoc", {headers:{cookie}})).json();
   assert.equal(aoc.rows[0].label, "OPP");
   await call("tracking", {
-    session: {...session, id:randomUUID(), trainer:"bh", cases:["csc","oxo"]},
-    attempt: {...attempt,id:randomUUID(),view:[0,0,1,1],caseId:"csc",answer:"csc",interrupted:false,events:[]}
+    session: {...session, id:randomUUID(), trainer:"bh", revision:2, cases:["csc","oxo"]},
+    attempt: {...attempt,id:randomUUID(),view:[0,0,1,1,2],caseId:"csc",answer:"csc",interrupted:false,events:[]}
   });
   assert.ok((await call("history")).some(row => row.trainer_id === "bh" && row.expected === "CsC"));
   const { methods } = require("../public/trainers/catalogue.js");
@@ -113,12 +120,17 @@ test("local account lifecycle", async t => {
   cookie = first;
   assert.equal(await call("me"), null);
   const second = await call("create", { username:"Other" });
+  assert.equal((await call("me")).nicknames,null);
+  await call("nicknames",nick,409);
   assert.equal((await call("history")).length, 0);
   await call("delete", { username:"Cube", id:owner }, 409);
   await call("delete", second);
   await call("login", { username:"cube" });
   assert.equal((await call("me")).id, owner);
   assert.equal((await call("history")).length, 5);
+  assert.equal((await call("me")).nicknames.bh.csc,"Double match");
+  await call("nicknames",{...nick,names:{csc:""}});
+  assert.deepEqual((await call("me")).nicknames,{bh:{},ep:{ua:"Cycle"}});
   await call("delete", { username:"Cube", id:owner });
   assert.equal((await db.query("SELECT count(*)::int AS n FROM account")).rows[0].n, 0);
 });

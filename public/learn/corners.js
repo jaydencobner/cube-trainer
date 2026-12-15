@@ -58,7 +58,7 @@ function createCornerFlow(guide, trainer) {
       svg.setAttribute("aria-label", lessons.co.read(view)[1]);
       const card = document.createElement("div");
       const label = document.createElement("strong");
-      label.textContent = rule + " → " + name;
+      label.textContent = rule + " → " + caseLabel(trainer,name);
       card.append(svg,label);
       cards.append(card);
     }

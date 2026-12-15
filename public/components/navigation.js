@@ -7,13 +7,18 @@ if (location.protocol === "http:" || location.protocol === "https:") {
   byId("account-link").hidden = false;
 }
 
-if (!byId("account-link").hidden && typeof fetch === "function") {
-  window.addEventListener("pageshow", async () => {
+async function loadProfile() {
+  try {
+    const res = await fetch("/api/v1/account/me", {signal:AbortSignal.timeout(3000)});
+    return res.ok ? (await res.json()).user : null;
+  } catch { return null; }
+}
+const profileRequest = !byId("account-link").hidden && typeof fetch === "function" ? loadProfile() : null;
+if (profileRequest) {
+  window.addEventListener("pageshow", async event => {
+    if (event.persisted) return location.reload();
     const link = byId("account-link");
     link.textContent = "Profiles";
-    try {
-      const res = await fetch("/api/v1/account/me");
-      if (res.ok) link.textContent = (await res.json()).user?.username || "Profiles";
-    } catch { /* Guest drills remain available. */ }
+    link.textContent = (await profileRequest)?.username || "Profiles";
   });
 }

@@ -56,3 +56,4 @@
 
 #rules.coll-pairs>div{display:block;border:0;text-align:center}
 #rules.coll-pairs{align-self:center}
+#learn .lesson-grid>*{min-width:0}

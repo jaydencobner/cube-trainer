@@ -52,3 +52,5 @@ kbd{font:inherit;font-size:.75rem;color:#c1c6d3;border:1px solid #535969;min-wid
 #subset a{border:1px solid var(--line);padding:8px 12px;border-radius:9px;font-size:.875rem}
 #subset a:hover{border-color:var(--accent)}
 #subset a[aria-current]{background:var(--accent);color:var(--bg);font-weight:700}
+#nickname-link{display:inline-block;margin-bottom:12px;color:var(--accent);font-size:.85rem}
+.choice,.answer,#learn,.feedback{overflow-wrap:anywhere}

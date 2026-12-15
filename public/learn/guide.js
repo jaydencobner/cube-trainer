@@ -27,7 +27,7 @@ function showPairs(parent, pairs) {
 
 function setupGuide(trainer) {
   const guide = byId("learn");
-  const lesson = trainer.groups ? subsetLesson(trainer) : lessons[trainer.id];
+  const lesson = lessons[trainer.id] ?? (trainer.groups ? subsetLesson(trainer) : null);
   if (!lesson) { guide.hidden = true; return; }
   byId("learn-title").textContent = "Learn " + trainer.id.toUpperCase() + " recognition";
   byId("lesson-lead").textContent = lesson.lead;
@@ -60,7 +60,7 @@ function setupGuide(trainer) {
   for (const [name, pattern, note] of lesson.rows) {
     const row = document.createElement("div");
     const label = document.createElement("b");
-    label.textContent = name;
+    label.textContent = caseLabel(trainer,name);
     const text = document.createElement("span");
     text.textContent = pattern;
     if (note) {
@@ -96,7 +96,7 @@ function setupGuide(trainer) {
     const buttons = trainer.cases.map(entry => {
       const button = document.createElement("button");
       button.className = "secondary";
-      button.textContent = entry.name;
+      button.textContent = caseLabel(trainer,entry.name);
       button.onclick = () => { item = entry; index = 0; draw(); };
       byId("examples").append(button);
       return button;
@@ -122,7 +122,7 @@ function setupGuide(trainer) {
         }
       }
       const reason = lesson.read(view, top)[1];
-      byId("explanation").textContent = item.name + " · " + reason;
+      byId("explanation").textContent = caseLabel(trainer,item.name) + " · " + reason;
       if (svg) svg.setAttribute("aria-label", top + " top. " + reason);
     }
     byId("variation").onclick = () => { index++; draw(); };
