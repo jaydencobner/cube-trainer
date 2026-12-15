@@ -8,16 +8,25 @@ function deductionStudy(parent) {
   parent.append(panel);
   panel.innerHTML = `<label>Starting angle<select class="zb-picker">
     <option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></label>
+    <div class="zb-modes"><button class="secondary standard">Original checks</button><button class="secondary quick">Quick checks</button></div>
     <h3>1 · Find the corner order</h3>
-    <p>Keep the cube at this angle. Compare each pink pair in order. If both are adjacent, use the third pair to break the tie.</p>
+    <p class="traditional">Keep the cube at this angle. Compare each pink pair in order. If both are adjacent, use the third pair to break the tie.</p>
+    <p class="quick-note"></p>
     <div class="looks"></div>
+    <details class="pivot-help"><summary>How to choose the shared sticker</summary>
+    <p>On each corner, start at the top-colour sticker and count around the piece in the same direction. At the near corner follow top → front → right → top. Use three different pieces. Pick two stickers one step from their top colours and one two steps away, or the reverse. The odd one out stays pink in both looks.</p>
+    <p>At the right corner follow top → right → back. At the far corner follow top → back → left. At the left corner follow top → left → front. Use the highlighted examples to learn the positions by shape.</p></details>
     <p class="cp-result"></p>
     <details><summary>Six possible corner orders at this angle</summary>
     <p>Read C for matching, A for adjacent and O for opposite. The last column shows the headlights you would see if you untwisted the corners in place.</p>
     <div class="cp-table"></div></details>
     <h3>2 · Read the near BH</h3>
-    <p>Read front then right. Use the sticker on top for a flipped edge. If both comparisons are adjacent, cross the two corner references.</p>
+    <p class="traditional">Read front then right. Use the sticker on top for a flipped edge. If both comparisons are adjacent, cross the two corner references.</p>
+    <p class="edge-note"></p><div class="looks edge-looks"></div>
     <div class="near"></div>
+    <details class="bh-help"><summary>Turn the quick reading into a BH name</summary>
+    <p>If the first result is C or O, put s between the two letters. After AA, keep the first A and the last result with s between them. After AC or AO, read the third result, x, then the second result. Two matches across give AsA.</p>
+    <p>For example, AOC becomes CxO. AAC becomes AsC.</p></details>
     <h3>3 · Predict the opposite BH</h3>
     <p>Which pattern will you see after a half turn? Use the pattern code regardless of twists and flips.</p>
     <div class="guesses"></div><p class="verdict" role="status"></p>
@@ -25,6 +34,9 @@ function deductionStudy(parent) {
     <div class="proof" hidden>
     <p class="order"></p>
     <div class="zb-angles"></div>
+    <details><summary>Mirror and inverse family</summary>
+    <p>The mirror swaps the visible faces and reverses the BH letters. The inverse reverses the permutation and undoes twists and flips at the returned pieces. Links open the case at its standard angle. Select a related case to study it. A repeated name means another angle of the same case.</p>
+    <div class="zb-angles relatives"></div></details>
     <details><summary>How to work out the hidden edges</summary>
     <p>Number the near corner’s front and right reference colours 0 and 1. Their opposites are 2 and 3. Follow those references when the corner twists.</p>
     <p>Start with the two unused numbers in ascending order for back and left. Reverse them once for each true condition below. Two reversals cancel.</p>
@@ -54,17 +66,28 @@ function deductionStudy(parent) {
     }
     root.append(grid);
   };
-  let item;
+  let item,quick=false;
+  find(".quick").onclick = () => { quick=true; draw(); };
+  find(".standard").onclick = () => { quick=false; draw(); };
   function draw() {
     const angle = start.selectedIndex;
     const view = item.views[angle];
     const read = read1LLL(lastLayer,view);
-    const {checks,code} = cornerChecks(view,item.family,collPairs);
+    find(".quick").setAttribute("aria-pressed",quick);
+    find(".standard").setAttribute("aria-pressed",!quick);
+    panel.querySelectorAll(".traditional").forEach(p=>p.hidden=quick);
+    find(".pivot-help").hidden = find(".bh-help").hidden = !quick;
+    const evaluate = v => quick ? pivotChecks(v,read.co,collPairs(v,item.family)) :
+      cornerChecks(v,item.family,collPairs);
+    const {checks,code,sign} = evaluate(view);
+    find(".quick-note").textContent = quick ?
+      "Hold the shared pink sticker in mind. Compare it with each of the other two. The answers must differ. A means a diagonal piece. C means the piece one place " +
+      (sign===1 ? "clockwise" : "anticlockwise") + " from the shared piece in solved order. O means the other neighbour." : "";
     const options = [];
     let selected,order;
     for (const [label,{cp:pieces}] of table) {
-      const v = lastLayer.showOLLCP({...read,cp:pieces});
-      const key = cornerChecks(v,item.family,collPairs).code;
+      const v = lastLayer.show({...read,cp:pieces}).v;
+      const key = evaluate(v).code;
       const row = [key,pieces.join(""),cpLabel(label)];
       if (key===code) { selected = row; order = label; }
       options.push(row);
@@ -86,7 +109,18 @@ function deductionStudy(parent) {
     const note = document.createElement("p");
     near.append(diagram,note);
     createCube(bh,diagram)(read.view,{name:"Yellow"});
-    note.textContent = caseLabel(bh,read.pattern,read.view)+" · "+readBH(read.view)[1];
+    const edge = shortBH(read.view);
+    const diagrams = find(".edge-looks");
+    diagrams.replaceChildren();
+    find(".edge-note").textContent = quick ?
+      "Compare front with its reference. For C or O, read the right pair normally. For A, keep the front reference and compare the right edge to it. Finish on the right reference with the edge that gave A most recently." : "";
+    if (quick) {
+      const {sides} = bhPositions(read.view);
+      edge.checks.forEach((pair,i)=>comparisonDiagram(diagrams,"Look "+(i+1)+" · "+relation(...pair.map(j=>read.view[j])),
+        pair.map(j=>sides[j]),stickerColours(bh,read.view,"Yellow")));
+    }
+    note.textContent = quick ? edge.code+" → "+caseLabel(bh,edge.pattern,read.view) :
+      caseLabel(bh,read.pattern,read.view)+" · "+readBH(read.view)[1];
     proof.hidden = true;
     reveal.hidden = false;
     verdict.textContent = "";
@@ -126,6 +160,26 @@ function deductionStudy(parent) {
       createCube(bh,card.querySelector("div"))(r.view,{name:"Yellow"});
       card.querySelector("b").textContent = caseLabel(bh,pattern,r.view);
       cards.append(card);
+    });
+    const relatives = find(".relatives");
+    relatives.replaceChildren();
+    const inverse = inverseLayer(read);
+    const all = zbTrainers["1lll"];
+    [read,mirrorLayer(read),inverse,mirrorLayer(inverse)].forEach((state,i)=>{
+      const input = lastLayer.show(state);
+      const key = lastLayer.identify(state).full;
+      const target = all.cases.find(c=>c.id==="ll-"+key.replaceAll("/","-"));
+      const preview = [...input.v,...state.eo,...state.ep.slice(0,2)];
+      const card = document.createElement("article");
+      card.innerHTML = "<strong></strong><div></div><a></a><small></small>";
+      card.querySelector("strong").textContent = ["Current","Mirror","Inverse","Mirror inverse"][i];
+      createCube(all,card.querySelector("div"))(preview,{name:"Yellow"});
+      const link = card.querySelector("a");
+      link.href = "trainer.html?trainer=1lll&group="+encodeURIComponent(target.group)+"&case="+target.id+"#learn";
+      link.textContent = caseLabel(all,target.name);
+      const r = lastLayer.read(input);
+      card.querySelector("small").textContent = "BH · "+caseLabel(bh,r.pattern,r.view);
+      relatives.append(card);
     });
     const lines = rows.map(r=>[r.ep.slice(0,2).join(""),...r.sequence,r.pll]);
     selection(find(".cycles"),["Pair","Start","+90°","+180°","+270°","PLL"],lines,lines[rows.indexOf(predicted)]);

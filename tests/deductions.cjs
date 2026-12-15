@@ -49,3 +49,40 @@ for (const [name,{rows}] of cases) for (const row of rows) {
   assert.equal(rotated.pll,row.pll);
   assert.deepEqual(rotated.sequence,[...row.sequence.slice(1),row.sequence[0]]);
 }
+
+const {pivotChecks,shortBH,mirrorLayer,inverseLayer} = require("../public/trainers/shortcuts.js");
+const {read1LLL} = require("../public/trainers/1lll.js");
+const trainer = methods.flatMap(m=>m.trainers).find(t=>t.id==="1lll");
+const keys = new Set(trainer.cases.map(c=>c.id.slice(3).replaceAll("-","/")));
+const families = new Set(), mirrored = new Set(), inverted = new Set(), pivotCodes = new Set();
+const patternFamilies = new Set();
+const id = s=>engine.identify(s).full;
+for (const item of trainer.cases) {
+  const state = read1LLL(engine,item.views[0]);
+  const a = id(state), b = id(mirrorLayer(state)), c = id(inverseLayer(state)), d = id(mirrorLayer(inverseLayer(state)));
+  assert.equal(a,id(mirrorLayer(mirrorLayer(state))));
+  assert.equal(a,id(inverseLayer(inverseLayer(state))));
+  assert.equal(d,id(inverseLayer(mirrorLayer(state))));
+  assert([a,b,c,d].every(k=>keys.has(k)));
+  families.add([a,b,c,d].sort()[0]);
+  mirrored.add([a,b].sort()[0]);
+  inverted.add([a,c].sort()[0]);
+  if (state.co.every(x=>!x) && state.eo.every(x=>!x)) patternFamilies.add([a,b,c,d].sort()[0]);
+  for (const view of item.views) {
+    const r = read1LLL(engine,view);
+    const pivot = pivotChecks(view,r.co,collPairs(view,item.family));
+    assert.deepEqual(pivot.cp,r.cp);
+    assert.notEqual(pivot.code[0],pivot.code[1]);
+    pivotCodes.add(pivot.code);
+    const edge = shortBH(r.view);
+    assert.equal(edge.pattern,r.pattern);
+    assert(edge.checks.length<=3);
+    const mirror = engine.read(engine.show(mirrorLayer(r)));
+    assert.equal(mirror.pattern,[...r.pattern].reverse().join(""));
+    assert.equal(id(mirror),b);
+    assert.equal(id(inverseLayer(r)),c);
+  }
+}
+assert.equal(pivotCodes.size,6);
+assert.deepEqual([patternFamilies.size+1,mirrored.size,inverted.size,families.size],[14,2053,2084,1211]);
+console.log("Verified two CP checks, two or three BH checks and 1,211 symmetry families.");

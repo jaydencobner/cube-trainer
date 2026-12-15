@@ -95,3 +95,52 @@ For each new view, take the two edges there and subtract the new near corner's n
 ## Coverage
 
 27 corner twists × 8 edge orientations × 6 relative corner orders × 12 BH patterns gives 15,552 angle-specific readings, including solved. Four colour offsets give 62,208 legal states. Accounting for rotations and excluding solved gives 3,915 distinct 1LLL cases. Run `npm test` to check the corner readings, predicted edge orders, rotations and rendered views.
+
+## Quick checks
+
+Open **Learn 1LLL → Deduce → Quick checks**. The original checks are still available. These counts start after recognising the exact orientation layout. They count same/adjacent/opposite comparisons, not eye movements or elapsed time.
+
+### Three corner stickers, two comparisons
+
+On each corner start at the top-colour sticker. Follow the cycle U → F → R on the near corner, U → R → B on the right, U → B → L on the far corner and U → L → F on the left. The two remaining stickers are one and two steps from the top colour.
+
+Choose three different pieces with two stickers of one step type and one of the other type. Keep that odd sticker as the shared reference. The diagrams select a triple for each of the 27 corner orientations, using only visible training stickers. Compare the shared sticker to each of the other two in the illustrated order.
+
+**The two results must differ.** The legal pairs are AC, AO, CA, CO, OA and OC. If the letters repeat, recheck the highlighted positions. This rule applies only to this choice of comparisons.
+
+| Result | Shared sticker one step after top colour | Shared sticker two steps after top colour |
+|---|---|---|
+| A | Diagonal piece | Diagonal piece |
+| C | Previous piece | Next piece |
+| O | Next piece | Previous piece |
+
+Next follows FR → RB → BL → LF → FR in solved order. The last piece fills the unused position. This works because one-step stickers have the piece's home colour index and two-step stickers have that index plus one. Comparing different types shifts the three possible piece offsets by one, separating them into C, A and O. With two comparisons the entire relative corner order is known. One three-way comparison cannot distinguish six orders.
+
+### BH in at most three comparisons
+
+Use the two original BH reference colours even if the corner twists. Read a flipped edge on top.
+
+1. Compare the front edge to the front reference.
+2. After C or O, compare the right edge to its usual right reference. Read straight and finish.
+3. After A, keep the front reference and compare the **right edge** to it.
+   - If this gives A too, compare the right edge with the right reference. The answer is AsC or AsO.
+   - If this gives C or O, compare the front edge with the right reference. The last comparison gives the first crossed letter. Two matches across are AsA.
+
+| Quick reading | BH | Quick reading | BH |
+|---|---|---|---|
+| CC | CsC | ACC | AsA |
+| CA | CsA | ACO | OxC |
+| CO | CsO | AOC | CxO |
+| OC | OsC | AOO | OxO |
+| OA | OsA | AAC | AsC |
+| OO | OsO | AAO | AsO |
+
+The third check always has a binary answer. If both edges are adjacent to the front reference, they are the right reference and its opposite. Otherwise the front edge is still one of those two. Two three-way checks alone can distinguish at most nine BH readings, so three is optimal in the worst case for BH in isolation.
+
+### Study by symmetry
+
+A mirror exchanges the front and right faces, reversing the BH code. For example, CsA becomes AsC and CxO becomes OxC. A mirror also exchanges Sune and Antisune. An inverse sends pieces home and undoes orientation at their returned positions. Never assume that reversing a BH code gives the inverse.
+
+The 22 permutation cycles form 14 families. Eight stand alone (skip, H, Z, V, Y, E, F and T). Five come in pairs (Ua/Ub, Na/Nb, Ja/Jb, Ra/Rb and Aa/Ab). The four G permutations form one family.
+
+For full unsolved 1LLL there are 111 singletons, 298 pairs and 802 four-case families. The total is 1,211 families and 3,915 distinct answers. Learn one example, predict the mirror, then check the inverse. Use opposite BH prediction to reinforce the pattern. During timed recognition, stop as soon as the angle-specific OLLCP and BH identify the answer.
