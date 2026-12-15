@@ -97,3 +97,5 @@ const fourLLL = (() => {
   };
   return { id: "4lll", title: "4LLL", trainers: [eo, co, cp, ep] };
 })();
+
+if (typeof module !== "undefined") module.exports = fourLLL;

@@ -1,0 +1,10 @@
+{
+  "name": "cube-trainer",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node backend/server.cjs",
+    "dev": "node --watch backend/server.cjs",
+    "test": "node tests/trainers.cjs && node --test tests/backend.test.cjs"
+  }
+}

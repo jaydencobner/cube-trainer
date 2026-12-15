@@ -1,7 +1,5 @@
 "use strict";
 
-// Register each method once. Trainer IDs also preserve existing ?trainer= links.
-const methods = [fourLLL];
 const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const trainerId = params.get("trainer");
