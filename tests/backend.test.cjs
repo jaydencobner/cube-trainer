@@ -56,3 +56,27 @@ test("catalogue is read-only and keeps non-public files private", async () => {
   assert.equal(head.status, 200);
   assert.equal(await head.text(), "");
 });
+
+test("solver menu, asset types and setup fallback", async () => {
+  const home = await (await fetch(base)).text();
+  const tools = [...home.matchAll(/href="(solver\/[^"]+\.html)"/g)].map(match => match[1]);
+  assert.equal(new Set(tools).size, 20);
+  for (const url of ["/solver/.env", "/solver/src/crossSolver/solver.cpp", "/solver/%2e%2e%2fpackage.json"]) {
+    assert.equal((await fetch(base + url)).status, 404);
+  }
+  const first = await fetch(base + "/" + tools[0]);
+  if (first.status === 404) {
+    assert.match(await first.text(), /npm run solver:setup/);
+    return;
+  }
+  for (const tool of tools) {
+    const response = await fetch(base + "/" + tool);
+    assert.equal(response.status, 200, tool);
+    const html = await response.text();
+    assert.match(html, /href="\/\?method=solver"/);
+    assert.doesNotMatch(html, /analytics\.js|cdn\.cubing\.net|sw-register\.js/);
+  }
+  const wasm = await fetch(base + "/solver/src/crossSolver/solver.wasm");
+  assert.equal(wasm.headers.get("content-type"), "application/wasm");
+  await WebAssembly.compile(await wasm.arrayBuffer());
+});

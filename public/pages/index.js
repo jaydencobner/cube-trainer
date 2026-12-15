@@ -21,3 +21,9 @@ if (params.has("trainer")) {
     byId("methods").append(dropdown);
   }
 }
+
+const solverMenu = byId("solver");
+if (solverMenu && location.protocol !== "file:") {
+  solverMenu.hidden = false;
+  solverMenu.open = params.get("method") === "solver";
+}
