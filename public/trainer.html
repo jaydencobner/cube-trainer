@@ -8,6 +8,7 @@
 <title>Cube Trainer</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/trainer.css">
+<link rel="stylesheet" href="css/learn.css">
 </head>
 <body>
 <div class="page">
@@ -23,6 +24,20 @@
       <h1 id="trainer-title"></h1>
       <p id="prompt"></p>
     </div>
+    <details id="learn">
+      <summary id="learn-title">Learn</summary>
+      <p id="lesson-lead"></p>
+      <strong id="lesson-cue"></strong>
+      <div class="lesson-grid">
+        <div id="rules"></div>
+        <section id="example" aria-label="Worked example">
+          <div id="examples"></div>
+          <div id="example-cube"></div>
+          <p id="explanation" aria-live="polite"></p>
+          <button class="secondary" id="variation">Next example</button>
+        </section>
+      </div>
+    </details>
     <div class="workspace">
       <section class="stage card" aria-label="Cube">
         <div class="stage-heading"><strong id="stage-label">Cube preview</strong><span id="score" hidden></span></div>
@@ -51,6 +66,7 @@
         <h2 id="question" tabindex="-1"></h2>
         <div class="answers" id="answers"></div>
         <p class="feedback" id="feedback" role="status" aria-live="polite">Choose a case.</p>
+        <p id="why" hidden></p>
         <div id="times" title="Mean of correct, uninterrupted answers in this session"></div>
         <div class="training-actions">
           <button class="primary" id="next" hidden>Next case</button>
@@ -65,6 +81,8 @@
 <script src="trainers/catalogue.js"></script>
 <script src="components/navigation.js"></script>
 <script src="components/cube.js"></script>
+<script src="learn/patterns.js"></script>
+<script src="learn/guide.js"></script>
 <script src="training/timing.js"></script>
 <script src="training/drill.js"></script>
 <script src="pages/trainer.js"></script>

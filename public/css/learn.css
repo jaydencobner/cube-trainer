@@ -1,0 +1,16 @@
+#learn{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);line-height:1.55}
+#learn summary{cursor:pointer;padding:14px 20px;font-weight:700;color:var(--accent)}
+#lesson-lead,#lesson-cue{display:block;margin:0 20px 12px}
+#lesson-lead,#rules small,#why{color:var(--muted)}
+.lesson-grid{display:flex;gap:20px;padding:6px 20px 20px;align-items:flex-start}
+#rules{flex:1;width:100%}
+#rules>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--line);padding:10px 0;font-size:.95rem}
+#rules b{color:var(--accent)}
+#rules small{display:block;font-size:.88rem}
+#example{background:var(--bg);width:42%;padding:16px;border-radius:14px;text-align:center}
+#examples{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#examples [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#example-cube svg{width:min(265px,100%);height:auto;margin:20px auto 10px}
+#explanation,#why{font-size:.94rem;line-height:1.55;margin-bottom:12px}
+@media(max-width:760px){.lesson-grid{flex-direction:column}#example{width:100%}#rules>div{grid-template-columns:5.5em 1fr}}
+#example-cube text{font:bold 6px system-ui;fill:#11131a;text-anchor:middle;dominant-baseline:middle}

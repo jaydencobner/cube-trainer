@@ -40,6 +40,16 @@ function page(url) {
     crypto: require("node:crypto"), navigator: {}, performance: { timeOrigin: 100000, now: () => clock },
     requestAnimationFrame: fn => fn() });
   for (const script of scripts) vm.runInContext(script, context);
+  if (file === "trainer.html") {
+    vm.runInContext(`
+      for (const c of method.trainers.find(t => t.id === trainerId).cases) {
+        for (const view of c.views) for (const colour of cubePalette.colours) {
+          const [answer, why] = recognise(trainerId, view, colour.name);
+          if (answer !== c.name || why.includes("undefined")) throw Error(c.name + " " + view + " " + answer);
+        }
+      }
+    `, context);
+  }
   return { nodes, document, advance: ms => clock += ms, data: vm.runInContext("fourLLL", context) };
 }
 

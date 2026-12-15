@@ -14,6 +14,7 @@ function initialiseTrainer(trainer) {
   const timing = createTiming(trainer);
   const choose = (items) => items[Math.floor(Math.random() * items.length)];
   const showCube = createCube(trainer);
+  setupGuide(trainer);
   const selectedColours = new Set(["White", "Yellow"]);
   const selectedCases = new Set(trainer.defaults ?? cases.map(c => c.name));
   const setup = byId("setup");
@@ -97,6 +98,7 @@ function initialiseTrainer(trainer) {
   }
 
   function showRound(message = "Choose a case.") {
+    byId("why").hidden = true;
     const pool = cases.filter(({ name }) => selectedCases.has(name));
     const colour = choose(colours.filter(({ name }) => selectedColours.has(name)));
     // A single-view case (e.g. four flipped edges) cannot rotate to a new view.
@@ -148,6 +150,10 @@ function initialiseTrainer(trainer) {
     }
     feedback.className = "feedback wrong";
     feedback.textContent = "The case was " + activeRound.name + ".";
+    if (lessons[trainer.id]) {
+      byId("why").textContent = recognise(trainer.id, activeRound.view, activeRound.colour.name)[1];
+      byId("why").hidden = false;
+    }
     next.hidden = false;
     next.focus();
   }
@@ -176,6 +182,7 @@ function initialiseTrainer(trainer) {
     answered = correct = 0;
     activeRound = undefined;
     setup.hidden = true;
+    byId("example").hidden = true;
     training.hidden = false;
     byId("score").hidden = false;
     updateScore();
@@ -184,6 +191,7 @@ function initialiseTrainer(trainer) {
   next.addEventListener("click", () => showRound());
   function endSession() {
     timing.close();
+    byId("example").hidden = false;
     training.hidden = true;
     setup.hidden = false;
     byId("score").hidden = true;
