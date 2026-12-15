@@ -143,7 +143,7 @@ async function run() {
     const seen = new Set();
     for (const item of coll.cases) for (const view of item.views) {
       const paints = stickerColours(coll,view,top.name);
-      const pairs = collPairs(view);
+      const pairs = collPairs(view, item.group);
       const refs = new Set(pairs.flatMap(p => p.indices));
       assert([3,4].includes(refs.size));
       for (const i of refs) assert([0,1,2,3].includes(view[i]));
@@ -159,7 +159,15 @@ async function run() {
   // corner and the two outer stickers. Check both CP comparisons.
   const masks = new Set();
   for (const item of coll.cases) for (const v of item.views) {
-    const pairs = collPairs(v);
+    const pairs = collPairs(v, item.group);
+    if (item.group === "Sune") {
+      // Keyed by the oriented top corner, in SVG sticker coordinates.
+      const expected = {0:[14,6,8],6:[9,2,8],8:[12,0,2],2:[11,0,6]};
+      const oriented = [0,2,6,8].find(i => v[coll.sides.indexOf(i)] === 4);
+      const [side,a,b] = expected[oriented];
+      assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),[[side,a],[side,b]]);
+      continue;
+    }
     masks.add(JSON.stringify(pairs.map(p => p.indices)));
     const y = v.indexOf(4,2);
     const first = 2 + (y-2+1)%3;

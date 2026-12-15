@@ -77,7 +77,7 @@ function advancedLastLayer(bh) {
     Diag: "ybr yob ygo yrg",
   };
   const coll = {
-    id:"coll", revision:2, title:"Corners of the last layer",
+    id:"coll", revision:3, title:"Corners of the last layer",
     summary:"Recognise COLL from two corner comparisons at any angle.",
     prompt:"Find the top colour on each corner. Compare the outer left sticker with its reference on the near corner, then do the same on the right.",
     groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],
@@ -92,7 +92,7 @@ function advancedLastLayer(bh) {
           const [fr,rb,bl,lf] = pieces.slice(i).concat(pieces.slice(0,i));
           const stickers = [lf[0],lf[2],fr[0],fr[1],fr[2],rb[0],rb[1],bl[0]];
           const view = stickers.map(c => c === "y" ? 4 : ("gobr".indexOf(c)+shift)%4);
-          const refs = collPairs(view).flatMap(pair => pair.indices);
+          const refs = collPairs(view, group).flatMap(pair => pair.indices);
           const visible = view.map((value,j) => value === 4 || refs.includes(j) ? value : null);
           unique.set(JSON.stringify(visible),visible);
         }
@@ -107,7 +107,16 @@ function advancedLastLayer(bh) {
 // around the near corner from its top-colour sticker, wherever it moved.
 // If an outer reference faces away, use the other side of BOTH pieces.
 // That reverses same/opposite and preserves adjacent.
-function collPairs(view) {
+function collPairs(view, group) {
+  if (group === "Sune") {
+    // The oriented corner determines a shared side reference and two U stickers.
+    // Top stickers are ordered left to right, or near to far on the centre line.
+    const [side, a, b] = view[0] === 4 ? [4,7,5] : // oriented front left
+                         view[7] === 4 ? [1,2,5] : // back left
+                         view[5] === 4 ? [6,0,2] : // back right
+                                         [3,0,7];  // front right
+    return [{label:"First", indices:[side,a]}, {label:"Second", indices:[side,b]}];
+  }
   const near = [2,3,4];
   const twist = near.findIndex(i => view[i] === 4);
   function pair(label, up, side, step) {
@@ -125,7 +134,8 @@ function subsetTrainer(trainer, group) {
   const cases = trainer.id === "pll" ? trainer.cases.map(item => ({
     ...item, views:item.views.filter(view => view[4] === group)
   })).filter(item => item.views.length) : trainer.cases.filter(item => item.group === group);
-  return {...trainer, group, cases, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
+  const prompt = group === "Sune" ? "Compare the one coloured side reference with each of the two coloured stickers on top." : trainer.prompt;
+  return {...trainer, group, cases, prompt, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
 }
 
 if (typeof module !== "undefined") module.exports = {advancedLastLayer, subsetTrainer, collPairs};
