@@ -44,15 +44,20 @@ const lessons = {
     },
   },
   cp: {
-    lead: "Compare FUR with FUL (the two front corners), then RUF with RUB (the two right corners). A matching pair is headlights. " + key,
-    cue: "If one face is CORRECT, that’s the answer. Otherwise an OPP pair points to headlights across the cube. Two OPP pairs mean diag.",
-    rows: [
-      ["HoF","CORRECT · ADJ","Headlights on front"],
-      ["HoR","ADJ · CORRECT","Headlights on right"],
-      ["HoB","OPP · ADJ","Across from front → back"],
-      ["HoL","ADJ · OPP","Across from right → left"],
-      ["diag","OPP · OPP","No headlights"],
-    ],
+    lead: "Where do you see an ADJ pair?",
+    cue: "Compare the two pink positions on each face separately. Ignore the edge between them.",
+    read([a,b,c,d]) {
+      const front = relation(a,b), right = relation(c,d);
+      if (front === "CORRECT" && right === "CORRECT")
+        return ["Solved","Both pairs match. The corners are already solved relative to each other."];
+      if (front === "ADJ") return right === "CORRECT"
+        ? ["HoR","Front is ADJ. The right pair matches, so the headlights are on the right."]
+        : ["HoL","Front is ADJ. The right pair is OPP, so the headlights are across from it on the left."];
+      if (right === "ADJ") return front === "CORRECT"
+        ? ["HoF","Right is ADJ. The front pair matches, so the headlights are on the front."]
+        : ["HoB","Right is ADJ. The front pair is OPP, so the headlights are across from it on the back."];
+      return ["diag","Neither pair is ADJ. Both are OPP, so there are no headlights."];
+    },
   },
   ep: {
     lead: "Compare the front edge FU with FUR, then the right edge RU with RUF. " + key,
@@ -71,13 +76,13 @@ const lessons = {
 function recognise(id, view, colour) {
   const lesson = lessons[id];
   if (lesson.read) return lesson.read(view);
-  // CP stores FUL, FUR, RUF, RUB. EP stores FU, FUR, RUF, RU.
+  // EP stores FU, FUR, RUF, RU.
   const [a,b,c,d] = view;
   const front = relation(a,b), right = relation(c,d);
   const pattern = front + " · " + right;
   const names = view.map(i => cubePalette.colours[cubePalette.rings[colour][i]].name);
   const [l,f,r,h] = names;
-  const pairs = id === "cp" ? [f,l,r,h] : [l,f,h,r];
+  const pairs = [l,f,h,r];
   const why = "Front " + pairs.slice(0,2).join("/") + " = " + front +
     ". Right " + pairs.slice(2).join("/") + " = " + right + ". ";
   if (id === "ep" && pattern === "ADJ · ADJ") {

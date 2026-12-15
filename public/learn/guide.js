@@ -7,6 +7,12 @@ function setupGuide(trainer) {
   byId("learn-title").textContent = "Learn " + trainer.id.toUpperCase() + " recognition";
   byId("lesson-lead").textContent = lesson.lead;
   byId("lesson-cue").textContent = lesson.cue;
+  if (trainer.id === "cp") {
+    guide.addEventListener("toggle", () => {
+      if (guide.open && !byId("cp-flow")) createPermutationFlow(guide, trainer);
+    });
+    return;
+  }
   if (trainer.id === "co") {
     guide.addEventListener("toggle", () => {
       if (guide.open && !byId("co-flow")) createCornerFlow(guide, trainer);
@@ -38,7 +44,6 @@ function setupGuide(trainer) {
     svg.removeAttribute("aria-describedby");
     byId("example-cube").append(svg);
     const positions = {
-      cp: ["FUL", "", "FUR", "RUB", "", "RUF"],
       ep: ["", "FU", "FUR", "", "RU", "RUF"],
     };
     const labels = positions[trainer.id];
