@@ -74,3 +74,29 @@ for (const item of zb.cases) {
   ids.add([...examples][0]);
 }
 assert.equal(ids.size,493);
+
+// Project the engine's visible stickers onto the OLL top colour mask.
+const ollTrainer = methods[2].trainers.find(t => t.id === "oll");
+const lookup = new Map();
+for (const co of twists) for (const eo of flips) {
+  const state = {co,eo,cp:[0,1,2,3],ep:[0,1,2,3]};
+  const {v,top,side} = engine.show(state);
+  const mask = [...coll.sides,1,5,7,3,10,13].filter((_,i) => [...v,...top,...side][i] === 4);
+  lookup.set(mask.sort((a,b)=>a-b).join(),engine.identify(state).oll);
+}
+assert.equal(lookup.size,216);
+lookup.delete("0,1,2,3,5,6,7,8");
+assert.equal(ollTrainer.cases.length,57);
+const ollKeys = new Set();
+for (const item of ollTrainer.cases) {
+  const keys = new Set();
+  for (const view of item.views) {
+    assert(lookup.has(view.join()),item.name);
+    keys.add(lookup.get(view.join()));
+    lookup.delete(view.join());
+  }
+  assert.equal(keys.size,1);
+  ollKeys.add([...keys][0]);
+}
+assert.equal(lookup.size,0);
+assert.equal(ollKeys.size,57);
