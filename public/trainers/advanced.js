@@ -77,7 +77,7 @@ function advancedLastLayer(bh) {
     Diag: "ybr yob ygo yrg",
   };
   const coll = {
-    id:"coll", revision:3, title:"Corners of the last layer",
+    id:"coll", revision:4, title:"Corners of the last layer",
     summary:"Recognise COLL from two corner comparisons at any angle.",
     prompt:"Find the top colour on each corner. Compare the outer left sticker with its reference on the near corner, then do the same on the right.",
     groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],
@@ -108,14 +108,18 @@ function advancedLastLayer(bh) {
 // If an outer reference faces away, use the other side of BOTH pieces.
 // That reverses same/opposite and preserves adjacent.
 function collPairs(view, group) {
-  if (group === "Sune") {
-    // The oriented corner determines a shared side reference and two U stickers.
-    // Top stickers are ordered left to right, or near to far on the centre line.
-    const [side, a, b] = view[0] === 4 ? [4,7,5] : // oriented front left
-                         view[7] === 4 ? [1,2,5] : // back left
-                         view[5] === 4 ? [6,0,2] : // back right
-                                         [3,0,7];  // front right
-    return [{label:"First", indices:[side,a]}, {label:"Second", indices:[side,b]}];
+  if (group === "Sune" || group === "Antisune") {
+    // Reflect across the vertical axis of the drawing, including the
+    // oriented corner used to select the row. Each row is [top, shared, side].
+    const mirror = [5,6,2,4,3,0,1,7];
+    const index = i => group === "Antisune" ? mirror[i] : i;
+    const rows = {0:[7,5,4], 7:[5,2,1], 5:[0,2,6], 2:[7,0,3]};
+    const up = [0,7,5,2].find(i => view[index(i)] === 4);
+    const [top, shared, side] = rows[up].map(index);
+    return [
+      {label:"First look", indices:[top,shared]},
+      {label:"Second look", indices:[shared,side]},
+    ];
   }
   const near = [2,3,4];
   const twist = near.findIndex(i => view[i] === 4);
@@ -134,7 +138,7 @@ function subsetTrainer(trainer, group) {
   const cases = trainer.id === "pll" ? trainer.cases.map(item => ({
     ...item, views:item.views.filter(view => view[4] === group)
   })).filter(item => item.views.length) : trainer.cases.filter(item => item.group === group);
-  const prompt = group === "Sune" ? "Compare the one coloured side reference with each of the two coloured stickers on top." : trainer.prompt;
+  const prompt = ["Sune","Antisune"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;
   return {...trainer, group, cases, prompt, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
 }
 

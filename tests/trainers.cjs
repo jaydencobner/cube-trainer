@@ -158,17 +158,27 @@ async function run() {
   // Reconstruct the three home face indices independently from the near
   // corner and the two outer stickers. Check both CP comparisons.
   const masks = new Set();
+  const angleCodes = new Map();
   for (const item of coll.cases) for (const v of item.views) {
     const pairs = collPairs(v, item.group);
-    if (item.group === "Sune") {
-      // Keyed by the oriented top corner, in SVG sticker coordinates.
-      const expected = {0:[14,6,8],6:[9,2,8],8:[12,0,2],2:[11,0,6]};
+    masks.add(JSON.stringify(pairs.map(p => p.indices)));
+    if (["Sune","Antisune"].includes(item.group)) {
+      // Independent SVG coordinates for both looks at each oriented corner.
+      const expected = item.group === "Sune" ? {
+        0:[[6,8],[8,14]], 6:[[8,2],[2,9]], 8:[[0,2],[2,12]], 2:[[6,0],[0,11]],
+      } : {
+        8:[[6,0],[0,11]], 6:[[0,2],[2,12]], 0:[[8,2],[2,9]], 2:[[6,8],[8,14]],
+      };
       const oriented = [0,2,6,8].find(i => v[coll.sides.indexOf(i)] === 4);
-      const [side,a,b] = expected[oriented];
-      assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),[[side,a],[side,b]]);
+      assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),expected[oriented]);
+      const [{indices:[a,shared]}, {indices:[,b]}] = pairs;
+      let code = rel(v[a],v[shared]) + rel(v[shared],v[b]);
+      if (code === "AA") code += rel(v[a],v[b]);
+      const key = [item.group,oriented,code].join();
+      if (angleCodes.has(key)) assert.equal(angleCodes.get(key),item.name);
+      angleCodes.set(key,item.name);
       continue;
     }
-    masks.add(JSON.stringify(pairs.map(p => p.indices)));
     const y = v.indexOf(4,2);
     const first = 2 + (y-2+1)%3;
     const near = v[first] ?? (v[2+(y-2+2)%3]+3)%4;
@@ -177,6 +187,7 @@ async function run() {
     const actual = pairs.map(({indices:[a,b],reversed}) => rel(v[a],(v[b]+(reversed?2:0))%4));
     assert.deepEqual(actual,[rel(left,near),rel(right,(near+1)%4)]);
   }
+  assert.equal(angleCodes.size,48);
   assert(masks.size > 8);
   const practice = page("trainer.html?trainer=bh");
   await practice.nodes.start.click();

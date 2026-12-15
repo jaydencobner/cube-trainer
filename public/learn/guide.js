@@ -111,13 +111,13 @@ function setupGuide(trainer) {
         const diagrams = byId("rules");
         diagrams.replaceChildren();
         const pairs = collPairs(view, trainer.group);
-        if (trainer.group === "Sune") {
+        if (["Sune","Antisune"].includes(trainer.group)) {
           const indices = pairs.flatMap(pair => pair.indices.map(i => trainer.sides[i]));
-          comparisonDiagram(diagrams, "Three references", indices, stickerColours(trainer,view,top));
+          comparisonDiagram(diagrams, "Angle", indices, stickerColours(trainer,view,top));
         }
         for (const pair of pairs) {
           const indices = pair.indices.map(i => trainer.sides[i]);
-          comparisonDiagram(diagrams, pair.label + (pair.reversed === undefined ? " pair" : pair.reversed ? " · reverse" : " · direct"),
+          comparisonDiagram(diagrams, pair.label + (pair.reversed === undefined ? "" : pair.reversed ? " · reverse" : " · direct"),
             indices, stickerColours(trainer,view,top));
         }
       }
@@ -139,16 +139,24 @@ function subsetLesson(trainer) {
   };
   return {
     lead: trainer.group + " · Follow the two pink pairs as you change the angle.",
-    cue: trainer.group === "Sune"
-      ? "Find the one pink sticker on the side. Compare it with each pink sticker on top, left to right. Read both relationships directly."
+    cue: ["Sune","Antisune"].includes(trainer.group)
+      ? "First look at the two pink stickers on top. Keep the one that stays pink for the second look and compare it with the pink side sticker."
       : "Use the side sticker at each outer corner if the top colour points up. Otherwise use the sticker above it. If the top colour faces you on the side, reverse that pair’s reading. Swap CORRECT and OPP. ADJ stays ADJ.",
     rows: [],
     read(view) {
-      const readings = collPairs(view, trainer.group).map(({label, indices:[a,b], reversed}) => {
+      const pairs = collPairs(view, trainer.group);
+      const readings = pairs.map(({label, indices:[a,b], reversed}) => {
         const raw = relation(view[a],view[b]);
         const result = relation(view[a],(view[b] + (reversed ? 2 : 0)) % 4);
         return label + " " + (raw === result ? result : raw + " → " + result);
       });
+      if (["Sune","Antisune"].includes(trainer.group)) {
+        const [{indices:[a,shared]}, {indices:[,b]}] = pairs;
+        if (relation(view[a],view[shared]) === "ADJ" && relation(view[shared],view[b]) === "ADJ") {
+          const tie = relation(view[a],view[b]) === "CORRECT" ? "match" : "are opposite";
+          readings.push("Both ADJ. The two non-shared stickers " + tie + ".");
+        }
+      }
       return [null, readings.join(" · ")];
     },
   };
