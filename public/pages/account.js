@@ -69,14 +69,23 @@ for (const t of nicknameTrainers) picker.add(new Option(t.id.toUpperCase() + " Â
 if (nicknameTrainers.some(t => t.id === requested)) picker.value = requested;
 if (location.hash === "#nicknames") el("nicknames").open = true;
 
+const zbGroup = el("zb-group");
+const zbCatalogue = nicknameTrainers.find(t => t.id === "zbll");
+for (const name of zbCatalogue.groups) zbGroup.add(new Option(name,name));
+if (requested === "zbll" && zbCatalogue.groups.includes(query.get("group"))) zbGroup.value = query.get("group");
+zbGroup.onchange = renderNicknames;
+
 function renderNicknames() {
   const trainer = nicknameTrainers.find(t => t.id === picker.value);
   const fields = el("nickname-fields");
   fields.replaceChildren();
   el("nickname-status").textContent = "";
-  const group = requested === trainer.id && query.get("group");
+  const zb = trainer.id === "zbll";
+  el("zb-group-label").hidden = !zb;
+  const group = zb ? zbGroup.value : requested === trainer.id && query.get("group");
   fields.scrollTop = 0;
   for (const item of trainer.cases) {
+    if (zb && item.group !== group) continue;
     const card = document.createElement("div");
     card.className = "nickname-card";
     const label = document.createElement("label");
@@ -106,7 +115,7 @@ nicknameForm.onsubmit = async event => {
   const owner = active;
   nicknameForm.inert = true;
   try {
-    const result = await request("nicknames", {id:owner.id, trainer:picker.value, names});
+    const result = await request("nicknames", {id:owner.id, trainer:picker.value, group:picker.value === "zbll" ? zbGroup.value : undefined, names});
     if (active !== owner) return;
     owner.nicknames = result.nicknames;
     for (const field of el("nickname-fields").querySelectorAll("input"))

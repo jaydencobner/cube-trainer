@@ -114,6 +114,10 @@ test("local account lifecycle", async t => {
     });
     assert.ok((await call("history")).some(row => row.trainer_id === trainer.id && row.expected === name));
   }
+  for (const [group,id] of [["S1","s-61"],["T1","t-61"]])
+    await call("nicknames",{id:owner,trainer:"zbll",group,names:{[id]:"Memory"}});
+  await call("nicknames",{id:owner,trainer:"zbll",group:"S1",names:{"s-61":""}});
+  assert.deepEqual((await call("me")).nicknames.zbll,{"t-61":"Memory"});
   const first = cookie;
   await call("logout", {});
   await call("history", undefined, 401);
@@ -127,10 +131,10 @@ test("local account lifecycle", async t => {
   await call("delete", second);
   await call("login", { username:"cube" });
   assert.equal((await call("me")).id, owner);
-  assert.equal((await call("history")).length, 5);
+  assert.equal((await call("history")).length, 6);
   assert.equal((await call("me")).nicknames.bh.csc,"Double match");
   await call("nicknames",{...nick,names:{csc:""}});
-  assert.deepEqual((await call("me")).nicknames,{bh:{},ep:{ua:"Cycle"}});
+  assert.deepEqual((await call("me")).nicknames,{bh:{},ep:{ua:"Cycle"},zbll:{"t-61":"Memory"}});
   await call("delete", { username:"Cube", id:owner });
   assert.equal((await db.query("SELECT count(*)::int AS n FROM account")).rows[0].n, 0);
 });

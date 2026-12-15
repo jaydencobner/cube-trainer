@@ -222,6 +222,38 @@ async function run() {
   }
   assert.equal(angleCodes.size,120);
   assert(masks.size > 8);
+  const { zbBH } = require("../public/trainers/zbll.js");
+  const zb = methods[2].trainers.find(t => t.id === "zbll");
+  assert.equal(zb.groups.length,43);
+  assert.equal(new Set(zb.cases.map(c => c.id)).size,493);
+  const seenZB = new Map();
+  for (const group of zb.groups) {
+    const subset = subsetTrainer(zb,group);
+    assert.equal(subset.cases.length,({H1:8,H4:8,Solved:4,Diag:5})[group] ?? 12);
+    const corners = coll.cases.find(c => c.name === group);
+    for (const item of subset.cases) {
+      assert.equal(item.views.length,16);
+      for (const [i,v] of item.views.entries()) {
+        assert.equal(v[10],i%4);
+        const refs = collPairs(v,item.family).flatMap(p => p.indices);
+        const cv = v.slice(0,8).map((x,j) => x === 4 || refs.includes(j) ? x : null);
+        if (corners) assert(corners.views.some(x => x.join() === cv.join()),item.name);
+        const edge = zbBH(v);
+        assert(labels.has(edge.slice(0,4).join()));
+        const paints = stickerColours(zb,v,"Yellow");
+        const cornerPaints = stickerColours(coll,cv,"Yellow");
+        const edgePaints = stickerColours(bh,edge,"Yellow");
+        for (let j=0;j<15;j++) {
+          if (cornerPaints[j]) assert.equal(paints[j],cornerPaints[j]);
+          if ([2,10,11,13,14].includes(j)) assert.equal(paints[j],edgePaints[j]);
+        }
+        const signature = paints.map(p=>p?.name).join();
+        if (seenZB.has(signature)) assert.equal(seenZB.get(signature),item.name);
+        seenZB.set(signature,item.name);
+      }
+    }
+  }
+  assert.equal(seenZB.size,7772);
   const practice = page("trainer.html?trainer=bh");
   await practice.nodes.start.click();
   assert.equal(practice.nodes.answers.children.length,12);
@@ -257,6 +289,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all eight trainers and 100 EO rounds passed.");
+  console.log("Navigation, all nine trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

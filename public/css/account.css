@@ -16,7 +16,7 @@
 #delete{color:var(--bad)}
 #nicknames{margin-top:20px;border-block:1px solid var(--line);padding:15px 0}
 #nicknames summary,#nickname-back{color:var(--accent);font-weight:650;cursor:pointer}
-#nickname-trainer{display:block;width:100%;padding:10px;margin-top:8px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:9px;font:inherit}
+#nickname-trainer,#zb-group{display:block;width:100%;padding:10px;margin-top:8px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:9px;font:inherit}
 #nickname-back{display:inline-block;margin-top:12px}
 .account:has(#nicknames[open]:not([hidden])){max-width:850px}
 #nickname-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;max-height:55vh;overflow:auto;padding:3px 8px 3px 3px;margin-bottom:18px}

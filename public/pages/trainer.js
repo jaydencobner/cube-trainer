@@ -20,7 +20,7 @@ else {
     drill.cases = trainer.cases.map(item => ({...item, views:item.views.filter(v =>
       mode === 4 || (mode === 3 ? !!v[4] : (v[4] ?? 0) === mode))}));
   }
-  if (drill.groups) {
+  if (drill.groups && trainer.id !== "zbll") {
     const nav = byId("subset");
     nav.hidden = false;
     nav.setAttribute("aria-label", drill.groupLabel);
@@ -32,15 +32,24 @@ else {
       nav.append(link);
     }
   }
-  if (profileRequest) profileRequest.then(user => {
+  function start(user) {
     caseNicknames = user?.nicknames ?? {};
     if (user) {
       const link = byId("nickname-link");
       link.href = "account.html?trainer=" + trainer.id + (drill.group ? "&group=" + encodeURIComponent(drill.group) : "") + "#nicknames";
       link.hidden = false;
     }
+    if (trainer.id === "zbll") {
+      const nav = byId("subset");
+      nav.hidden = false;
+      nav.setAttribute("aria-label",trainer.groupLabel);
+      nav.append(zbSubsetPicker(trainer,drill.group,
+        group => location.assign("trainer.html?trainer=zbll&group="+encodeURIComponent(group))));
+      drill.question = caseLabel(zbTrainers.coll,drill.group) + " · Which ZBLL case?";
+    }
     initialiseTrainer(drill);
-  });
-  else initialiseTrainer(drill);
+  }
+  if (profileRequest) profileRequest.then(start);
+  else start(null);
 }
 

@@ -100,7 +100,8 @@ function advancedLastLayer(bh) {
       return {id:name.toLowerCase(), name, group, views:[...unique.values()]};
     }),
   };
-  return {id:"advanced", title:"PLL & COLL", trainers:[pll,coll]};
+  const generate = typeof module === "undefined" ? buildZBLL : require("./zbll.js").buildZBLL;
+  return {id:"advanced", title:"PLL, COLL & ZBLL", trainers:[pll,coll,generate(corners,coll,collPairs)]};
 }
 
 // Indices refer to the eight entries in a COLL view.

@@ -215,6 +215,10 @@ function initialiseTrainer(trainer) {
     answered = correct = 0;
     activeRound = undefined;
     setup.hidden = true;
+    if (trainer.id === "zbll") {
+      byId("learn").open = false;
+      byId("learn").hidden = true;
+    }
     byId("example").hidden = true;
     training.hidden = false;
     byId("score").hidden = false;
@@ -224,6 +228,7 @@ function initialiseTrainer(trainer) {
   next.addEventListener("click", () => showRound());
   function endSession() {
     timing.close();
+    if (trainer.id === "zbll") byId("learn").hidden = false;
     byId("example").hidden = false;
     training.hidden = true;
     setup.hidden = false;

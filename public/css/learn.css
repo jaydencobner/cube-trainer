@@ -57,3 +57,16 @@
 #rules.coll-pairs>div{display:block;border:0;text-align:center}
 #rules.coll-pairs{align-self:center}
 #learn .lesson-grid>*{min-width:0}
+.zb-study{padding:0 18px 20px}
+.zb-controls,.zb-angles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.zb-controls label,#subset:has(.zb-picker){font-size:.9rem;color:var(--muted)}
+.zb-picker{width:100%;min-width:0;padding:10px;margin-top:5px;background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--ink);font:inherit}
+.zb-modes{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.zb-modes [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.zb-angles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.zb-angles article{background:var(--bg);border-radius:14px;padding:14px 10px;text-align:center}
+.zb-angles svg{display:block;width:min(95%,185px);height:auto;margin:14px auto}
+.zb-angles b,.zb-angles small{display:block}
+.zb-angles small{color:var(--muted);margin:4px 0 9px}
+.zb-angles b:last-child{color:var(--accent)}
+@media(max-width:760px){.zb-angles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:.85rem}.zb-controls{grid-template-columns:1fr}.zb-study{padding:0 10px 14px}}
