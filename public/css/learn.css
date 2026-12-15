@@ -14,3 +14,16 @@
 #explanation,#why{font-size:.94rem;line-height:1.55;margin-bottom:12px}
 @media(max-width:760px){.lesson-grid{flex-direction:column}#example{width:100%}#rules>div{grid-template-columns:5.5em 1fr}}
 #example-cube text{font:bold 6px system-ui;fill:#11131a;text-anchor:middle;dominant-baseline:middle}
+#learn:has(#co-flow){text-align:center}
+#learn:has(#co-flow) #lesson-lead{font-weight:750;font-size:1.3rem;color:var(--ink)}
+#learn:has(#co-flow) #lesson-cue{color:var(--muted);font-weight:400}
+#co-flow{padding:0 14px 18px}
+.counts,.corner-cards{display:flex;justify-content:center;gap:10px}
+.counts button{min-width:70px}
+.counts [aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:750}
+#co-flow section::before{content:"↓";display:block;color:var(--accent);font-size:1.45rem}
+#co-flow p{max-width:64ch;margin:6px auto;color:var(--muted)}
+.corner-cards{margin:15px 0}
+.corner-cards div{background:var(--bg);border-radius:12px;flex:1;max-width:300px;padding:14px 5px;color:var(--accent)}
+.corner-cards svg{display:block;width:min(90%,210px);height:auto;margin:0 auto 12px}
+@media(max-width:550px){.corner-cards{font-size:.84rem;flex-wrap:wrap}.corner-cards div{min-width:110px}}

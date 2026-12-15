@@ -7,6 +7,12 @@ function setupGuide(trainer) {
   byId("learn-title").textContent = "Learn " + trainer.id.toUpperCase() + " recognition";
   byId("lesson-lead").textContent = lesson.lead;
   byId("lesson-cue").textContent = lesson.cue;
+  if (trainer.id === "co") {
+    guide.addEventListener("toggle", () => {
+      if (guide.open && !byId("co-flow")) createCornerFlow(guide, trainer);
+    });
+    return;
+  }
   for (const [name, pattern, note] of lesson.rows) {
     const row = document.createElement("div");
     const label = document.createElement("b");

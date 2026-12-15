@@ -22,17 +22,8 @@ const lessons = {
     },
   },
   co: {
-    lead: "Count the corners showing the top colour on U. Ignore the cross. On the sides, count only stickers of that same colour.",
-    cue: "Zero corners → H or Pi. One → Sune or Antisune. Two → L, U or T.",
-    rows: [
-      ["H","0 on top. A pair on one visible face and none on the other."],
-      ["Pi","0 on top. One visible face has a single sticker, even if the other has a pair."],
-      ["Sune","1 on top. Look for FUR or RUB, the right end of each face viewed straight on."],
-      ["Antisune","1 on top. Look for FUL or RUF, the left end of each face viewed straight on."],
-      ["L","2 on top, diagonally opposite. Stop here."],
-      ["U","2 adjacent on top. The side stickers appear together or both are hidden."],
-      ["T","2 adjacent on top. Exactly one side sticker is visible."],
-    ],
+    lead: "How many corners face up?",
+    cue: "Count the corners that match the centre. Ignore the cross.",
     read(view) {
       const top = view.filter(i => i < 9);
       const side = view.length-top.length;
@@ -41,8 +32,11 @@ const lessons = {
         : ["Pi","No top corners. One face shows a single sticker."];
       if (top.length === 1) {
         const pos = [11,12,9,14].find(i => view.includes(i));
-        const name = {11:"FUR",12:"RUB",9:"FUL",14:"RUF"}[pos];
-        return [pos === 11 || pos === 12 ? "Sune" : "Antisune", "One top corner. The top colour appears at " + name + "."];
+        const face = pos === 11 || pos === 9 ? "front" : "right";
+        const right = pos === 11 || pos === 12;
+        return [right ? "Sune" : "Antisune",
+          "One corner faces up. On the " + face + " face, the top colour is at the " +
+          (right ? "right end → Sune." : "left end → Antisune.")];
       }
       if (top[0]+top[1] === 8) return ["L","The two top corners are diagonally opposite."];
       return side === 1 ? ["T","Adjacent top corners and one visible side sticker."]
