@@ -215,7 +215,7 @@ function initialiseTrainer(trainer) {
     answered = correct = 0;
     activeRound = undefined;
     setup.hidden = true;
-    if (["zbll","oll","ollcp"].includes(trainer.id)) {
+    if (["zbll","oll","ollcp","1lll"].includes(trainer.id)) {
       byId("learn").open = false;
       byId("learn").hidden = true;
     }
@@ -228,7 +228,7 @@ function initialiseTrainer(trainer) {
   next.addEventListener("click", () => showRound());
   function endSession() {
     timing.close();
-    if (["zbll","oll","ollcp"].includes(trainer.id)) byId("learn").hidden = false;
+    if (["zbll","oll","ollcp","1lll"].includes(trainer.id)) byId("learn").hidden = false;
     byId("example").hidden = false;
     training.hidden = true;
     setup.hidden = false;

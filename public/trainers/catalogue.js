@@ -51,14 +51,17 @@ function stickerColours(trainer, view, top) {
   const bh = trainer.id === "bh" ? bhPositions(view) : null;
   const sides = bh?.sides ?? trainer.sides;
   const active = new Set(bh?.active ?? trainer.fixed);
-  if (trainer.id === "ollcp") {
+  if (trainer.id === "ollcp" || trainer.id === "1lll") {
     const topEdges = [1,5,7,3], sideEdges = [10,13,null,null];
     topEdges.forEach((edge,i) => active.add(view[8+i] ? sideEdges[i] : edge));
   }
   if (!trainer.sides) view.forEach(i => active.add(i));
   const ring = rings[top];
+  const front = view[8] ? 1 : 10, right = view[9] ? 5 : 13;
   const colour = colours.find(c => c.name === top);
   return Array.from({ length: 15 }, (_, i) => {
+    if (trainer.id === "1lll" && (i === front || i === right))
+      return colours[ring[view[i === front ? 12 : 13]]];
     const side = sides?.indexOf(i) ?? -1;
     if (trainer.format === "corner-pairs-v2" && side >= 0 && view[side] === 4) return colour;
     return side >= 0 && ring && view[side] != null ? colours[ring[view[side]]] : active.has(i) ? colour : null;

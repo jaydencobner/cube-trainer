@@ -56,15 +56,25 @@ async function publish(db, catalogue) {
         if (!match.rowCount) throw new Error("Increment the revision for " + id);
         continue;
       }
-      for (const item of cases) {
-        await db.query(`INSERT INTO case_definition(trainer_id, case_id, label) VALUES ($1,$2,$3)
+      // Publish a bounded batch at a time, preserving the exact JSON hashes
+      // used by tracking without a database round trip for every angle.
+      for (let start=0;start<cases.length;start+=100) {
+        const batch = cases.slice(start,start+100);
+        await db.query(`INSERT INTO case_definition(trainer_id, case_id, label)
+          SELECT $1, id, name FROM unnest($2::text[], $3::text[]) AS c(id,name)
           ON CONFLICT (trainer_id,case_id) DO UPDATE SET label=excluded.label, retired_at=NULL`,
-          [id, item.id, item.name]);
-        for (const view of item.views) {
+          [id, batch.map(c=>c.id), batch.map(c=>c.name)]);
+        const ids = [], hashes = [], patterns = [];
+        for (const item of batch) for (const view of item.views) {
           const pattern = JSON.stringify(view);
-          await db.query("INSERT INTO case_view VALUES ($1,$2,$3,$4,$5)",
-            [id, revision, item.id, digest(pattern), pattern]);
+          ids.push(item.id);
+          hashes.push(digest(pattern));
+          patterns.push(pattern);
         }
+        await db.query(`INSERT INTO case_view(trainer_id,revision,case_id,view_key,pattern)
+          SELECT $1,$2,cid,hash,pattern::jsonb
+          FROM unnest($3::text[], $4::text[], $5::text[]) AS v(cid,hash,pattern)`,
+          [id,revision,ids,hashes,patterns]);
       }
       await db.query(`UPDATE case_definition SET retired_at=now() WHERE trainer_id=$1
         AND retired_at IS NULL AND NOT (case_id=ANY($2::text[]))`, [id, cases.map(c => c.id)]);

@@ -127,3 +127,41 @@ for (const item of oc.cases) {
 }
 assert.equal(ocKeys.size,331);
 assert.equal(images.size,5180);
+
+// Check every rendered 1LLL view against its OLLCP and BH projections.
+const {read1LLL} = require("../public/trainers/1lll.js");
+const one = methods[2].trainers.find(t => t.id === "1lll");
+const bh = methods[1].trainers.find(t => t.id === "bh");
+const parents = new Map(oc.cases.map(c => [c.name,new Set(c.views.map(v=>v.join()))]));
+const known = new Map(zb.cases.map(c => [engine.readZBLL(c.views[0]).ids.full,c.id]));
+assert.equal(one.groups.length,332);
+assert.equal(one.cases.length,3915);
+assert.equal(new Set(one.cases.map(c=>c.name)).size,3915);
+const seen = new Set();
+full.delete("0000/0000/0123/0123");
+for (const item of one.cases) {
+  const key = item.id.slice(3).replaceAll("-","/");
+  assert(full.delete(key),item.name);
+  assert.equal(item.zbId,known.get(key));
+  let first;
+  for (const [index,view] of item.views.entries()) {
+    const r = read1LLL(engine,view);
+    assert.equal(r.ids.full,key);
+    if (!index) first = r;
+    if (index<4) for (const k of ["eo","co"])
+      assert.deepEqual(r[k],first[k].slice(index).concat(first[k].slice(0,index)));
+    const refs = collPairs(view,item.family).flatMap(p=>p.indices);
+    const cv = view.map((x,i)=>i>=8 || x===4 || refs.includes(i) ? x : null).slice(0,12);
+    if (item.group !== "OLLCP skip") assert(parents.get(item.group).has(cv.join()),item.name);
+    const paint = stickerColours(one,view,"Yellow");
+    const step = stickerColours(oc,cv,"Yellow"), near = stickerColours(bh,r.view,"Yellow");
+    for (let i=0;i<15;i++) {
+      if (step[i]) assert.equal(paint[i],step[i]);
+      if (near[i]) assert.equal(paint[i],near[i]);
+      assert.equal(paint[i],near[i] ?? step[i]);
+    }
+    seen.add(paint.map(c=>c?.name).join());
+  }
+}
+assert.equal(full.size,0);
+assert.equal(seen.size,62204);

@@ -89,7 +89,15 @@ const lessons = {
   },
 };
 
+let fullCases;
 function recognise(id, view, colour) {
+  if (id === "1lll") {
+    const reading = read1LLL(lastLayer,view);
+    fullCases ??= new Map(zbTrainers["1lll"].cases.map(c => [c.id,c]));
+    const item = fullCases.get("ll-"+reading.ids.full.replaceAll("/","-"));
+    const {corner,detail,pattern} = fullReading(item,view,reading);
+    return [item.name,corner + " (" + detail + ") · BH · " + pattern];
+  }
   if (lessons[id]) return lessons[id].read(view, colour);
   const trainer = methods.flatMap(m => m.trainers).find(t => t.id === id);
   const item = trainer.cases.find(c => c.views.some(v => v.join() === view.join()));

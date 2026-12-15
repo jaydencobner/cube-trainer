@@ -70,3 +70,4 @@
 .zb-angles small{color:var(--muted);margin:4px 0 9px}
 .zb-angles b:last-child{color:var(--accent)}
 @media(max-width:760px){.zb-angles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:.85rem}.zb-controls{grid-template-columns:1fr}.zb-study{padding:0 10px 14px}}
+.full-subsets{width:100%;min-width:0;align-self:end}.full-subsets label{min-width:0}

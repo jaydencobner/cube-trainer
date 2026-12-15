@@ -87,7 +87,7 @@ function renderNicknames() {
   const fields = el("nickname-fields");
   fields.replaceChildren();
   el("nickname-status").textContent = "";
-  const zb = ["zbll","ollcp"].includes(trainer.id);
+  const zb = ["zbll","ollcp","1lll"].includes(trainer.id);
   if (zb && zbGroup.dataset.trainer !== trainer.id) {
     zbGroup.dataset.trainer = trainer.id;
     el("subset-label").textContent = trainer.groupLabel;
@@ -112,6 +112,7 @@ function renderNicknames() {
     input.maxLength = 40;
     input.autocomplete = "off";
     input.placeholder = (bh && input.name !== item.id && active.nicknames?.bh?.[item.id]) || "Nickname";
+    if (item.zbId) input.placeholder = active.nicknames?.zbll?.[item.zbId] || "Nickname";
     input.value = active.nicknames?.[trainer.id]?.[input.name] ?? "";
     label.append(item.name,input);
     card.append(casePreview(trainer,preview,group),label);
@@ -133,7 +134,7 @@ nicknameForm.onsubmit = async event => {
   const owner = active;
   nicknameForm.inert = true;
   try {
-    const result = await request("nicknames", {id:owner.id, trainer:picker.value, group:["zbll","ollcp"].includes(picker.value) ? zbGroup.value : undefined, names});
+    const result = await request("nicknames", {id:owner.id, trainer:picker.value, group:["zbll","ollcp","1lll"].includes(picker.value) ? zbGroup.value : undefined, names});
     if (active !== owner) return;
     owner.nicknames = result.nicknames;
     for (const field of el("nickname-fields").querySelectorAll("input"))

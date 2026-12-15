@@ -28,7 +28,7 @@ function showPairs(parent, pairs) {
 function setupGuide(trainer) {
   const guide = byId("learn");
   if (trainer.id === "oll" || trainer.id === "ollcp") return setupOLL(guide,trainer);
-  if (trainer.id === "zbll") return setupZBLL(guide,trainer);
+  if (trainer.id === "zbll" || trainer.id === "1lll") return setupZBLL(guide,trainer);
   const lesson = lessons[trainer.id] ?? (trainer.groups ? subsetLesson(trainer) : null);
   if (!lesson) { guide.hidden = true; return; }
   byId("learn-title").textContent = "Learn " + trainer.id.toUpperCase() + " recognition";

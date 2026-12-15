@@ -105,8 +105,12 @@ function advancedLastLayer(bh) {
   const engine = typeof module === "undefined" ? createLastLayer : require("./last-layer.js").createLastLayer;
   const makeCP = typeof module === "undefined" ? buildOLLCP : require("./ollcp.js");
   const codes = typeof module === "undefined" ? ollCodes : require("./oll.js").ollCodes;
-  const ollcp = makeCP(oll,coll,engine(coll,bh,collPairs),codes());
-  return {id:"advanced", title:"Advanced last layer", trainers:[pll,coll,generate(corners,coll,collPairs),oll,ollcp]};
+  const reader = engine(coll,bh,collPairs);
+  const ollcp = makeCP(oll,coll,reader,codes());
+  const zbll = generate(corners,coll,collPairs);
+  const makeFull = typeof module === "undefined" ? build1LLL : require("./1lll.js").build1LLL;
+  const full = makeFull(reader,ollcp,zbll,bh);
+  return {id:"advanced", title:"Advanced last layer", trainers:[pll,coll,zbll,oll,ollcp,full]};
 }
 
 // Indices refer to the eight entries in a COLL view.
