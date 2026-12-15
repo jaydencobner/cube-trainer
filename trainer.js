@@ -21,6 +21,7 @@ const byId = (id) => document.getElementById(id);
 const choose = (items) => items[Math.floor(Math.random() * items.length)];
 const stickers = Array.from({ length: 15 }, (_, index) => byId("path" + (3513 + index)));
 const mode = new URLSearchParams(location.search).get("trainer");
+const ep = mode === "ep";
 const cp = mode === "cp";
 
 // Side colours in front, right, back, left order for each possible top.
@@ -42,7 +43,26 @@ function permutationCase(name, a, b) {
   return { name, views };
 }
 
-const cases = cp ? [
+// Edges at F, R, B, L by home face. Rotate the whole pattern, then
+// vary the side colours independently. Only UF, UFR (both sides), UR show.
+function edgeCase(name, edges, angles) {
+  const views = [];
+  for (let front = 0; front < angles; front++) {
+    const right = (front + 1) % 4;
+    for (let offset = 0; offset < 4; offset++) {
+      views.push([edges[front], front, right, edges[right]].map(i => (i + offset) % 4));
+    }
+  }
+  return { name, views };
+}
+
+const cases = ep ? [
+  edgeCase("H",  [2,3,0,1], 1),
+  edgeCase("Z",  [1,0,3,2], 2),
+  // With back solved, Ua needs F → R → L → F. Ub reverses that cycle.
+  edgeCase("Ua", [3,0,2,1], 4),
+  edgeCase("Ub", [1,3,2,0], 4),
+] : cp ? [
   permutationCase("diag", 0, 2),
   permutationCase("HoL", 0, 1),
   permutationCase("HoF", 1, 2),
@@ -53,7 +73,7 @@ const cases = cp ? [
 const cross = [1,3,4,5,7];
 const orientedCorners = [0,2,6,8];
 const selectedColours = new Set(["White", "Yellow"]);
-const selectedCases = new Set(cp ? cases.map(c => c.name) : ["Sune", "Antisune"]);
+const selectedCases = new Set(cp || ep ? cases.map(c => c.name) : ["Sune", "Antisune"]);
 const setup = byId("setup");
 const training = byId("training");
 const answers = byId("answers");
@@ -99,15 +119,22 @@ async function playFeedbackSound(matched) {
 }
 
 function showCube(cornerView, colour) {
-  const active = new Set([...cross, ...(cp ? orientedCorners : cornerView)]);
+  const active = ep ? new Set() : new Set([...cross, ...(cp ? orientedCorners : cornerView)]);
   stickers.forEach((sticker, index) => {
     sticker.style.fill = active.has(index) ? colour.fill : "#565e71";
   });
   byId("active-colour").style.setProperty("--dot", colour.fill);
-  if (cp) {
+  if (cp || ep) {
     const ring = rings[colour.name];
     const sides = cornerView.map(side => ring ? colours[ring[side]] : colour);
-    [9,11,14,12].forEach((index, i) => stickers[index].style.fill = sides[i].fill);
+    const positions = ep ? [10,11,14,13] : [9,11,14,12];
+    positions.forEach((index, i) => stickers[index].style.fill = sides[i].fill);
+    if (ep) {
+      const [uf, front, right, ur] = sides.map(side => side.name);
+      byId("cube-description").textContent =
+        `Front edge ${uf}, front corner ${front}. Right corner ${right}, right edge ${ur}.`;
+      return;
+    }
     const [fl, fr, rf, rb] = sides.map(side => side.name);
     byId("cube-description").textContent =
       `${colour.name} top. Front left to right: ${fl}, ${fr}. Right front to back: ${rf}, ${rb}.`;
@@ -152,7 +179,7 @@ function updateSetup() {
   byId("start").disabled = !ready;
   byId("start-hint").textContent = ready ? (cp ? "Cases and colours are randomised." : "Cases, viewing angles and colours are randomised.") :
     "Select at least one colour and two cases.";
-  showCube(cp ? cases[2].views[0] : orientedCorners, previewColour);
+  showCube(cp || ep ? cases[2].views[0] : orientedCorners, previewColour);
 }
 
 function updateScore() {
@@ -212,7 +239,7 @@ function answer(name, clicked) {
   next.focus();
 }
 
-if (cp || mode === "co") {
+if (ep || cp || mode === "co") {
   byId("menu").hidden = true;
   byId("home").hidden = byId("drill").hidden = false;
   document.title = mode.toUpperCase() + " | Cube Trainer";
@@ -223,6 +250,14 @@ if (cp || mode === "co") {
     document.querySelector(".legend span:last-child").lastChild.textContent = "Hidden edges";
     byId("cases-heading").textContent = "CP cases";
     byId("question").textContent = "Which CP case is this?";
+  }
+  if (ep) {
+    document.querySelector(".intro h1").textContent = "BH edge recognition";
+    document.querySelector(".intro p").textContent =
+      "Compare the front and right edges with the two stickers on the corner between them.";
+    document.querySelector(".legend span:first-child").lastChild.textContent = "Top colour (hidden)";
+    byId("cases-heading").textContent = "EP cases";
+    byId("question").textContent = "Which EP case is this?";
   }
   initialiseTrainer();
 }
