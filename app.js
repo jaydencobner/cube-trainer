@@ -44,3 +44,7 @@ if (!method) {
   back.hidden = false;
   initialiseTrainer(trainer);
 }
+
+if (location.protocol === "http:" || location.protocol === "https:") {
+  byId("account-link").hidden = false;
+}

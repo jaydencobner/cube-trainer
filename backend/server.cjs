@@ -8,28 +8,38 @@ const routes = require("./api.cjs");
 // Only serve public assets. The project root also contains server code and tests.
 const files = new Map([
   ["/", "index.html"],
-  ...["index.html", "styles.css", "app.js", "trainer.js", "trainers/catalogue.js",
+  ...["index.html", "account.html", "account.js", "styles.css", "app.js", "trainer.js", "trainers/catalogue.js",
     "trainers/4lll.js"].map(file => ["/" + file, file]),
 ]);
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
-function createServer(pool) {
+function createServer(pool, sendMail) {
+  const accounts = pool && require("./accounts.cjs").accountHandler(pool, sendMail);
   return http.createServer(async (req, res) => {
     function send(status, type, body) {
       res.writeHead(status, {
         "Content-Type": type + "; charset=utf-8",
         "Content-Length": Buffer.byteLength(body),
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "no-cache",
+        "Cache-Control": "no-store",
       });
       res.end(req.method === "HEAD" ? undefined : body);
     }
     const json = (status, data) => send(status, "application/json", JSON.stringify(data));
+    const pathname = req.url.split("?", 1)[0];
+    if (pathname.startsWith("/api/v1/account/")) {
+      if (!accounts) return json(503, { error: "Accounts need a configured database." });
+      try {
+        return await accounts(pathname.slice("/api/v1/account/".length), req, res, json);
+      } catch (error) {
+        console.error("Account request failed", error.code || error.name);
+        return json(503, { error: "Account service unavailable. Please try again later." });
+      }
+    }
     if (req.method !== "GET" && req.method !== "HEAD") {
       res.setHeader("Allow", "GET, HEAD");
       return json(405, { error: "Method not allowed" });
     }
-    const pathname = req.url.split("?", 1)[0];
     try {
       if (pathname === "/api/v1/ready") {
         if (!pool) return json(503, { database: "not configured" });

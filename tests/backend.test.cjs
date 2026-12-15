@@ -39,7 +39,7 @@ test("health and catalogue reflect the browser drills", async () => {
   assert.deepEqual(group.trainers.map(t => t.cases.length), [3, 7, 5, 4]);
 });
 
-test("server is read-only and keeps non-public files private", async () => {
+test("catalogue is read-only and keeps non-public files private", async () => {
   for (const url of ["/backend/server.cjs", "/package.json", "/.env", "/api/v1/missing"]) {
     assert.equal((await fetch(base + url)).status, 404);
   }

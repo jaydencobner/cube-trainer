@@ -1,6 +1,6 @@
 # Cube Trainer · PostgreSQL design
 
-**Status** The PostgreSQL migrations and catalogue import are implemented. See the [setup guide](../README.md). The server remains read-only. Authentication, capture, sync and analysis UI below describe future work.
+**Status** The PostgreSQL migrations and catalogue import are implemented. See the [setup guide](../README.md). Training history remains read-only. Local authentication is implemented. Capture, sync and analysis UI remain future work.
 
 The unit of recognition history is **one presented question**. An incorrect answer is still a measurement. A retry creates another attempt. Changing a filter, a chart or a case label never rewrites history.
 
