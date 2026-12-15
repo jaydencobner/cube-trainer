@@ -59,9 +59,9 @@ function edgeCase(name, edges, angles) {
 const cases = ep ? [
   edgeCase("H",  [2,3,0,1], 1),
   edgeCase("Z",  [1,0,3,2], 2),
-  // With back solved, Ua needs F → R → L → F. Ub reverses that cycle.
-  edgeCase("Ua", [3,0,2,1], 4),
-  edgeCase("Ub", [1,3,2,0], 4),
+  // With back solved, Ua moves the edge at F to R, R to L, and L to F. Ub reverses that cycle.
+  edgeCase("Ua", [1,3,2,0], 4),
+  edgeCase("Ub", [3,0,2,1], 4),
 ] : cp ? [
   permutationCase("diag", 0, 2),
   permutationCase("HoL", 0, 1),
@@ -119,7 +119,7 @@ async function playFeedbackSound(matched) {
 }
 
 function showCube(cornerView, colour) {
-  const active = ep ? new Set() : new Set([...cross, ...(cp ? orientedCorners : cornerView)]);
+  const active = new Set([...cross, ...(cp || ep ? orientedCorners : cornerView)]);
   stickers.forEach((sticker, index) => {
     sticker.style.fill = active.has(index) ? colour.fill : "#565e71";
   });
@@ -132,7 +132,7 @@ function showCube(cornerView, colour) {
     if (ep) {
       const [uf, front, right, ur] = sides.map(side => side.name);
       byId("cube-description").textContent =
-        `Front edge ${uf}, front corner ${front}. Right corner ${right}, right edge ${ur}.`;
+        `${colour.name} top. Front edge ${uf}, front corner ${front}. Right corner ${right}, right edge ${ur}.`;
       return;
     }
     const [fl, fr, rf, rb] = sides.map(side => side.name);
@@ -255,7 +255,6 @@ if (ep || cp || mode === "co") {
     document.querySelector(".intro h1").textContent = "BH edge recognition";
     document.querySelector(".intro p").textContent =
       "Compare the front and right edges with the two stickers on the corner between them.";
-    document.querySelector(".legend span:first-child").lastChild.textContent = "Top colour (hidden)";
     byId("cases-heading").textContent = "EP cases";
     byId("question").textContent = "Which EP case is this?";
   }
