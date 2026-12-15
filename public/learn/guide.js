@@ -7,6 +7,13 @@ function setupGuide(trainer) {
   byId("learn-title").textContent = "Learn " + trainer.id.toUpperCase() + " recognition";
   byId("lesson-lead").textContent = lesson.lead;
   byId("lesson-cue").textContent = lesson.cue;
+  if (location.hash === "#learn") guide.open = true;
+  if (trainer.id === "bh") {
+    const link = document.createElement("a");
+    link.href = "trainer.html?trainer=aoc#learn";
+    link.textContent = "Learn AOC →";
+    byId("lesson-cue").append(" ", link);
+  }
   if (trainer.id === "bh" || trainer.id === "ep") {
     guide.addEventListener("toggle", () => {
       if (guide.open && !byId("edge-flow")) edgeGuide(guide, trainer, trainer.id === "bh" ? bhBranches : epBranches);
