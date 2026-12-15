@@ -26,7 +26,7 @@ function showPairs(parent, pairs) {
 
 function setupGuide(trainer) {
   const guide = byId("learn");
-  const lesson = lessons[trainer.id];
+  const lesson = trainer.groups ? subsetLesson(trainer) : lessons[trainer.id];
   if (!lesson) { guide.hidden = true; return; }
   byId("learn-title").textContent = "Learn " + trainer.id.toUpperCase() + " recognition";
   byId("lesson-lead").textContent = lesson.lead;
@@ -101,11 +101,35 @@ function setupGuide(trainer) {
       if (pair) paintPair(view, { name: top });
       else stickerColours(trainer,view,top).forEach((paint,i) => paths[i].style.fill = paint?.fill ?? "#565e71");
       buttons.forEach((button,i) => button.setAttribute("aria-pressed", item === trainer.cases[i]));
-      const reason = recognise(trainer.id, view, top)[1];
+      const reason = lesson.read(view, top)[1];
       byId("explanation").textContent = item.name + " · " + reason;
       if (svg) svg.setAttribute("aria-label", top + " top. " + reason);
     }
     byId("variation").onclick = () => { index++; draw(); };
     draw();
   });
+}
+
+function subsetLesson(trainer) {
+  if (trainer.id === "pll") return {
+    lead: trainer.group + " · Read the BH name, then look up the PLL below.",
+    cue: "The corner pattern stays fixed for this drill. Changing it can change the answer for the same four stickers.",
+    rows: trainer.cases.map(item => [item.name, [...new Set(item.views.map(v => readBH(v)[0]))].join(" / ")]),
+    read: view => [null, trainer.group + " + " + readBH(view)[0]],
+  };
+  return {
+    lead: trainer.group + " · Use the centre to identify the top colour.",
+    cue: "Find the top-colour stickers first. Then look for repeating colours on different corners.",
+    rows: [
+      ["Left", "The two stickers at the far left belong to one corner."],
+      ["Middle", "The two side stickers at the front point belong to a second corner."],
+      ["Right", "The two stickers at the far right belong to a third corner."],
+      ["Practise", "Choose a case and cycle through its rotations. The grey stickers are hidden."],
+    ],
+    read(view, top) {
+      const paints = stickerColours(trainer, view, top);
+      const names = [[0,9],[11,14],[12,8]].map(pair => pair.map(i => paints[i].name).join(" / "));
+      return [null, "Left to right · " + names.join(" · ")];
+    },
+  };
 }

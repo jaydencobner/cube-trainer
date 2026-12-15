@@ -1,0 +1,113 @@
+"use strict";
+
+// Case labels and reference orientations checked against SpeedCubeDB /a/3x3/PLL and /COLL.
+function advancedLastLayer(bh) {
+  // Each row fixes CP. Columns are the BH readings at UF, UFR and UR.
+  const columns = "CsC AsA OsO OxO CsA AsC CsO OsC AsO OsA CxO OxC".split(" ");
+  const rows = {
+    diag: "V V Y Y Y Y Na Nb V V E E",
+    HoL: "Aa F Ab T Ga Ja Jb Gd Gb Rb Gc Ra",
+    HoR: "Jb Ra Gd Gc Rb Ja T F Gb Ga Aa Ab",
+    HoF: "Ja Rb Gb Ga Jb Ra F T Gc Gd Aa Ab",
+    HoB: "Ab F Aa T Jb Gc Gb Ja Ra Gd Rb Ga",
+    Solved: "- Z H Z Ua Ub Ub Ua Ua Ub Ua Ub",
+  };
+  const cases = new Map();
+  for (const [group, row] of Object.entries(rows)) {
+    row.split(" ").forEach((name, i) => {
+      if (name === "-") return;
+      if (!cases.has(name)) cases.set(name, {id:name.toLowerCase(), name, views:[]});
+      const pattern = bh.cases.find(c => c.name === columns[i]);
+      // Keep CP in the recorded view even when two subsets share a BH pattern.
+      for (const view of pattern.views) cases.get(name).views.push([...view, group]);
+    });
+  }
+  const pll = {
+    id:"pll", revision:1, title:"Last-layer permutation",
+    summary:"Identify a PLL using a known corner subset and four BH stickers.",
+    prompt:"Choose the corner pattern, then read the four BH stickers. Solved corners give the EPLL cases.",
+    groupLabel:"Corner pattern", groups:Object.keys(rows),
+    fixed:bh.fixed, sides:bh.sides, cases:[...cases.values()].sort((a,b) => a.name.localeCompare(b.name)),
+  };
+
+  // Four triples around FR, RB, BL, LF. Each triple lists U then the two
+  // side stickers clockwise. g,o,b,r run around a yellow top (y).
+  const corners = {
+    AS1: "bry rgy ygo oby",
+    AS2: "goy bry yob rgy",
+    AS3: "goy rgy yob bry",
+    AS4: "goy bry yrg oby",
+    AS5: "bry rgy yob goy",
+    AS6: "goy rgy ybr oby",
+    S1: "ryb gyr oyg yob",
+    S2: "byo gyr ryb ygo",
+    S3: "ryb byo gyr ygo",
+    S4: "gyr byo ryb ygo",
+    S5: "ryb gyr byo ygo",
+    S6: "byo oyg gyr ybr",
+    L1: "rgy ygo byo ybr",
+    L2: "bry ygo byo yrg",
+    L3: "goy yob gyr ybr",
+    L4: "oby yrg ryb ygo",
+    L5: "goy yrg byo ybr",
+    L6: "bry yob oyg yrg",
+    U1: "ygo oby ryb yrg",
+    U2: "ygo bry byo yrg",
+    U3: "ybr oby gyr ygo",
+    U4: "yob rgy oyg ybr",
+    U5: "yob bry oyg yrg",
+    U6: "ygo rgy ryb yob",
+    T1: "ygo byo bry yrg",
+    T2: "ybr oyg rgy yob",
+    T3: "yrg ryb goy yob",
+    T4: "yrg byo bry ygo",
+    T5: "ybr gyr oby ygo",
+    T6: "yrg ryb oby ygo",
+    Pi1: "ryb rgy goy byo",
+    Pi2: "gyr oby goy ryb",
+    Pi3: "byo goy bry gyr",
+    Pi4: "oyg bry rgy byo",
+    Pi5: "oyg oby rgy ryb",
+    Pi6: "oyg rgy bry byo",
+    H1: "goy byo bry gyr",
+    H2: "bry oyg rgy byo",
+    H3: "oby oyg bry gyr",
+    H4: "goy gyr bry byo",
+    Adj: "yob ygo ybr yrg",
+    Diag: "ybr yob ygo yrg",
+  };
+  const coll = {
+    id:"coll", revision:1, title:"Corners of the last layer",
+    summary:"Recognise COLL with six visible corner stickers.",
+    prompt:"Use the four side stickers and the two top stickers above the outer ends. The centre shows the top colour.",
+    groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],
+    fixed:[4], sides:[0,8,9,11,14,12], format:"corner-six-v1",
+    cases:Object.entries(corners).map(([name, pattern]) => {
+      const group = name === "Adj" || name === "Diag" ? "Oriented" :
+        name.startsWith("AS") ? "Antisune" : name.startsWith("S") ? "Sune" : name.slice(0,-1);
+      const pieces = pattern.split(" ");
+      const unique = new Map();
+      for (let i=0; i<4; i++) {
+        const [fr,rb,,lf] = pieces.slice(i).concat(pieces.slice(0,i));
+        const stickers = [lf[0],rb[0],lf[2],fr[1],fr[2],rb[1]];
+        for (let shift=0; shift<4; shift++) {
+          const view = stickers.map(c => c === "y" ? 4 : ("gobr".indexOf(c)+shift)%4);
+          unique.set(view.join(),view);
+        }
+      }
+      return {id:name.toLowerCase(), name, group, views:[...unique.values()]};
+    }),
+  };
+  return {id:"advanced", title:"PLL & COLL", trainers:[pll,coll]};
+}
+
+function subsetTrainer(trainer, group) {
+  if (!trainer.groups) return trainer;
+  if (!trainer.groups.includes(group)) group = trainer.groups[0];
+  const cases = trainer.id === "pll" ? trainer.cases.map(item => ({
+    ...item, views:item.views.filter(view => view[4] === group)
+  })).filter(item => item.views.length) : trainer.cases.filter(item => item.group === group);
+  return {...trainer, group, cases, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
+}
+
+if (typeof module !== "undefined") module.exports = {advancedLastLayer, subsetTrainer};

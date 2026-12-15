@@ -90,5 +90,9 @@ const lessons = {
 };
 
 function recognise(id, view, colour) {
-  return lessons[id].read(view, colour);
+  if (lessons[id]) return lessons[id].read(view, colour);
+  const trainer = methods.flatMap(m => m.trainers).find(t => t.id === id);
+  const item = trainer.cases.find(c => c.views.some(v => v.join() === view.join()));
+  const group = item.group ?? view[4];
+  return [item.name, subsetLesson(subsetTrainer(trainer,group)).read(view,colour)[1]];
 }

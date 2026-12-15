@@ -6,6 +6,9 @@ const methods = [
   typeof module === "undefined" ? fundamentals : require("./fundamentals.js"),
 ];
 
+const buildAdvanced = typeof module === "undefined" ? advancedLastLayer : require("./advanced.js").advancedLastLayer;
+methods.push(buildAdvanced(methods[1].trainers.find(t => t.id === "bh")));
+
 const cubePalette = (() => {
   const colours = [
     { name: "White", fill: "#f3f5fa" }, { name: "Yellow", fill: "#ffda45" },
@@ -31,6 +34,7 @@ function stickerColours(trainer, view, top) {
   const colour = colours.find(c => c.name === top);
   return Array.from({ length: 15 }, (_, i) => {
     const side = trainer.sides?.indexOf(i) ?? -1;
+    if (trainer.format === "corner-six-v1" && side >= 0 && view[side] === 4) return colour;
     return side >= 0 && ring && view[side] != null ? colours[ring[view[side]]] : active.has(i) ? colour : null;
   });
 }

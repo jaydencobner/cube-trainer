@@ -96,6 +96,17 @@ test("local account lifecycle", async t => {
     attempt: {...attempt,id:randomUUID(),view:[0,0,1,1],caseId:"csc",answer:"csc",interrupted:false,events:[]}
   });
   assert.ok((await call("history")).some(row => row.trainer_id === "bh" && row.expected === "CsC"));
+  const { methods } = require("../public/trainers/catalogue.js");
+  const { subsetTrainer } = require("../public/trainers/advanced.js");
+  for (const trainer of methods.find(m => m.id === "advanced").trainers) {
+    const { cases } = subsetTrainer(trainer, trainer.groups[0]);
+    const { id:caseId, views, name } = cases[0];
+    await call("tracking", {
+      session: {...session, id:randomUUID(), trainer:trainer.id, cases:cases.map(c => c.id)},
+      attempt: {...attempt, id:randomUUID(), view:views[0], caseId, answer:caseId, interrupted:false, events:[]}
+    });
+    assert.ok((await call("history")).some(row => row.trainer_id === trainer.id && row.expected === name));
+  }
   const first = cookie;
   await call("logout", {});
   await call("history", undefined, 401);
@@ -107,7 +118,7 @@ test("local account lifecycle", async t => {
   await call("delete", second);
   await call("login", { username:"cube" });
   assert.equal((await call("me")).id, owner);
-  assert.equal((await call("history")).length, 3);
+  assert.equal((await call("history")).length, 5);
   await call("delete", { username:"Cube", id:owner });
   assert.equal((await db.query("SELECT count(*)::int AS n FROM account")).rows[0].n, 0);
 });

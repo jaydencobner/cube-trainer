@@ -3,7 +3,7 @@
 function initialiseTrainer(trainer) {
   const { cases } = trainer;
   const shortcuts = "1234567890-=";
-  if (trainer.id === "ep") byId("bh-link").hidden = false;
+  if (trainer.id === "ep" || trainer.id === "pll") byId("bh-link").hidden = false;
   const code = trainer.id.toUpperCase();
   byId("drill").hidden = false;
   byId("trainer-title").textContent = trainer.title;
@@ -164,7 +164,7 @@ function initialiseTrainer(trainer) {
     }
     feedback.className = "feedback wrong";
     feedback.textContent = "The case was " + activeRound.name + ".";
-    if (lessons[trainer.id]) {
+    if (trainer.groups || lessons[trainer.id]) {
       byId("why").textContent = recognise(trainer.id, activeRound.view, activeRound.colour.name)[1];
       byId("why").hidden = false;
     }

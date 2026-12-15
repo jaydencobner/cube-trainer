@@ -118,6 +118,48 @@ async function run() {
     assert.equal(labels.get(mirror.join()), [...item.name].reverse().join(""));
   }
   for (const item of ep.cases) for (const v of item.views) assert.ok(labels.has(v.join()));
+  const [pll, coll] = methods[2].trainers;
+  const { subsetTrainer } = require("../public/trainers/advanced.js");
+  assert.equal(pll.cases.length,21);
+  assert.equal(coll.cases.length,42);
+  for (const trainer of [pll, coll]) for (const group of trainer.groups) {
+    const subset = subsetTrainer(trainer,group);
+    const drill = page("trainer.html?trainer="+trainer.id+"&group="+group);
+    await drill.nodes.start.click();
+    assert.equal(drill.nodes.answers.children.length,subset.cases.length);
+    assert.ok(subset.cases.length >= 2 && subset.cases.length <= 12);
+    if (trainer === pll) {
+      const seen = new Set();
+      for (const item of subset.cases) for (const view of item.views) {
+        const key = view.slice(0,4).join();
+        assert(labels.has(key) && !seen.has(key));
+        seen.add(key);
+        if (group === "Solved") assert(ep.cases.find(c => c.name === item.name).views.some(v => v.join() === key));
+      }
+      assert.equal(seen.size,group === "Solved" ? 44 : 48);
+    }
+  }
+  for (const top of cubePalette.colours) {
+    const seen = new Set();
+    for (const item of coll.cases) for (const view of item.views) {
+      const paints = stickerColours(coll,view,top.name);
+      assert.deepEqual(paints.flatMap((p,i) => p ? [i] : []),[0,4,8,9,11,12,14]);
+      const key = paints.map(p => p?.name).join();
+      assert(!seen.has(key),item.name);
+      seen.add(key);
+    }
+    assert.equal(seen.size,644);
+  }
+  for (let i=0;i<6;i++) {
+    const reduced = new Map();
+    let ambiguous = false;
+    for (const item of coll.cases) for (const view of item.views) {
+      const key = view.filter((_,j) => j !== i).join();
+      if (reduced.has(key) && reduced.get(key) !== item.name) ambiguous = true;
+      reduced.set(key,item.name);
+    }
+    assert(ambiguous);
+  }
   const practice = page("trainer.html?trainer=bh");
   await practice.nodes.start.click();
   assert.equal(practice.nodes.answers.children.length,12);
@@ -153,6 +195,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all six trainers and 100 EO rounds passed.");
+  console.log("Navigation, all eight trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
