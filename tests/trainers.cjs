@@ -81,6 +81,7 @@ async function run() {
   const aoc = home.methods.children[1].children[1];
   assert.equal(aoc.href, "trainer.html?trainer=aoc");
   const drill = page(aoc.href);
+  assert.equal(drill.nodes.colours.children.length,3);
   await drill.nodes.start.click();
   assert.deepEqual(drill.nodes.answers.children.map(b => b.children[0]), ["ADJ","OPP","CORRECT"]);
   drill.document.keydown({key:"2",type:"keydown",timeStamp:947});
@@ -89,9 +90,9 @@ async function run() {
   const trainer = methods[1].trainers[0];
   for (const top of cubePalette.colours) for (const c of trainer.cases) for (const view of c.views) {
     const paints = stickerColours(trainer,view,top.name);
-    const visible = paints.flatMap((p,i) => i >= 9 && p ? [i] : []);
-    assert.ok(["9,11","12,14"].includes(visible.join()));
-    const [a,b] = visible.map(i => cubePalette.colours.indexOf(paints[i]));
+    assert.equal(paints.length,2);
+    assert.ok(paints.every(p => p.name !== top.name));
+    const [a,b] = paints.map(p => cubePalette.colours.indexOf(p));
     assert.equal(c.name, a === b ? "CORRECT" : (a ^ b) === 1 ? "OPP" : "ADJ");
   }
 

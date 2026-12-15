@@ -10,10 +10,22 @@ function initialiseTrainer(trainer) {
   byId("question").textContent = trainer.question ?? "Which " + code + " case is this?";
   byId("legend").textContent = trainer.legend ?? "Other stickers";
 
-  const { colours } = cubePalette;
+  const pair = trainer.format === "pair-v1";
+  const colours = trainer.axes?.map(([name, opposite]) => {
+    const fills = [name,opposite].map(n => cubePalette.colours.find(c => c.name === n).fill);
+    return { name, label: name + " / " + opposite, fill: "linear-gradient(90deg," + fills[0] + " 50%," + fills[1] + " 50%)" };
+  }) ?? cubePalette.colours;
+  const previewLabel = pair ? "Pair preview" : "Cube preview";
+  if (pair) {
+    byId("stage").setAttribute("aria-label","Colour pair");
+    byId("stage-legend").hidden = true;
+    byId("stage-label").textContent = previewLabel;
+    byId("colours-heading").textContent = "Top / bottom axis";
+    byId("colours").className = "choices axes";
+  }
   const timing = createTiming(trainer);
   const choose = (items) => items[Math.floor(Math.random() * items.length)];
-  const showCube = createCube(trainer);
+  const display = pair ? createPair(trainer, byId("cube")) : createCube(trainer);
   setupGuide(trainer);
   const selectedColours = new Set(trainer.allColours ? colours.map(c => c.name) : ["White", "Yellow"]);
   const selectedCases = new Set(trainer.defaults ?? cases.map(c => c.name));
@@ -62,7 +74,7 @@ function initialiseTrainer(trainer) {
   }
 
   function makeChoices(container, options, selection, onToggle) {
-    options.forEach(({ name, fill }) => {
+    options.forEach(({ name, fill, label }) => {
       const button = document.createElement("button");
       button.className = "choice";
       button.setAttribute("aria-pressed", selection.has(name));
@@ -70,7 +82,7 @@ function initialiseTrainer(trainer) {
       icon.className = fill ? "dot" : "tick";
       icon.setAttribute("aria-hidden", "true");
       if (fill) icon.style.setProperty("--dot", fill);
-      button.append(icon, name);
+      button.append(icon, label ?? name);
       button.addEventListener("click", () => {
         const selected = !selection.has(name);
         if (selected) selection.add(name);
@@ -89,8 +101,8 @@ function initialiseTrainer(trainer) {
     const ready = selectedColours.size >= 1 && selectedCases.size >= 2;
     byId("start").disabled = !ready;
     byId("start-hint").textContent = ready ? "Cases and colours are randomised." :
-      "Select at least one colour and two cases.";
-    showCube(trainer.preview ?? cases[1].views[0], previewColour);
+      pair ? "Select at least one axis and two cases." : "Select at least one colour and two cases.";
+    display(trainer.preview ?? cases[1].views[0], previewColour);
   }
 
   function updateScore() {
@@ -110,7 +122,7 @@ function initialiseTrainer(trainer) {
     const view = choose(views);
     activeRound = { name: chosenCase.name, colour, view, answered: false };
     byId("stage-label").textContent = "Case " + (answered + 1);
-    showCube(view, colour);
+    display(view, colour);
     timing.present(chosenCase, view, colour.name);
     answers.replaceChildren();
     pool.forEach(({ name, id }, index) => {
@@ -195,7 +207,7 @@ function initialiseTrainer(trainer) {
     training.hidden = true;
     setup.hidden = false;
     byId("score").hidden = true;
-    byId("stage-label").textContent = "Cube preview";
+    byId("stage-label").textContent = previewLabel;
     updateSetup();
     byId("start").focus();
   }

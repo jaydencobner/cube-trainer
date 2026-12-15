@@ -7,7 +7,7 @@ const palette = cubePalette.colours;
 let rows = [], request;
 for (const t of trainers) get("trainer").add(new Option(t.id.toUpperCase(), t.id));
 get("trainer").value = "ep";
-for (const c of palette) get("colour").add(new Option(c.name, c.name));
+
 
 function render() {
   const options = {};
@@ -35,6 +35,12 @@ async function load() {
   request?.abort();
   const controller = request = new AbortController();
   const trainer = trainers.find(t => t.id === get("trainer").value);
+  const options = trainer.axes?.map(axis => axis.join(" / ")) ?? palette.map(c => c.name);
+  const title = trainer.axes ? "Axis" : "Top colour";
+  get("colour").parentElement.firstChild.textContent = title;
+  get("group").options[0].textContent = title;
+  get("colour").replaceChildren(new Option(trainer.axes ? "All axes" : "All colours", ""));
+  for (const label of options) get("colour").add(new Option(label, label));
   get("caseId").replaceChildren(new Option("All cases",""));
   for (const c of trainer.cases) get("caseId").add(new Option(c.name,c.id));
   get("input").replaceChildren(new Option("All inputs",""));
@@ -52,6 +58,12 @@ async function load() {
     const data = await response.json();
     if (controller.signal.aborted) return;
     rows = data.rows;
+    if (trainer.axes) {
+      for (const row of rows) {
+        const axis = trainer.axes.find(pair => pair.includes(row.colour));
+        if (axis) row.colour = axis.join(" / ");
+      }
+    }
     for (const input of new Set(rows.map(r => r.input).filter(Boolean))) get("input").add(new Option(input,input));
     get("status").textContent = rows.length ? "" : "No saved answers for this trainer yet.";
     get("report").hidden = !rows.length;

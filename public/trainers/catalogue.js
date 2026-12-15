@@ -24,6 +24,7 @@ const cubePalette = (() => {
 
 function stickerColours(trainer, view, top) {
   const { colours, rings } = cubePalette;
+  if (trainer.format === "pair-v1") return view.map(i => colours[rings[top]?.[i]]);
   const active = new Set(trainer.fixed);
   if (!trainer.sides) view.forEach(i => active.add(i));
   const ring = rings[top];

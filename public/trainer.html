@@ -39,10 +39,10 @@
       </div>
     </details>
     <div class="workspace">
-      <section class="stage card" aria-label="Cube">
+      <section class="stage card" id="stage" aria-label="Cube">
         <div class="stage-heading"><strong id="stage-label">Cube preview</strong><span id="score" hidden></span></div>
         <div class="cube" id="cube"></div>
-        <div class="legend" aria-hidden="true">
+        <div class="legend" id="stage-legend" aria-hidden="true">
           <span><i class="dot" id="active-colour"></i>Top colour</span>
           <span><i class="dot"></i><span id="legend"></span></span>
         </div>
@@ -81,6 +81,7 @@
 <script src="trainers/fundamentals.js"></script>
 <script src="trainers/catalogue.js"></script>
 <script src="components/navigation.js"></script>
+<script src="components/pair.js"></script>
 <script src="components/cube.js"></script>
 <script src="learn/patterns.js"></script>
 <script src="learn/corners.js"></script>

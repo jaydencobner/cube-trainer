@@ -23,8 +23,9 @@ async function loadHistory() {
       const answered = a.outcome === "answered";
       const result = answered ? (a.correct ? "Correct" : "Incorrect") : "Abandoned";
       const time = answered ? (Number(a.elapsed_us) / 1e6).toFixed(3) + " s" : "—";
+      const axis = fundamentals.trainers.find(t => t.id === a.trainer_id)?.axes?.find(pair => pair.includes(a.top_colour));
       const values = [date.format(new Date(a.presented_at)), a.trainer_id.toUpperCase(),
-        a.expected, a.top_colour, a.answer || "—", time, a.input_method || "—",
+        a.expected, axis?.join(" / ") ?? a.top_colour, a.answer || "—", time, a.input_method || "—",
         result + (a.interrupted ? " · Interrupted" : "")];
       for (const value of values) row.insertCell().textContent = value;
       row.lastElementChild.className = result.toLowerCase();

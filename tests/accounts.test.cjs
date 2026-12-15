@@ -91,8 +91,8 @@ test("local account lifecycle", async t => {
   const stats = await (await fetch(statsURL, {headers:{cookie}})).json();
   assert.equal(stats.rows[0].seconds,0.847);
   await call("tracking", {
-    session: {...session, id:randomUUID(), trainer:"aoc", cases:["adj","opp","correct"]},
-    attempt: {...attempt, id:randomUUID(), view:[null,null,0,2], caseId:"opp", answer:"opp", interrupted:false, events:[]}
+    session: {...session, id:randomUUID(), trainer:"aoc", revision:2, cases:["adj","opp","correct"]},
+    attempt: {...attempt, id:randomUUID(), view:[0,2], caseId:"opp", answer:"opp", interrupted:false, events:[]}
   });
   assert.ok((await call("history")).some(row => row.trainer_id === "aoc" && row.correct));
   const aoc = await (await fetch(base + "/api/v1/account/statistics?trainer=aoc", {headers:{cookie}})).json();

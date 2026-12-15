@@ -37,7 +37,8 @@ async function saveTracking(user, data, transact, json) {
   if (!user || s?.owner !== user.id) return fail(401, "Sign in again.");
   if (!validate(s, a) || (!a && !end) || (end !== undefined && (!instant(end) || end < s.start)))
     return fail(400, "Invalid training record.");
-  const settings = { cases: s.cases, colours: s.colours, format: "last-layer-15-v1" };
+  const definition = methods.flatMap(m => m.trainers).find(t => t.id === s.trainer);
+  const settings = { cases: s.cases, colours: s.colours, format: definition.format ?? "last-layer-15-v1" };
   try {
     const saved = await transact(async db => {
       const session = await db.query(`INSERT INTO practice_session AS p
