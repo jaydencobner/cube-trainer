@@ -1,0 +1,88 @@
+// Run with node tests/trainers.cjs. Exercise the static pages without dependencies.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("index.html", "utf8");
+const scripts = [...html.matchAll(/<script src="([^"]+)"/g)]
+  .map(([, path]) => fs.readFileSync(path, "utf8"));
+
+class Element {
+  children = [];
+  style = { setProperty() {} };
+  classList = { add() {} };
+  append(...items) {
+    this.children.push(...items);
+    this.firstChild = { textContent: this.children[0] };
+  }
+  addEventListener(event, callback) { this[event] = callback; }
+  replaceChildren() { this.children = []; }
+  setAttribute() {}
+  focus() {}
+}
+
+function page(search) {
+  const nodes = {};
+  for (const [, id, attrs] of html.matchAll(/ id="([^"]+)"([^>]*)>/g)) {
+    nodes[id] = new Element();
+    nodes[id].hidden = attrs.includes("hidden");
+  }
+  const document = Object.assign(new Element(), {
+    getElementById: id => nodes[id], createElement: () => new Element(),
+  });
+  const context = vm.createContext({ document, location: { search }, window: {}, URLSearchParams });
+  for (const script of scripts) vm.runInContext(script, context);
+  return { nodes, document, data: vm.runInContext("fourLLL", context) };
+}
+
+const home = page("").nodes;
+assert.equal(home.menu.hidden, false);
+const route = home.methods.children[0].href;
+assert.equal(route, "?method=4lll");
+const group = page(route);
+assert.equal(group.nodes.collection.hidden, false);
+const cards = group.nodes.trainers.children;
+assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","ep"].map(id => "?trainer=" + id));
+for (const card of cards) {
+  const { nodes, document } = page(card.href);
+  assert.equal(nodes.home.href, route);
+  assert.equal(nodes.drill.hidden, false);
+  nodes.start.click();
+  document.keydown({ key: "1" });
+  assert.match(nodes.score.textContent, /\/ 1 correct/);
+  if (!nodes.next.hidden) nodes.next.click();
+  nodes.settings.click();
+  assert.equal(nodes.setup.hidden, false);
+}
+
+const [eo, co, cp, ep] = group.data.trainers;
+for (const [trainer, count] of [[eo,7],[co,26],[cp,20],[ep,44]]) {
+  const unique = new Set();
+  for (const item of trainer.cases) for (const view of item.views) {
+    unique.add(view.join());
+    if (trainer !== eo) continue;
+    const missing = [1,5,7,3].filter(index => !view.includes(index));
+    const opposite = missing[0] + missing[1] === 8;
+    assert.equal(item.name, missing.length === 4 ? "4 flip" : opposite ? "opp flip" : "adj flip");
+    assert.equal(view.includes(10), missing.includes(1));
+    assert.equal(view.includes(13), missing.includes(5));
+  }
+  assert.equal(unique.size, count);
+}
+assert(ep.cases.find(c => c.name === "Ua").views.some(v => v.join() === "0,0,1,2"));
+
+// A single top colour and a one-view case must never leave an empty view pool.
+const { nodes } = page("?trainer=eo");
+nodes.colours.children[1].click();
+nodes.start.click();
+let previous;
+for (let i = 0; i < 100; i++) {
+  const visible = index => nodes["path" + (3513 + index)].style.fill === "#f3f5fa";
+  assert(visible(4));
+  const pattern = [1,5,7,3].map(visible).map(Number).join("");
+  assert.notEqual(pattern, previous);
+  previous = pattern;
+  const answer = pattern === "0000" ? 0 : ["1010","0101"].includes(pattern) ? 2 : 1;
+  nodes.answers.children[answer].click();
+  assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
+}
+console.log("Navigation, all four trainers and 100 EO rounds passed.");

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#11131a">
-<meta name="description" content="Practise recognising Rubik’s Cube last-layer corner orientation, corner permutation and edge permutation from two sides.">
+<meta name="description" content="Practise Rubik’s Cube four-look last layer recognition.">
 <title>Cube Trainer</title>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,29 +12,26 @@
 <div class="page">
   <header>
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Trainer</div>
-    <a href="index.html" id="home" hidden>← All trainers</a>
+    <a href="index.html" id="home" hidden>← Home</a>
   </header>
-  <main id="menu">
-    <h1>Choose a trainer</h1>
-    <div class="trainers">
-      <a class="card drill" href="?trainer=co">
-        <strong>CO</strong><h2>Corner orientation</h2>
-        <p>Recognise the seven twist patterns from two sides.</p>
-      </a>
-      <a class="card drill" href="?trainer=cp">
-        <strong>CP</strong><h2>Corner permutation</h2>
-        <p>Locate the headlights or spot a diagonal swap with all corners oriented.</p>
-      </a>
-      <a class="card drill" href="?trainer=ep">
-        <strong>EP</strong><h2>Edge permutation</h2>
-        <p>Identify H, Z, Ua and Ub from four BH recognition stickers.</p>
-      </a>
+  <main id="menu" hidden>
+    <div class="intro">
+      <h1>Recognition training</h1>
+      <p>Choose a method to explore its trainers.</p>
     </div>
+    <details class="methods card">
+      <summary>Choose a method</summary>
+      <nav id="methods" aria-label="Training methods"></nav>
+    </details>
+  </main>
+  <main id="collection" hidden>
+    <h1 id="collection-title"></h1>
+    <nav class="trainers" id="trainers" aria-label="Trainers"></nav>
   </main>
   <main id="drill" hidden>
     <div class="intro">
-      <h1>Two-sided CO recognition</h1>
-      <p>Identify the case from the top, front and right faces.</p>
+      <h1 id="trainer-title"></h1>
+      <p id="prompt"></p>
     </div>
     <div class="workspace">
       <section class="stage card" aria-label="Cube">
@@ -124,7 +121,7 @@
         </div>
         <div class="legend" aria-hidden="true">
           <span><i class="dot" id="active-colour"></i>Top colour</span>
-          <span><i class="dot"></i>Other stickers</span>
+          <span><i class="dot"></i><span id="legend"></span></span>
         </div>
       </section>
       <section class="control card" id="setup" aria-labelledby="setup-heading">
@@ -134,7 +131,7 @@
           <div class="choices" id="colours"></div>
         </div>
         <div class="group" role="group" aria-labelledby="cases-heading">
-          <div class="group-title"><h3 id="cases-heading">CO types</h3><span class="muted" id="case-count"></span></div>
+          <div class="group-title"><h3 id="cases-heading"></h3><span class="muted" id="case-count"></span></div>
           <div class="choices" id="cases"></div>
         </div>
         <div class="start-area">
@@ -143,7 +140,7 @@
         </div>
       </section>
       <section class="control card training" id="training" aria-labelledby="question" hidden>
-        <h2 id="question" tabindex="-1">Which CO case is this?</h2>
+        <h2 id="question" tabindex="-1"></h2>
         <div class="answers" id="answers"></div>
         <p class="feedback" id="feedback" role="status" aria-live="polite">Choose a case.</p>
         <div class="training-actions">
@@ -154,6 +151,8 @@
     </div>
   </main>
 </div>
+<script src="trainers/4lll.js"></script>
 <script src="trainer.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
