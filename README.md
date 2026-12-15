@@ -52,8 +52,7 @@ The Node server serves browser files from `public/`. Keep secrets, SQL, tests an
 
 | Location | Responsibility |
 | --- | --- |
-| `public/index.html` | Homepage and method dropdown |
-| `public/method.html` | Trainer cards for one method |
+| `public/index.html` | Homepage with trainer dropdowns |
 | `public/trainer.html` | Shared practice screen |
 | `public/account.html` | Sign-in and account management |
 | `public/pages/` | One entry script per page |
@@ -64,7 +63,7 @@ The Node server serves browser files from `public/`. Keep secrets, SQL, tests an
 | `backend/` | Server, API, accounts, tracking and database migrations |
 | `tests/` | Browser logic, HTTP and PostgreSQL tests |
 
-For another screen, add its HTML, page script, styles and navigation link. The server discovers public HTML, JS and CSS by path. For another recognition drill within 4LLL, extend `public/trainers/4lll.js` and run `npm run db:setup`. Existing links using `?method=` or `?trainer=` on the homepage redirect to the corresponding page.
+For another screen, add its HTML, page script, styles and navigation link. The server discovers public HTML, JS and CSS by path. For another recognition drill within 4LLL, extend `public/trainers/4lll.js` and run `npm run db:setup`. Method links expand the dropdown on the homepage. Trainer links open the selected drill.
 
 ## Local API
 

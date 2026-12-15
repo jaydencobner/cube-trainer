@@ -46,11 +46,13 @@ function page(url) {
 async function run() {
   const home = page("").nodes;
   assert.equal(home.menu.hidden, false);
-  const route = home.methods.children[0].href;
-  assert.equal(route, "method.html?method=4lll");
+  const route = "index.html?method=4lll";
+  assert.equal(home.methods.children[0].open, false);
   const group = page(route);
-  assert.equal(group.nodes.collection.hidden, false);
-  const cards = group.nodes.trainers.children;
+  const dropdown = group.nodes.methods.children[0];
+  assert.equal(dropdown.open, true);
+  assert.equal(dropdown.children[0].textContent, "4LLL");
+  const cards = dropdown.children.slice(1);
   assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","ep"].map(id => "trainer.html?trainer=" + id));
   for (const card of cards) {
     const { nodes, document, advance } = page(card.href);

@@ -22,6 +22,11 @@ function createServer(pool, sendMail) {
     }
     const json = (status, data) => send(status, "application/json", JSON.stringify(data));
     const pathname = req.url.split("?", 1)[0];
+    if (pathname === "/method.html") {
+      const query = new URL(req.url, "http://localhost").search;
+      res.writeHead(302, { Location: "/index.html" + query });
+      return res.end();
+    }
     if (pathname.startsWith("/api/v1/account/")) {
       if (!accounts) return json(503, { error: "Accounts need a configured database." });
       try {
