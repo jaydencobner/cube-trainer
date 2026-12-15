@@ -22,7 +22,7 @@ test("PostgreSQL storage", async t => {
 
     await t.test("repeatable setup and immutable catalogue", async () => {
       for (const [table, n] of Object.entries({
-        schema_migration: 2, trainer_revision: 6, case_definition: 34, case_view: 161,
+        schema_migration: 3, trainer_revision: 6, case_definition: 34, case_view: 161,
       })) assert.equal((await row("SELECT count(*)::int AS n FROM " + table)).n, n);
       const changed = structuredClone(methods);
       changed[0].trainers[0].title = "changed";
@@ -32,8 +32,8 @@ test("PostgreSQL storage", async t => {
     });
 
     const owner = randomUUID(), other = randomUUID(), preset = randomUUID(), session = randomUUID();
-    await sql(`INSERT INTO account(id,email,display_name,password_hash) VALUES
-      ($1,'a@example.test','A','fixture'),($2,'b@example.test','B','fixture')`, [owner, other]);
+    await sql(`INSERT INTO account(id,username) VALUES
+      ($1,'A'),($2,'B')`, [owner, other]);
     await sql("INSERT INTO profile VALUES ($1,$2,'ep','practice','{}',now())", [preset, owner]);
     const start = id => sql(`INSERT INTO practice_session
       (id,account_id,trainer_id,revision,profile_id,started_at,status,timezone,device_class,app_version,timing_version,settings)
@@ -100,6 +100,30 @@ test("PostgreSQL storage", async t => {
   } finally {
     await sql("ROLLBACK");
     await sql("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+    db.release();
+    await pool.end();
+  }
+});
+
+test("upgrade preserves existing account IDs and separates duplicate names", async () => {
+  const pool = createPool("TEST_DATABASE_URL");
+  const db = await pool.connect();
+  try {
+    await db.query("BEGIN");
+    const schema = "upgrade_" + randomUUID().replaceAll("-", "");
+    await db.query("CREATE SCHEMA " + schema);
+    await db.query("SET LOCAL search_path TO " + schema);
+    const run = file => db.query(fs.readFileSync("backend/db/migrations/" + file, "utf8"));
+    await run("001_foundation.sql");
+    const before = await db.query(`INSERT INTO account(email,display_name,password_hash,verified_at)
+      VALUES ('a@example.test','Cube','fixture',now()),('b@example.test','cube','fixture',now()),
+             ('c@example.test','Pending','!',NULL) RETURNING id`);
+    await run("003_local_profiles.sql");
+    const after = await db.query("SELECT id,username FROM account WHERE username IS NOT NULL");
+    assert.deepEqual(after.rows.map(r => r.id).sort(),before.rows.slice(0,2).map(r => r.id).sort());
+    assert.deepEqual(after.rows.map(r => r.username.toLowerCase()).sort(),["cube","cube-2"]);
+  } finally {
+    await db.query("ROLLBACK");
     db.release();
     await pool.end();
   }

@@ -51,7 +51,7 @@ async function load() {
     const response = await fetch("/api/v1/account/statistics?trainer=" + trainer.id, { signal: controller.signal });
     if (response.status === 401) {
       get("login").hidden = false;
-      get("status").textContent = "Sign in to see your progress.";
+      get("status").textContent = "Choose a profile to see your progress.";
       return;
     }
     if (!response.ok) throw Error();

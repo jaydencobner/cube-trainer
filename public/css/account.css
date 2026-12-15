@@ -10,3 +10,7 @@
 .account .links a{color:var(--muted)}
 .account .problem{color:var(--bad)}
 .account .danger:enabled{background:var(--bad)}
+#profiles{display:grid;gap:8px;margin-top:18px}
+#profiles button{text-align:left;overflow-wrap:anywhere}
+#profiles [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#delete{color:var(--bad)}

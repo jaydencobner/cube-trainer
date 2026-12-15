@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
-<title>Account | Cube Trainer</title>
+<title>Profiles | Cube Trainer</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/account.css">
 </head>
@@ -16,17 +16,20 @@
   </header>
   <main class="account">
     <section class="card">
-      <h1 id="title">Account</h1>
-      <p id="description"></p>
-      <form id="form" hidden>
-        <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-        <label>Display name<input name="name" autocomplete="nickname" maxlength="50" required></label>
-        <label>Password<input name="password" type="password" minlength="15" maxlength="256" required></label>
-        <label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required></label>
-        <button class="primary" id="submit"></button>
+      <h1>Local profiles</h1>
+      <p id="current">Loading profiles…</p>
+      <div id="profiles"></div>
+      <form id="create" hidden>
+        <label>New username<input name="username" autocomplete="off" maxlength="50" required></label>
+        <button class="primary">Create profile</button>
       </form>
-      <p role="status" id="message" hidden></p>
-      <nav class="links" id="actions"></nav>
+      <p role="status" id="message" class="problem"></p>
+      <nav class="links">
+        <a href="index.html" id="home">Home</a>
+        <button id="guest" hidden>Switch to guest</button>
+        <button id="delete" hidden>Delete profile</button>
+      </nav>
+      <p>Anyone using this site can select any profile. Guest attempts are temporary.</p>
     </section>
   </main>
 </div>

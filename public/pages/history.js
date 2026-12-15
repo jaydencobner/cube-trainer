@@ -10,7 +10,7 @@ async function loadHistory() {
     const response = await fetch("/api/v1/account/history");
     if (response.status === 401) {
       get("login").hidden = false;
-      get("status").textContent = "Sign in to view your saved attempts.";
+      get("status").textContent = "Choose a profile to view your saved attempts.";
       return;
     }
     if (!response.ok) throw Error();

@@ -27,3 +27,4 @@ a{color:var(--accent);text-decoration:none}
 .links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:.9rem}
 @media(max-width:860px){.page{width:calc(100% - 40px)}}
 @media(max-width:630px){.page{width:calc(100% - 28px)}header{height:57px}.brand{font-size:.9rem}.mark{width:21px;height:21px}.mode{font-size:.75rem}main{padding:25px 0 35px}.intro p{margin-top:8px}}
+#account-link{max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

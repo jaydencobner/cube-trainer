@@ -8,8 +8,8 @@ const routes = require("./api.cjs");
 const publicRoot = path.join(__dirname, "..", "public");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
-function createServer(pool, sendMail) {
-  const accounts = pool && require("./accounts.cjs").accountHandler(pool, sendMail);
+function createServer(pool) {
+  const accounts = pool && require("./accounts.cjs").accountHandler(pool);
   return http.createServer(async (req, res) => {
     function send(status, type, body) {
       res.writeHead(status, {

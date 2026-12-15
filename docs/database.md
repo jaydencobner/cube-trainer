@@ -43,12 +43,12 @@ PostgreSQL 15+. All fields required unless marked `?`. PK means primary key, FK 
 
 | Table | Fields | Constraints and meaning |
 |---|---|---|
-| account | id uuid PK, email text, display_name text, password_hash text, verified_at timestamptz?, created_at timestamptz, timezone text, preferences jsonb | UQ on lower(trim(email)). Display names can repeat. Use an established Argon2id implementation. |
+| account | id uuid PK, username text, created_at timestamptz, timezone text, preferences jsonb | Unique trimmed username ignoring case. Old email and hash fields are unused. Pending legacy accounts have a null username. |
 | login_session | id uuid PK, account_id uuid FK, token_digest bytea UQ, created_at timestamptz, last_seen_at timestamptz, expires_at timestamptz, revoked_at timestamptz? | One per sign-in. Derive last login from created_at. Store only a digest of the opaque cookie token. |
 | account_token | id uuid PK, account_id uuid FK, purpose text, token_digest bytea UQ, created_at timestamptz, expires_at timestamptz, consumed_at timestamptz? | Single-use email verification or password reset. Redeem atomically. |
 | profile | id uuid PK, account_id uuid FK, trainer_id text FK, name text, settings jsonb, updated_at timestamptz | A saved preset. UQ(account_id, trainer_id, name). Deleting one leaves its historical settings intact. |
 
-Keep login sessions separate from practice sessions. Authorise all reads and writes through the signed-in account, including exports. Never accept an owner ID from the upload as proof of ownership. Use secure HttpOnly cookies in production, CSRF protection for writes and sign-in rate limits. Keep authentication material out of analytics and IndexedDB.
+A session remembers the local profile. Anyone on this trusted installation can select a username. The old account_token table is unused.
 
 ### Catalogue and historical integrity
 

@@ -88,27 +88,19 @@ Every drill times each question from its first animation frame to the timestamp 
 
 Run `npm test` from the project root to test the drills and start a temporary HTTP server for integration tests.
 
-## Local accounts
+## Local profiles
 
-After switching to the accounts branch, stop the existing server and run
-`npm ci`, `npm run db:setup`, then `npm start`. The existing database schema and
-environment file work unchanged. Use http://127.0.0.1:8000/ consistently.
+Run `npm ci` and `npm run db:setup` before restarting the server.
+Choose Profiles to select an existing username or create one. The browser remembers your choice
+for 30 days. Select the current username to switch profiles or return to guest training.
 
-1. Open Account and choose Create account. Enter an email address.
-2. With the default local configuration, open the private verification URL printed in the server terminal. No email is sent. Keep terminal output private.
-3. Choose a display name and a password of 15–256 characters, then sign in.
-4. Open Account again to sign out or delete the account. Deletion requires the current password and removes owned history.
-5. Forgot password uses the same delivery channel. Completing a reset invalidates all sessions.
+This is for trusted local use only. Anyone with access can select any profile, see its history
+and delete it by confirming the username. No email delivery or password is involved.
+The server continues to listen only on 127.0.0.1.
 
-Links expire after 30 minutes. Request another after 45 seconds using the same form.
-Sign-in lasts up to 30 days on this browser. Guests can train without an account.
-Signed-in training automatically records attempts starting with the next drill.
-
-For a local SMTP test set SMTP_URL and MAIL_FROM as shown in .env.example and restart.
-These links point to the local computer. This is a loopback-only development server.
-Do not expose it publicly. Deployment needs a trusted HTTPS origin, Secure cookies,
-production mail delivery and shared rate limiting. The current limiter is in memory.
-Unfinished registrations remain pending until activated. No scheduled cleanup is installed.
+The upgrade keeps verified account IDs and training results. Existing display names become
+usernames, with numeric suffixes for duplicates. Pending registrations stay hidden.
+Old credential values remain in PostgreSQL but the app no longer reads them.
 
 ## Statistics
 
