@@ -1,6 +1,6 @@
 "use strict";
 
-const { methods } = require("../trainers/catalogue.js");
+const { methods } = require("../public/trainers/catalogue.js");
 
 // Keep rendering details and internal view arrays out of the public API.
 const catalogue = methods.map(({ id, title, trainers }) => ({

@@ -1,0 +1,12 @@
+.account{max-width:490px;margin:auto}
+.account .card{background:var(--panel);padding:clamp(20px,4vw,36px)}
+.account h1{font-size:2rem;letter-spacing:-.04em}
+.account p{color:var(--muted);margin-top:14px;line-height:1.5;overflow-wrap:anywhere}
+.account form,.account .links{margin-top:24px}
+.account label{display:block;font-size:.92rem;margin-bottom:18px}
+.account input{width:100%;margin-top:7px;padding:12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.account input:focus-visible{outline:2px solid var(--accent)}
+.account .links button{border:none;background:none;color:var(--accent);padding:0}
+.account .links a{color:var(--muted)}
+.account .problem{color:var(--bad)}
+.account .danger:enabled{background:var(--bad)}

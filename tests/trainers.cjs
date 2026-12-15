@@ -2,10 +2,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const html = fs.readFileSync("index.html", "utf8");
-const scripts = [...html.matchAll(/<script src="([^"]+)"/g)]
-  .map(([, path]) => fs.readFileSync(path, "utf8"));
-
 class Element {
   children = [];
   style = { setProperty() {} };
@@ -20,12 +16,22 @@ class Element {
   focus() {}
 }
 
-function page(search) {
+function page(url) {
+  const [file, query] = url.split("?");
+  const search = query ? "?" + query : "";
+  const html = fs.readFileSync("public/" + (file || "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script src="([^"]+)"/g)]
+    .map(([, path]) => fs.readFileSync("public/" + path, "utf8"));
   const nodes = {};
   for (const [, id, attrs] of html.matchAll(/ id="([^"]+)"([^>]*)>/g)) {
     nodes[id] = new Element();
     nodes[id].hidden = attrs.includes("hidden");
   }
+  if (nodes.cube) Object.defineProperty(nodes.cube, "innerHTML", {
+    set(svg) {
+      for (const [, id] of svg.matchAll(/ id="([^"]+)"/g)) nodes[id] = new Element();
+    },
+  });
   const document = Object.assign(new Element(), {
     hasFocus: () => true, getElementById: id => nodes[id], createElement: () => new Element(),
   });
@@ -41,11 +47,11 @@ async function run() {
   const home = page("").nodes;
   assert.equal(home.menu.hidden, false);
   const route = home.methods.children[0].href;
-  assert.equal(route, "?method=4lll");
+  assert.equal(route, "method.html?method=4lll");
   const group = page(route);
   assert.equal(group.nodes.collection.hidden, false);
   const cards = group.nodes.trainers.children;
-  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","ep"].map(id => "?trainer=" + id));
+  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","ep"].map(id => "trainer.html?trainer=" + id));
   for (const card of cards) {
     const { nodes, document, advance } = page(card.href);
     assert.equal(nodes.home.href, route);
@@ -77,7 +83,7 @@ async function run() {
   assert(ep.cases.find(c => c.name === "Ua").views.some(v => v.join() === "0,0,1,2"));
 
   // A single top colour and a one-view case must never leave an empty view pool.
-  const { nodes } = page("?trainer=eo");
+  const { nodes } = page("trainer.html?trainer=eo");
   nodes.colours.children[1].click();
   await nodes.start.click();
   let previous;

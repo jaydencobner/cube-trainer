@@ -11,7 +11,7 @@ Open [Cube Trainer](http://127.0.0.1:8000/) and choose **4LLL**. Stop the server
 Use `npm run dev` for automatic server restarts during development.
 To change the port in PowerShell, set `$env:PORT = "8080"` before starting.
 
-The backend listens on the local machine only. Opening `index.html` directly still works for offline drills.
+The backend listens on the local machine only. Opening `public/index.html` directly still works for offline drills.
 
 ## PostgreSQL setup on Windows
 
@@ -48,11 +48,23 @@ Database tests require TEST_DATABASE_URL and create and remove a randomly named 
 
 ## Structure
 
-- `app.js` handles navigation and deep links.
-- `trainer.js` runs drills, renders stickers and calculates the current score.
-- `trainers/4lll.js` defines the four drills. The browser and Node share the same method list through `trainers/catalogue.js`.
-- `backend/server.cjs` serves the public files and dispatches API requests.
-- `backend/api.cjs` defines read-only JSON endpoints.
+The Node server serves browser files from `public/`. Keep secrets, SQL, tests and server code outside it.
+
+| Location | Responsibility |
+| --- | --- |
+| `public/index.html` | Homepage and method dropdown |
+| `public/method.html` | Trainer cards for one method |
+| `public/trainer.html` | Shared practice screen |
+| `public/account.html` | Sign-in and account management |
+| `public/pages/` | One entry script per page |
+| `public/components/` | Navigation helpers and the reusable SVG cube renderer |
+| `public/css/` | Shared base styles and one stylesheet per page |
+| `public/training/` | Drill engine, scores, response timing and saving |
+| `public/trainers/` | Method definitions and catalogue shared with Node |
+| `backend/` | Server, API, accounts, tracking and database migrations |
+| `tests/` | Browser logic, HTTP and PostgreSQL tests |
+
+For another screen, add its HTML, page script, styles and navigation link. The server discovers public HTML, JS and CSS by path. For another recognition drill within 4LLL, extend `public/trainers/4lll.js` and run `npm run db:setup`. Existing links using `?method=` or `?trainer=` on the homepage redirect to the corresponding page.
 
 ## Local API
 

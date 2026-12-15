@@ -6,7 +6,7 @@ const { randomUUID } = require("node:crypto");
 const fs = require("node:fs");
 const { createPool } = require("../backend/db/pool.cjs");
 const { setup } = require("../backend/db/setup.cjs");
-const { methods } = require("../trainers/catalogue.js");
+const { methods } = require("../public/trainers/catalogue.js");
 
 test("PostgreSQL storage", async t => {
   const pool = createPool("TEST_DATABASE_URL");

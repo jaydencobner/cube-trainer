@@ -1,46 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#11131a">
-<meta name="description" content="Practise Rubik’s Cube four-look last layer recognition.">
-<title>Cube Trainer</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<div class="page">
-  <header>
-    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Trainer</div>
-    <nav class="links">
-      <a href="index.html" id="home" hidden>← Home</a>
-      <a href="account.html" id="account-link" hidden>Account</a>
-    </nav>
-  </header>
-  <main id="menu" hidden>
-    <div class="intro">
-      <h1>Recognition training</h1>
-      <p>Choose a method to explore its trainers.</p>
-    </div>
-    <details class="methods card">
-      <summary>Choose a method</summary>
-      <nav id="methods" aria-label="Training methods"></nav>
-    </details>
-  </main>
-  <main id="collection" hidden>
-    <h1 id="collection-title"></h1>
-    <nav class="trainers" id="trainers" aria-label="Trainers"></nav>
-  </main>
-  <main id="drill" hidden>
-    <div class="intro">
-      <h1 id="trainer-title"></h1>
-      <p id="prompt"></p>
-    </div>
-    <div class="workspace">
-      <section class="stage card" aria-label="Cube">
-        <div class="stage-heading"><strong id="stage-label">Cube preview</strong><span id="score" hidden></span></div>
-        <div class="cube">
-<svg
+"use strict";
+
+// Keep the SVG inline at runtime so file:// drills can change individual stickers.
+function createCube(trainer) {
+  byId("cube").innerHTML = `<svg
    width="130.60378"
    height="100.6998"
    viewBox="0 0 130.60378 100.6998"
@@ -120,46 +82,25 @@
          id="path3527" />
     </g>
   </g>
-</svg>
-        </div>
-        <div class="legend" aria-hidden="true">
-          <span><i class="dot" id="active-colour"></i>Top colour</span>
-          <span><i class="dot"></i><span id="legend"></span></span>
-        </div>
-      </section>
-      <section class="control card" id="setup" aria-labelledby="setup-heading">
-        <h2 id="setup-heading">Set up your drill</h2>
-        <div class="group" role="group" aria-labelledby="colours-heading">
-          <div class="group-title"><h3 id="colours-heading">Top colours</h3><span class="muted" id="colour-count"></span></div>
-          <div class="choices" id="colours"></div>
-        </div>
-        <div class="group" role="group" aria-labelledby="cases-heading">
-          <div class="group-title"><h3 id="cases-heading"></h3><span class="muted" id="case-count"></span></div>
-          <div class="choices" id="cases"></div>
-        </div>
-        <div class="start-area">
-          <button class="primary" id="start" aria-describedby="start-hint">Start training</button>
-          <p class="hint" id="start-hint"></p>
-        </div>
-      </section>
-      <section class="control card training" id="training" aria-labelledby="question" hidden>
-        <h2 id="question" tabindex="-1"></h2>
-        <div class="answers" id="answers"></div>
-        <p class="feedback" id="feedback" role="status" aria-live="polite">Choose a case.</p>
-        <div id="times" title="Mean of correct, uninterrupted answers in this session"></div>
-        <div class="training-actions">
-          <button class="primary" id="next" hidden>Next case</button>
-          <button class="secondary" id="settings">Change settings</button>
-        </div>
-      </section>
-    </div>
-    <p class="hint" id="save-status"></p>
-  </main>
-</div>
-<script src="trainers/4lll.js"></script>
-<script src="trainers/catalogue.js"></script>
-<script src="timing.js"></script>
-<script src="trainer.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+</svg>`;
+  const stickers = Array.from({ length: 15 }, (_, index) => byId("path" + (3513 + index)));
+  const names = [
+    "top front-left", "top front", "top front-right", "top left", "centre",
+    "top right", "top back-left", "top back", "top back-right",
+    "front left", "front edge", "front right", "right back", "right edge", "right front",
+  ];
+
+  function showCube(view, colour) {
+    const paints = stickerColours(trainer, view, colour.name);
+    const description = [];
+    stickers.forEach((sticker, i) => {
+      const paint = paints[i];
+      sticker.style.fill = paint?.fill ?? "#565e71";
+      if (paint) description.push(names[i] + " " + paint.name);
+    });
+    byId("active-colour").style.setProperty("--dot", colour.fill);
+    byId("cube-description").textContent = description.join(", ");
+  }
+
+  return showCube;
+}

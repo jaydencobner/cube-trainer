@@ -1,7 +1,7 @@
 "use strict";
 
 const { createHash } = require("node:crypto");
-const { methods, cubePalette, stickerColours } = require("../trainers/catalogue.js");
+const { methods, cubePalette, stickerColours } = require("../public/trainers/catalogue.js");
 const sha = value => createHash("sha256").update(JSON.stringify(value)).digest();
 const uuid = value => typeof value === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const instant = value => Number.isSafeInteger(value) && value > 0 && value < 8640000000000000;

@@ -1,0 +1,7 @@
+.methods{margin-top:28px;max-width:420px;background:var(--panel);border-radius:16px}
+.methods summary,.methods a{padding:20px 24px;cursor:pointer;font-weight:650}
+.methods summary::marker{color:var(--accent)}
+.methods a{display:block;border-top:1px solid var(--line)}
+.methods a::after{content:"→";float:right}
+.methods :is(a,summary):hover{background:#252a37}
+.methods :focus-visible{outline:2px solid var(--accent);outline-offset:-4px}

@@ -13,7 +13,7 @@ function initialiseTrainer(trainer) {
   const { colours } = cubePalette;
   const timing = createTiming(trainer);
   const choose = (items) => items[Math.floor(Math.random() * items.length)];
-  const stickers = Array.from({ length: 15 }, (_, index) => byId("path" + (3513 + index)));
+  const showCube = createCube(trainer);
   const selectedColours = new Set(["White", "Yellow"]);
   const selectedCases = new Set(trainer.defaults ?? cases.map(c => c.name));
   const setup = byId("setup");
@@ -58,24 +58,6 @@ function initialiseTrainer(trainer) {
     } catch {
       // Visual feedback remains available if audio is blocked.
     }
-  }
-
-  const names = [
-    "top front-left", "top front", "top front-right", "top left", "centre",
-    "top right", "top back-left", "top back", "top back-right",
-    "front left", "front edge", "front right", "right back", "right edge", "right front",
-  ];
-
-  function showCube(view, colour) {
-    const paints = stickerColours(trainer, view, colour.name);
-    const description = [];
-    stickers.forEach((sticker, i) => {
-      const paint = paints[i];
-      sticker.style.fill = paint?.fill ?? "#565e71";
-      if (paint) description.push(names[i] + " " + paint.name);
-    });
-    byId("active-colour").style.setProperty("--dot", colour.fill);
-    byId("cube-description").textContent = description.join(", ");
   }
 
   function makeChoices(container, options, selection, onToggle) {

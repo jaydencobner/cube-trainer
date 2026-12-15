@@ -5,7 +5,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const { createPool } = require("./pool.cjs");
-const { methods, cubePalette } = require("../../trainers/catalogue.js");
+const { methods, cubePalette } = require("../../public/trainers/catalogue.js");
 
 const digest = text => createHash("sha256").update(text).digest("hex");
 

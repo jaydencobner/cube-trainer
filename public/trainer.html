@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11131a">
+<meta name="description" content="Practise Rubik’s Cube four-look last layer recognition.">
+<title>Cube Trainer</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/trainer.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Trainer</div>
+    <nav class="links">
+      <a href="index.html" id="home" hidden>← Home</a>
+      <a href="account.html" id="account-link" hidden>Account</a>
+    </nav>
+  </header>
+  <main id="drill" hidden>
+    <div class="intro">
+      <h1 id="trainer-title"></h1>
+      <p id="prompt"></p>
+    </div>
+    <div class="workspace">
+      <section class="stage card" aria-label="Cube">
+        <div class="stage-heading"><strong id="stage-label">Cube preview</strong><span id="score" hidden></span></div>
+        <div class="cube" id="cube"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot" id="active-colour"></i>Top colour</span>
+          <span><i class="dot"></i><span id="legend"></span></span>
+        </div>
+      </section>
+      <section class="control card" id="setup" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">Set up your drill</h2>
+        <div class="group" role="group" aria-labelledby="colours-heading">
+          <div class="group-title"><h3 id="colours-heading">Top colours</h3><span class="muted" id="colour-count"></span></div>
+          <div class="choices" id="colours"></div>
+        </div>
+        <div class="group" role="group" aria-labelledby="cases-heading">
+          <div class="group-title"><h3 id="cases-heading"></h3><span class="muted" id="case-count"></span></div>
+          <div class="choices" id="cases"></div>
+        </div>
+        <div class="start-area">
+          <button class="primary" id="start" aria-describedby="start-hint">Start training</button>
+          <p class="hint" id="start-hint"></p>
+        </div>
+      </section>
+      <section class="control card training" id="training" aria-labelledby="question" hidden>
+        <h2 id="question" tabindex="-1"></h2>
+        <div class="answers" id="answers"></div>
+        <p class="feedback" id="feedback" role="status" aria-live="polite">Choose a case.</p>
+        <div id="times" title="Mean of correct, uninterrupted answers in this session"></div>
+        <div class="training-actions">
+          <button class="primary" id="next" hidden>Next case</button>
+          <button class="secondary" id="settings">Change settings</button>
+        </div>
+      </section>
+    </div>
+    <p class="hint" id="save-status"></p>
+  </main>
+</div>
+<script src="trainers/4lll.js"></script>
+<script src="trainers/catalogue.js"></script>
+<script src="components/navigation.js"></script>
+<script src="components/cube.js"></script>
+<script src="training/timing.js"></script>
+<script src="training/drill.js"></script>
+<script src="pages/trainer.js"></script>
+</body>
+</html>

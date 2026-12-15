@@ -1,0 +1,29 @@
+:root{color-scheme:dark;--bg:#11131a;--panel:#1b1e28;--line:#343845;--ink:#f6f7fa;--muted:#b1b7c6;--accent:#d5fa79;--bad:#ffab9f;--radius:24px;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.page{width:min(1120px,calc(100% - 72px));margin:auto}
+header{height:78px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.02em}
+.mark{width:25px;height:25px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;transform:rotate(-10deg);margin-right:3px}
+.mark i{background:var(--accent);border-radius:2px}
+.mark i:last-child{opacity:.42}
+.mode{color:var(--muted);font-size:.875rem;text-align:right}
+main{padding:44px 0 52px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.45rem,5vw,4.35rem);line-height:1.04;letter-spacing:-.065em;font-weight:775}
+.intro p{margin-top:13px;color:var(--muted);line-height:1.55}
+.card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+h2{font-size:1.45rem;letter-spacing:-.035em}
+.primary{border:1px solid transparent;border-radius:11px;min-height:45px;background:var(--accent);color:#1b240e;font-weight:800;width:100%;padding:9px 14px}
+.primary:hover:enabled{background:#e7ffa5}
+.primary:disabled{background:#363b47;color:#b6bbca}
+.secondary{border:1px solid var(--line);border-radius:10px;background:transparent;min-height:40px;padding:8px 12px;color:var(--muted);font-size:.875rem}
+.secondary:hover{color:var(--ink);border-color:#82899a}
+a{color:var(--accent);text-decoration:none}
+.links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:.9rem}
+@media(max-width:860px){.page{width:calc(100% - 40px)}}
+@media(max-width:630px){.page{width:calc(100% - 28px)}header{height:57px}.brand{font-size:.9rem}.mark{width:21px;height:21px}.mode{font-size:.75rem}main{padding:25px 0 35px}.intro p{margin-top:8px}}

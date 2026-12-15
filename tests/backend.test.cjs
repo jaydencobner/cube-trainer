@@ -20,11 +20,17 @@ test("homepage, deep links and all referenced scripts and styles load", async ()
   for (const url of ["/index.html", "/?method=4lll", "/?trainer=ep"]) {
     assert.equal(await (await fetch(base + url)).text(), home);
   }
-  for (const [, file] of home.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
-    const asset = await fetch(base + "/" + file);
-    assert.equal(asset.status, 200, file);
-    assert.match(asset.headers.get("content-type"), file.endsWith(".js") ? /javascript/ : /css/);
-    assert.ok((await asset.text()).length);
+  assert.doesNotMatch(home, /id="drill"|<svg/);
+  for (const page of ["index.html", "account.html", "method.html", "trainer.html"]) {
+    const response = await fetch(base + "/" + page);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    for (const [, file] of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
+      const asset = await fetch(base + "/" + file);
+      assert.equal(asset.status, 200, file);
+      assert.match(asset.headers.get("content-type"), file.endsWith(".js") ? /javascript/ : /css/);
+      assert.ok((await asset.text()).length);
+    }
   }
 });
 

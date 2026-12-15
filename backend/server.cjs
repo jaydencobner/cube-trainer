@@ -5,12 +5,7 @@ const { readFile } = require("node:fs/promises");
 const path = require("node:path");
 const routes = require("./api.cjs");
 
-// Only serve public assets. The project root also contains server code and tests.
-const files = new Map([
-  ["/", "index.html"],
-  ...["index.html", "account.html", "account.js", "styles.css", "app.js", "trainer.js", "timing.js", "trainers/catalogue.js",
-    "trainers/4lll.js"].map(file => ["/" + file, file]),
-]);
+const publicRoot = path.join(__dirname, "..", "public");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
 function createServer(pool, sendMail) {
@@ -52,11 +47,12 @@ function createServer(pool, sendMail) {
       }
       const handler = routes.get(pathname);
       if (handler) return json(200, await handler());
-      const file = files.get(pathname);
-      if (!file) return json(404, { error: "Not found" });
-      const body = await readFile(path.join(__dirname, "..", file));
+      const file = pathname === "/" ? "index.html" : pathname.slice(1);
+      if (!/^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(html|css|js)$/.test("/" + file)) return json(404, { error: "Not found" });
+      const body = await readFile(path.join(publicRoot, file));
       send(200, types[path.extname(file)], body);
     } catch (error) {
+      if (error.code === "ENOENT") return json(404, { error: "Not found" });
       console.error(error);
       json(500, { error: "Internal server error" });
     }
