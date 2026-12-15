@@ -4,7 +4,7 @@
 const relation = (a,b) => a === b ? "CORRECT" : Math.abs(a-b) === 2 ? "OPP" : "ADJ";
 const lessons = {
   aoc: {
-    lead: "Start with the two coloured stickers on one face. Do they match?",
+    lead: "Compare the colours inside the pink outlines. Do they match?",
     cue: "Same → CORRECT. Opposites → OPP. Everything else → ADJ.",
     rows: [
       ["CORRECT","Two stickers of the same colour."],
@@ -78,7 +78,7 @@ const lessons = {
     },
   },
   bh: {
-    lead: "Compare the two coloured stickers on the front, then the two on the right.",
+    lead: "Compare the two pink positions in each diagram. Start with the front edge.",
     cue: "C = same, O = opposite, A = adjacent. Read straight (s) unless both pairs are A.",
     read: readBH,
   },

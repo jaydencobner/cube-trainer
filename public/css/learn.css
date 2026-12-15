@@ -31,9 +31,9 @@
 #learn:has(#cp-flow) #lesson-lead{color:var(--ink);font-size:1.3rem;font-weight:750}
 #learn:has(#cp-flow) #lesson-cue{color:var(--muted);font-weight:400}
 #cp-flow{padding:0 14px 18px}
-.cp-pairs{display:flex;justify-content:center;align-items:center;gap:8px}
-.cp-pairs div{width:min(46%,210px)}
-.cp-pairs svg{display:block;width:94%;height:auto;margin:6px auto}
+.comparison-pairs{display:flex;justify-content:center;align-items:center;gap:8px}
+.comparison-pairs div{width:min(46%,210px)}
+.comparison-pairs svg{display:block;width:94%;height:auto;margin:6px auto}
 #cp-flow p{color:var(--muted);margin:6px auto;max-width:68ch}
 #cp-flow .counts{margin-top:18px}
 #cp-flow section::before{content:"↓";color:var(--accent);font-size:1.5rem}
@@ -48,3 +48,8 @@
 .edge-strip{display:flex;justify-content:center;gap:2px;margin:8px 0}
 .edge-strip i{width:20px;height:20px;border-radius:3px}
 .edge-strip i:nth-child(2){margin-right:12px}
+
+.bh-reminder summary{cursor:pointer;color:var(--accent);padding:10px}
+#edge-flow .comparison-pairs{align-items:flex-start;margin-bottom:16px}
+#edge-flow .comparison-pairs strong{font-size:.9rem}
+#learn .colour-pair span{outline:3px solid #ff32da;outline-offset:2px}

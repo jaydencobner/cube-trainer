@@ -11,6 +11,13 @@ function readBH([front, leftCorner, rightCorner, right]) {
   return [name, "Both pairs are ADJ. Compare across from the front edge first. " + x + " then " + y + " → " + name + "."];
 }
 
+const straightPairs = [
+  ["1 · Front pair", [10,11]], ["2 · Right pair", [13,14]]
+];
+const crossedPairs = [
+  ["1 · Front edge + right corner", [10,14]], ["2 · Right edge + front corner", [13,11]]
+];
+
 function edgeGuide(guide, trainer, branches) {
   guide.querySelector(".lesson-grid").hidden = true;
   const flow = document.createElement("div");
@@ -20,6 +27,22 @@ function edgeGuide(guide, trainer, branches) {
     <button class="secondary" id="more-colours">Change colours</button>`;
   guide.append(flow);
   const bh = methods.flatMap(m => m.trainers).find(t => t.id === "bh");
+  const isBH = trainer.id === "bh";
+  const pairs = document.createElement("div");
+  pairs.className = "comparison-pairs";
+  if (isBH) flow.prepend(pairs);
+  else {
+    const reminder = document.createElement("details");
+    reminder.className = "bh-reminder";
+    reminder.innerHTML = `<summary>Which stickers give the BH letters?</summary>
+      <p>Read straight (s) first. The front edge gives the first letter.</p>
+      <div class="comparison-pairs"></div>
+      <p>If both pairs are ADJ, compare across (x). Two matches across give AsA.</p>`;
+    showPairs(reminder.querySelector(".comparison-pairs"), straightPairs);
+    showPairs(pairs, crossedPairs);
+    reminder.append(pairs);
+    flow.prepend(reminder);
+  }
   const grid = flow.querySelector(".edge-grid");
   let selected = 0, offset = 0;
   const buttons = branches.map(([label],i) => {
@@ -35,7 +58,9 @@ function edgeGuide(guide, trainer, branches) {
     const [,title,hint,names] = branches[selected];
     buttons.forEach((button,i) => button.setAttribute("aria-pressed", i === selected));
     flow.querySelector("h3").textContent = title;
-    flow.querySelector("p").textContent = hint;
+    flow.querySelector("section p").textContent = hint;
+    const comparisons = branches[selected] === bhBranches[3] ? crossedPairs : straightPairs;
+    if (isBH) showPairs(pairs, comparisons);
     grid.replaceChildren();
     for (const name of names) {
       const view = bh.cases.find(c => c.name === name).views[offset];
@@ -52,12 +77,11 @@ function edgeGuide(guide, trainer, branches) {
       svg.setAttribute("aria-label",why);
       caption.textContent = trainer.id === "bh" ? name : name + " → " + result;
       card.append(svg,caption);
-      if (trainer.id === "bh") {
+      if (isBH) {
         const strip = document.createElement("div");
         strip.className = "edge-strip";
         // Group the stickers being compared using the actual cube colours.
-        const cross = selected === 3;
-        for (const i of (cross ? [10,14,13,11] : [10,11,13,14])) {
+        for (const i of comparisons.flatMap(([, indices]) => indices)) {
           const dot = document.createElement("i");
           dot.style.backgroundColor = paints[i].fill;
           dot.title = paints[i].name;

@@ -5,7 +5,7 @@ function createPermutationFlow(guide, trainer) {
   const flow = document.createElement("section");
   flow.id = "cp-flow";
   flow.innerHTML = `
-    <div class="cp-pairs"></div>
+    <div class="comparison-pairs"></div>
     <p><a href="trainer.html?trainer=aoc">Practise colour pairs in the AOC trainer →</a></p>
     <p>If both pairs match, CP is solved. The drill skips this case.</p>
     <div class="counts" aria-label="Where is the ADJ pair?">
@@ -21,29 +21,9 @@ function createPermutationFlow(guide, trainer) {
     <button id="cp-next" class="secondary">Change colours</button>`;
   guide.append(flow);
 
-  function diagram(parent, label, view, highlighted) {
-    const svg = byId("svg1").cloneNode(true);
-    const paints = stickerColours(trainer, view, "Yellow");
-    for (let i=0; i<15; i++) {
-      const path = svg.querySelector("#path" + (3513+i));
-      path.style.fill = highlighted
-        ? (i < 9 ? "#ffdf39" : highlighted.includes(i) ? "#ff32da" : "#666b78")
-        : paints[i]?.fill ?? "#565e71";
-    }
-    for (const node of svg.querySelectorAll("[id]")) node.removeAttribute("id");
-    for (const attr of ["id","aria-labelledby","aria-describedby"]) svg.removeAttribute(attr);
-    svg.setAttribute("aria-label", label);
-    const card = document.createElement("div");
-    const caption = document.createElement("strong");
-    caption.textContent = label;
-    card.append(svg, caption);
-    parent.append(card);
-    return card;
-  }
-
-  const pairs = flow.querySelector(".cp-pairs");
-  diagram(pairs,"Front pair",[],[9,11]);
-  diagram(pairs,"Right pair",[],[14,12]);
+  showPairs(flow.querySelector(".comparison-pairs"), [
+    ["Front pair", [9,11]], ["Right pair", [14,12]]
+  ]);
   const branches = [
     ["Front is ADJ → check the right pair",
       "The back is also ADJ. Headlights must be on the right or left.",
@@ -68,7 +48,7 @@ function createPermutationFlow(guide, trainer) {
       const views = trainer.cases.find(item => item.name === name).views;
       // Hold the ADJ pair constant so only the deciding relationship changes.
       const shift = name === "HoR" || name === "HoB" ? 1 : 0;
-      const card = diagram(cards,rule,views[(offset + shift) % 4]);
+      const card = comparisonDiagram(cards, rule, null, stickerColours(trainer, views[(offset + shift) % 4], "Yellow"));
       const result = document.createElement("b");
       result.textContent = name;
       card.append(result);

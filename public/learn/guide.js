@@ -1,5 +1,29 @@
 "use strict";
 
+function comparisonDiagram(parent, label, highlighted, paints) {
+  const svg = byId("svg1").cloneNode(true);
+  for (let i=0; i<15; i++) {
+    const path = svg.querySelector("#path" + (3513+i));
+    path.style.fill = highlighted
+      ? (i < 9 ? "#ffdf39" : highlighted.includes(i) ? "#ff32da" : "#666b78")
+      : paints[i]?.fill ?? "#565e71";
+  }
+  for (const node of svg.querySelectorAll("[id]")) node.removeAttribute("id");
+  for (const attr of ["id","aria-labelledby","aria-describedby"]) svg.removeAttribute(attr);
+  svg.setAttribute("aria-label", label);
+  const card = document.createElement("div");
+  const caption = document.createElement("strong");
+  caption.textContent = label;
+  card.append(svg, caption);
+  parent.append(card);
+  return card;
+}
+
+function showPairs(parent, pairs) {
+  parent.replaceChildren();
+  for (const [label, indices] of pairs) comparisonDiagram(parent, label, indices);
+}
+
 function setupGuide(trainer) {
   const guide = byId("learn");
   const lesson = lessons[trainer.id];
