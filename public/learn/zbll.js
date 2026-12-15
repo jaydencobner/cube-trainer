@@ -2,14 +2,16 @@
 
 const zbTrainers = Object.fromEntries(methods.flatMap(m => m.trainers).map(t => [t.id,t]));
 
+const lastLayer = createLastLayer(zbTrainers.coll,zbTrainers.bh,collPairs);
+
 function zbReading(item, view) {
   const {coll,bh,cp} = zbTrainers;
-  const pattern = readBH(zbBH(view))[0];
-  const corner = caseLabel(coll,item.group);
+  const reading = lastLayer.readZBLL(view);
+  const corner = caseLabel(coll,reading.coll);
   const detail = item.family === "Oriented"
     ? caseLabel(cp,lessons.cp.read([view[1],view[3],view[4],view[6]])[0])
     : collPairs(view,item.family).map(({indices:[a,b]}) => relation(view[a],view[b])).join(" → ");
-  return {corner, detail, pattern:caseLabel(bh,pattern,zbBH(view))};
+  return {corner, detail, pattern:caseLabel(bh,reading.pattern,reading.view), bhView:reading.view};
 }
 
 function zbSubsetPicker(trainer, selected, change) {
@@ -70,14 +72,14 @@ function setupZBLL(guide, trainer) {
     controls.forEach(b => b.setAttribute("aria-pressed",b.textContent === mode));
     cards.replaceChildren();
     for (const view of item.views.slice(0,4)) {
-      const {corner,detail,pattern} = zbReading(item,view);
+      const {corner,detail,pattern,bhView} = zbReading(item,view);
       const card = document.createElement("article");
       card.innerHTML = "<strong></strong><div></div><b></b><small></small><b></b>";
       card.querySelector("strong").textContent = view[10]*90 + "°";
       const {coll,bh} = zbTrainers;
       const refs = collPairs(view,item.family).flatMap(p => p.indices);
       const cornerView = view.slice(0,8).map((v,i) => v===4 || refs.includes(i) ? v : null);
-      const [source,stickers] = mode === "BH only" ? [bh,zbBH(view)] :
+      const [source,stickers] = mode === "BH only" ? [bh,bhView] :
         mode === "COLL only" ? [coll,cornerView] : [trainer,view];
       createCube(source,card.querySelector("div"))(stickers,{name:"Yellow"});
       const [first,second] = card.querySelectorAll("b");

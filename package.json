@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node backend/server.cjs",
     "dev": "node --watch backend/server.cjs",
-    "test": "node tests/trainers.cjs && node --test tests/backend.test.cjs",
+    "test": "node tests/trainers.cjs && node tests/last-layer.cjs && node --test tests/backend.test.cjs",
     "db:setup": "node backend/db/setup.cjs",
     "test:db": "node --test tests/database.test.cjs tests/accounts.test.cjs"
   },

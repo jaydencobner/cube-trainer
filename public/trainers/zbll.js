@@ -83,9 +83,4 @@ function buildZBLL(corners, coll, pairs) {
     sides:[...coll.sides,10,13], format:coll.format};
 }
 
-function zbBH(view) {
-  const twist = view.slice(2,5).indexOf(4);
-  return [view[8],view[2+(twist+1)%3],view[2+(twist+2)%3],view[9],twist];
-}
-
-if (typeof module !== "undefined") module.exports = {buildZBLL,zbBH};
+if (typeof module !== "undefined") module.exports = {buildZBLL};

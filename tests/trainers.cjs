@@ -229,7 +229,7 @@ async function run() {
   }
   assert.equal(angleCodes.size,120);
   assert(masks.size > 8);
-  const { zbBH } = require("../public/trainers/zbll.js");
+  const engine = require("../public/trainers/last-layer.js").createLastLayer(coll,bh,collPairs);
   const zb = methods[2].trainers.find(t => t.id === "zbll");
   assert.equal(zb.groups.length,43);
   assert.equal(new Set(zb.cases.map(c => c.id)).size,493);
@@ -245,7 +245,7 @@ async function run() {
         const refs = collPairs(v,item.family).flatMap(p => p.indices);
         const cv = v.slice(0,8).map((x,j) => x === 4 || refs.includes(j) ? x : null);
         if (corners) assert(corners.views.some(x => x.join() === cv.join()),item.name);
-        const edge = zbBH(v);
+        const edge = engine.readZBLL(v).view;
         assert(labels.has(edge.slice(0,4).join()));
         const paints = stickerColours(zb,v,"Yellow");
         const cornerPaints = stickerColours(coll,cv,"Yellow");
