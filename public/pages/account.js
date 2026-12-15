@@ -70,9 +70,6 @@ if (nicknameTrainers.some(t => t.id === requested)) picker.value = requested;
 if (location.hash === "#nicknames") el("nicknames").open = true;
 
 const zbGroup = el("zb-group");
-const zbCatalogue = nicknameTrainers.find(t => t.id === "zbll");
-for (const name of zbCatalogue.groups) zbGroup.add(new Option(name,name));
-if (requested === "zbll" && zbCatalogue.groups.includes(query.get("group"))) zbGroup.value = query.get("group");
 zbGroup.onchange = renderNicknames;
 
 const corner = el("bh-corner"), edge = el("bh-edge");
@@ -90,7 +87,14 @@ function renderNicknames() {
   const fields = el("nickname-fields");
   fields.replaceChildren();
   el("nickname-status").textContent = "";
-  const zb = trainer.id === "zbll";
+  const zb = ["zbll","ollcp"].includes(trainer.id);
+  if (zb && zbGroup.dataset.trainer !== trainer.id) {
+    zbGroup.dataset.trainer = trainer.id;
+    el("subset-label").textContent = trainer.groupLabel;
+    zbGroup.replaceChildren();
+    for (const name of trainer.groups) zbGroup.add(new Option(name,name));
+    if (requested === trainer.id && trainer.groups.includes(query.get("group"))) zbGroup.value = query.get("group");
+  }
   el("zb-group-label").hidden = !zb;
   const bh = trainer.id === "bh";
   el("bh-options").hidden = !bh;
@@ -129,7 +133,7 @@ nicknameForm.onsubmit = async event => {
   const owner = active;
   nicknameForm.inert = true;
   try {
-    const result = await request("nicknames", {id:owner.id, trainer:picker.value, group:picker.value === "zbll" ? zbGroup.value : undefined, names});
+    const result = await request("nicknames", {id:owner.id, trainer:picker.value, group:["zbll","ollcp"].includes(picker.value) ? zbGroup.value : undefined, names});
     if (active !== owner) return;
     owner.nicknames = result.nicknames;
     for (const field of el("nickname-fields").querySelectorAll("input"))

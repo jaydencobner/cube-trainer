@@ -9,8 +9,8 @@ module.exports = async function saveNicknames(pool, user, data, json) {
   const names = data.names;
   if (!trainer || !names || typeof names !== "object" || Array.isArray(names))
     return json(400, { error:"Choose a trainer and its cases." });
-  const grouped = trainer.id === "zbll";
-  if (grouped && !trainer.groups.includes(data.group)) return json(400,{error:"Choose a COLL subset."});
+  const grouped = ["zbll","ollcp"].includes(trainer.id);
+  if (grouped && !trainer.groups.includes(data.group)) return json(400,{error:"Choose a valid subset."});
   const keys = new Set(trainer.cases.filter(c => !grouped || c.group === data.group)
     .flatMap(c => trainer.id === "bh" ? c.views.map(v => bhKey(c.id,v)) : [c.id]));
   const clean = {};

@@ -100,3 +100,30 @@ for (const item of ollTrainer.cases) {
 }
 assert.equal(lookup.size,0);
 assert.equal(ollKeys.size,57);
+
+// Decode only the painted stickers, including hidden back/left flips.
+const {stickerColours,cubePalette} = require("../public/trainers/catalogue.js");
+const oc = methods[2].trainers.find(t => t.id === "ollcp");
+assert.equal(oc.groups.length,58);
+assert.equal(oc.cases.length,331);
+assert.equal(new Set(oc.cases.map(c=>c.id)).size,331);
+const ocKeys = new Set(), images = new Set();
+for (const item of oc.cases) {
+  const keys = new Set();
+  const parent = ollTrainer.cases.find(c=>c.name === item.group);
+  for (const view of item.views) {
+    const paint = stickerColours(oc,view,"Yellow");
+    const face = i => paint[i]?.name === "Yellow" ? 4 : paint[i] ?
+      cubePalette.rings.Yellow.indexOf(cubePalette.colours.indexOf(paint[i])) : null;
+    const decoded = engine.readOLLCP({v:coll.sides.map(face),top:[1,5,7,3].map(face)});
+    const mask = paint.flatMap((p,i) => i!==4 && p?.name==="Yellow" ? [i] : []);
+    if (parent) assert(parent.views.some(v=>v.join()===mask.join()),item.name);
+    else assert.deepEqual(mask,[0,1,2,3,5,6,7,8]);
+    keys.add(engine.identify(decoded).ollcp);
+    images.add(paint.map(p=>p?.name).join());
+  }
+  assert.equal(keys.size,1,item.name);
+  ocKeys.add([...keys][0]);
+}
+assert.equal(ocKeys.size,331);
+assert.equal(images.size,5180);

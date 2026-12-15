@@ -51,6 +51,10 @@ function stickerColours(trainer, view, top) {
   const bh = trainer.id === "bh" ? bhPositions(view) : null;
   const sides = bh?.sides ?? trainer.sides;
   const active = new Set(bh?.active ?? trainer.fixed);
+  if (trainer.id === "ollcp") {
+    const topEdges = [1,5,7,3], sideEdges = [10,13,null,null];
+    topEdges.forEach((edge,i) => active.add(view[8+i] ? sideEdges[i] : edge));
+  }
   if (!trainer.sides) view.forEach(i => active.add(i));
   const ring = rings[top];
   const colour = colours.find(c => c.name === top);

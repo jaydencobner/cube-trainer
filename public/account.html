@@ -24,7 +24,7 @@
         <p>Select a preview to see another view. Clear a nickname and save to restore the standard name.</p>
         <form id="nickname-form">
           <label>Trainer<select id="nickname-trainer"></select></label>
-          <label id="zb-group-label" hidden>COLL subset<select id="zb-group"></select></label>
+          <label id="zb-group-label" hidden><span id="subset-label">COLL subset</span><select id="zb-group"></select></label>
           <div id="bh-options" hidden>
             <label>Corner orientation<select id="bh-corner"></select></label>
             <label>Edge orientation<select id="bh-edge"></select></label>
@@ -54,6 +54,8 @@
 <script src="trainers/fundamentals.js"></script>
 <script src="trainers/zbll.js"></script>
 <script src="trainers/oll.js"></script>
+<script src="trainers/last-layer.js"></script>
+<script src="trainers/ollcp.js"></script>
 <script src="trainers/advanced.js"></script>
 <script src="trainers/catalogue.js"></script>
 <script src="components/cube.js"></script>

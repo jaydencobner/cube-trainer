@@ -101,8 +101,12 @@ function advancedLastLayer(bh) {
     }),
   };
   const generate = typeof module === "undefined" ? buildZBLL : require("./zbll.js").buildZBLL;
-  const oll = typeof module === "undefined" ? buildOLL(fourLLL) : require("./oll.js")(require("./4lll.js"));
-  return {id:"advanced", title:"OLL, PLL, COLL & ZBLL", trainers:[pll,coll,generate(corners,coll,collPairs),oll]};
+  const oll = typeof module === "undefined" ? buildOLL(fourLLL) : require("./oll.js").buildOLL(require("./4lll.js"));
+  const engine = typeof module === "undefined" ? createLastLayer : require("./last-layer.js").createLastLayer;
+  const makeCP = typeof module === "undefined" ? buildOLLCP : require("./ollcp.js");
+  const codes = typeof module === "undefined" ? ollCodes : require("./oll.js").ollCodes;
+  const ollcp = makeCP(oll,coll,engine(coll,bh,collPairs),codes());
+  return {id:"advanced", title:"Advanced last layer", trainers:[pll,coll,generate(corners,coll,collPairs),oll,ollcp]};
 }
 
 // Indices refer to the eight entries in a COLL view.

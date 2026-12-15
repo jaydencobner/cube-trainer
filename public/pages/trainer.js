@@ -33,7 +33,7 @@ else {
       (flips === 4 || (v[5] ?? 0) === flips) &&
       (mode === 4 || (mode === 3 ? !!v[4] : (v[4] ?? 0) === mode)))}));
   }
-  if (drill.groups && trainer.id !== "zbll") {
+  if (drill.groups && !["zbll","ollcp"].includes(trainer.id)) {
     const nav = byId("subset");
     nav.hidden = false;
     nav.setAttribute("aria-label", drill.groupLabel);
@@ -52,13 +52,14 @@ else {
       link.href = "account.html?trainer=" + trainer.id + (drill.group ? "&group=" + encodeURIComponent(drill.group) : "") + (drill.edgeQuery ?? "") + "#nicknames";
       link.hidden = false;
     }
-    if (trainer.id === "zbll") {
+    if (["zbll","ollcp"].includes(trainer.id)) {
       const nav = byId("subset");
       nav.hidden = false;
       nav.setAttribute("aria-label",trainer.groupLabel);
-      nav.append(zbSubsetPicker(trainer,drill.group,
-        group => location.assign("trainer.html?trainer=zbll&group="+encodeURIComponent(group))));
-      drill.question = caseLabel(zbTrainers.coll,drill.group) + " · Which ZBLL case?";
+      nav.append(advancedSubsetPicker(trainer,drill.group,
+        group => location.assign("trainer.html?trainer="+trainer.id+"&group="+encodeURIComponent(group))));
+      const parent = trainer.id === "ollcp" ? zbTrainers.oll : zbTrainers.coll;
+      drill.question = caseLabel(parent,drill.group) + " · Which " + trainer.id.toUpperCase() + " case?";
     }
     initialiseTrainer(drill);
   }

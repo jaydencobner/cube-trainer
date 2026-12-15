@@ -2,8 +2,8 @@
 
 // Reference angles and OLL numbers from https://speedcubedb.com/a/3x3/OLL.
 // Each entry gives the four twists / four flips in last-layer engine order.
-function buildOLL(four) {
-  const codes = `
+function ollCodes() {
+  return `
     2121/1111 1221/1111 1110/1111 0222/1111 0111/0011 2022/1001 1110/1100 0222/1001
     2022/0110 1011/0110 1110/0011 2022/0011 1110/1010 0222/1010 0111/1010 2022/1010
     0201/1111 1002/1111 2001/1111 0000/1111 2121/0000 1221/0000 1002/0000 0012/0000
@@ -13,6 +13,10 @@ function buildOLL(four) {
     2112/0110 1221/0011 1221/1010 2112/0101 2121/0011 2121/1001 2121/0101 2121/1010
     0000/1010
   `.trim().split(/\s+/);
+}
+
+function buildOLL(four) {
+  const codes = ollCodes();
   const [eo,co] = four.trainers;
   const match = (trainer,indices) => trainer.cases.find(c =>
     c.views.some(v => v.length === indices.length && v.every(i => indices.includes(i))))?.name;
@@ -44,4 +48,4 @@ function buildOLL(four) {
     prompt:"Find the corner pattern, then check which edges are flipped relative to it.",
     groups:[...co.cases.map(c=>c.name),"Oriented"],groupLabel:"Corner orientation",fixed:[4],cases};
 }
-if (typeof module !== "undefined") module.exports = buildOLL;
+if (typeof module !== "undefined") module.exports = {buildOLL,ollCodes};

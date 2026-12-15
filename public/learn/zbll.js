@@ -14,16 +14,16 @@ function zbReading(item, view) {
   return {corner, detail, pattern:caseLabel(bh,reading.pattern,reading.view), bhView:reading.view};
 }
 
-function zbSubsetPicker(trainer, selected, change) {
+function advancedSubsetPicker(trainer, selected, change) {
   const select = document.createElement("select");
   select.className = "zb-picker";
-  select.setAttribute("aria-label","COLL subset");
+  select.setAttribute("aria-label",trainer.groupLabel);
   const groups = new Map();
   for (const item of trainer.cases) {
     if (groups.has(item.group)) continue;
     const option = document.createElement("option");
     option.value = item.group;
-    option.textContent = item.family + " · " + caseLabel(zbTrainers.coll,item.group);
+    option.textContent = item.family + " · " + caseLabel(trainer.id === "ollcp" ? zbTrainers.oll : zbTrainers.coll,item.group);
     groups.set(item.group,option);
     select.append(option);
   }
@@ -55,7 +55,7 @@ function setupZBLL(guide, trainer) {
   }
   select.value = trainer.cases[0].id;
   if (trainer.cases.some(c => c.id === wanted)) select.value = wanted;
-  study.querySelector("label").append(zbSubsetPicker(zbTrainers.zbll,trainer.group,
+  study.querySelector("label").append(advancedSubsetPicker(zbTrainers.zbll,trainer.group,
     group => location.assign("trainer.html?trainer=zbll&group=" + encodeURIComponent(group) + "#learn")));
   let mode = "Both";
   const controls = ["Both","COLL only","BH only"].map(text => {

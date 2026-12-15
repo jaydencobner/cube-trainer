@@ -61,6 +61,11 @@ function createLastLayer(coll, bh, pairs) {
     return {v,top,side};
   }
 
+  // Keep the COLL references plus the four edge orientation bits.
+  function showOLLCP({co,cp,eo}) {
+    return [...project(cornerView(co,cp),false),...eo];
+  }
+
   function readOLLCP({v,top}) {
     const c = corners.get(signature(project(v,false)));
     if (!c) throw Error("Unknown COLL view");
@@ -92,12 +97,12 @@ function createLastLayer(coll, bh, pairs) {
     for (let i=0;i<4;i++) {
       const oll = rotate(co,i).join("") + "/" + rotate(eo,i).join("");
       const ollcp = oll + "/" + relative(rotate(cp,i),cp[i]).join("");
-      keys.push(ollcp + "/" + relative(rotate(ep,i),cp[i]).join(""));
+      keys.push(ep ? ollcp + "/" + relative(rotate(ep,i),cp[i]).join("") : ollcp);
     }
     const full = keys.sort()[0];
     const [twists,flips,corners] = full.split("/");
     const oll = twists + "/" + flips;
-    return {oll,ollcp:oll + "/" + corners,full};
+    return {oll,ollcp:oll + "/" + corners,full:ep ? full : undefined};
   }
 
   function read(input) {
@@ -119,6 +124,6 @@ function createLastLayer(coll, bh, pairs) {
   function readZBLL(view) {
     return read({v:view.slice(0,8),top:[4,4,4,4],side:view.slice(8,10)});
   }
-  return {show,read,readOLLCP,readNear,combine,identify,readZBLL};
+  return {show,showOLLCP,read,readOLLCP,readNear,combine,identify,readZBLL};
 }
 if (typeof module !== "undefined") module.exports = {createLastLayer};

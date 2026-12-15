@@ -93,6 +93,10 @@ function recognise(id, view, colour) {
   if (lessons[id]) return lessons[id].read(view, colour);
   const trainer = methods.flatMap(m => m.trainers).find(t => t.id === id);
   const item = trainer.cases.find(c => c.views.some(v => v.join() === view.join()));
+  if (id === "ollcp") {
+    const {corners,edges,position} = ollcpReading(item,view);
+    return [item.name,[corners,position,edges].join(" · ")];
+  }
   if (id === "oll") {
     const {corners,edges,position} = ollReading(item,view);
     return [item.name,[corners,edges,position].join(" · ")];

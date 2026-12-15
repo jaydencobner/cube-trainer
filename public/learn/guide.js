@@ -27,7 +27,7 @@ function showPairs(parent, pairs) {
 
 function setupGuide(trainer) {
   const guide = byId("learn");
-  if (trainer.id === "oll") return setupOLL(guide,trainer);
+  if (trainer.id === "oll" || trainer.id === "ollcp") return setupOLL(guide,trainer);
   if (trainer.id === "zbll") return setupZBLL(guide,trainer);
   const lesson = lessons[trainer.id] ?? (trainer.groups ? subsetLesson(trainer) : null);
   if (!lesson) { guide.hidden = true; return; }
