@@ -6,12 +6,7 @@ function createPermutationFlow(guide, trainer) {
   flow.id = "cp-flow";
   flow.innerHTML = `
     <div class="cp-pairs"></div>
-    <div class="cp-key">
-      <span><i class="green"></i><i class="red"></i><b>ADJ</b> Neighbouring colours</span>
-      <span><i class="green"></i><i class="blue"></i><b>OPP</b> Opposite colours</span>
-      <span><i class="green"></i><i class="green"></i><b>CORRECT</b> Same colour</span>
-    </div>
-    <p>Opposites are red/orange, blue/green and white/yellow. Any other two different colours are ADJ.</p>
+    <p><a href="trainer.html?trainer=aoc">Practise colour pairs in the AOC trainer →</a></p>
     <p>If both pairs match, CP is solved. The drill skips this case.</p>
     <div class="counts" aria-label="Where is the ADJ pair?">
       <button class="secondary">Front</button>

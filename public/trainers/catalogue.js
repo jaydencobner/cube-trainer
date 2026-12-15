@@ -3,6 +3,7 @@
 // The browser loads the method scripts before this file, including on file://.
 const methods = [
   typeof module === "undefined" ? fourLLL : require("./4lll.js"),
+  typeof module === "undefined" ? fundamentals : require("./fundamentals.js"),
 ];
 
 const cubePalette = (() => {
@@ -29,7 +30,7 @@ function stickerColours(trainer, view, top) {
   const colour = colours.find(c => c.name === top);
   return Array.from({ length: 15 }, (_, i) => {
     const side = trainer.sides?.indexOf(i) ?? -1;
-    return side >= 0 && ring ? colours[ring[view[side]]] : active.has(i) ? colour : null;
+    return side >= 0 && ring && view[side] != null ? colours[ring[view[side]]] : active.has(i) ? colour : null;
   });
 }
 

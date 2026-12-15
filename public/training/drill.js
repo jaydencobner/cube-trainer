@@ -7,7 +7,7 @@ function initialiseTrainer(trainer) {
   byId("trainer-title").textContent = trainer.title;
   byId("prompt").textContent = trainer.prompt;
   byId("cases-heading").textContent = code + " cases";
-  byId("question").textContent = "Which " + code + " case is this?";
+  byId("question").textContent = trainer.question ?? "Which " + code + " case is this?";
   byId("legend").textContent = trainer.legend ?? "Other stickers";
 
   const { colours } = cubePalette;
@@ -15,7 +15,7 @@ function initialiseTrainer(trainer) {
   const choose = (items) => items[Math.floor(Math.random() * items.length)];
   const showCube = createCube(trainer);
   setupGuide(trainer);
-  const selectedColours = new Set(["White", "Yellow"]);
+  const selectedColours = new Set(trainer.allColours ? colours.map(c => c.name) : ["White", "Yellow"]);
   const selectedCases = new Set(trainer.defaults ?? cases.map(c => c.name));
   const setup = byId("setup");
   const training = byId("training");

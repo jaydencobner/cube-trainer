@@ -5,6 +5,26 @@ const relation = (a,b) => a === b ? "CORRECT" : Math.abs(a-b) === 2 ? "OPP" : "A
 const key = "CORRECT = same colour. OPP = opposite colours (red/orange, blue/green or white/yellow). ADJ = any other pair. Read front first, then right.";
 
 const lessons = {
+  aoc: {
+    lead: "Start with the two coloured stickers on one face. Do they match?",
+    cue: "Same → CORRECT. Opposites → OPP. Everything else → ADJ.",
+    rows: [
+      ["CORRECT","Two stickers of the same colour."],
+      ["OPP","White and yellow, red and orange, or blue and green."],
+      ["ADJ","Two different colours that sit next to each other on a solved cube."],
+    ],
+    read(view, top) {
+      const [a,b] = view.filter(i => i !== null);
+      const names = [a,b].map(i => cubePalette.colours[cubePalette.rings[top][i]].name);
+      const result = relation(a,b);
+      const reason = {
+        ADJ: "are neighbours on the cube.",
+        OPP: "are opposite each other on the cube.",
+        CORRECT: "match.",
+      };
+      return [result, names.join(" and ") + " " + reason[result]];
+    },
+  },
   eo: {
     lead: "Ignore the corners. Look for gaps in the cross around the centre. Each edge missing the top colour is flipped.",
     cue: "No arms, an elbow, or a line.",
@@ -75,7 +95,7 @@ const lessons = {
 
 function recognise(id, view, colour) {
   const lesson = lessons[id];
-  if (lesson.read) return lesson.read(view);
+  if (lesson.read) return lesson.read(view, colour);
   // EP stores FU, FUR, RUF, RU.
   const [a,b,c,d] = view;
   const front = relation(a,b), right = relation(c,d);

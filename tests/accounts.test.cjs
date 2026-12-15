@@ -90,6 +90,13 @@ test("local account lifecycle", async t => {
   assert.equal((await fetch(statsURL)).status,401);
   const stats = await (await fetch(statsURL, {headers:{cookie}})).json();
   assert.equal(stats.rows[0].seconds,0.847);
+  await call("tracking", {
+    session: {...session, id:randomUUID(), trainer:"aoc", cases:["adj","opp","correct"]},
+    attempt: {...attempt, id:randomUUID(), view:[null,null,0,2], caseId:"opp", answer:"opp", interrupted:false, events:[]}
+  });
+  assert.ok((await call("history")).some(row => row.trainer_id === "aoc" && row.correct));
+  const aoc = await (await fetch(base + "/api/v1/account/statistics?trainer=aoc", {headers:{cookie}})).json();
+  assert.equal(aoc.rows[0].label, "OPP");
   const first = cookie;
   await call("logout", {});
   await call("history", undefined, 401);

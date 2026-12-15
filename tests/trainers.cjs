@@ -78,6 +78,23 @@ async function run() {
     assert.equal(nodes.setup.hidden, false);
   }
 
+  const aoc = home.methods.children[1].children[1];
+  assert.equal(aoc.href, "trainer.html?trainer=aoc");
+  const drill = page(aoc.href);
+  await drill.nodes.start.click();
+  assert.deepEqual(drill.nodes.answers.children.map(b => b.children[0]), ["ADJ","OPP","CORRECT"]);
+  drill.document.keydown({key:"2",type:"keydown",timeStamp:947});
+  assert.match(drill.nodes.times.textContent, /0.847 s/);
+  const { methods, cubePalette, stickerColours } = require("../public/trainers/catalogue.js");
+  const trainer = methods[1].trainers[0];
+  for (const top of cubePalette.colours) for (const c of trainer.cases) for (const view of c.views) {
+    const paints = stickerColours(trainer,view,top.name);
+    const visible = paints.flatMap((p,i) => i >= 9 && p ? [i] : []);
+    assert.ok(["9,11","12,14"].includes(visible.join()));
+    const [a,b] = visible.map(i => cubePalette.colours.indexOf(paints[i]));
+    assert.equal(c.name, a === b ? "CORRECT" : (a ^ b) === 1 ? "OPP" : "ADJ");
+  }
+
   const [eo, co, cp, ep] = group.data.trainers;
   for (const [trainer, count] of [[eo,7],[co,26],[cp,20],[ep,44]]) {
     const unique = new Set();
@@ -109,6 +126,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all four trainers and 100 EO rounds passed.");
+  console.log("Navigation, all five trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
