@@ -109,6 +109,8 @@ async function run() {
     if (!v[4]) labels.set(v.join(), item.name);
     for (const top of cubePalette.colours) {
       const paints = stickerColours(bh,v,top.name);
+      for (const i of [0,3,6,7,8]) assert.equal(paints[i],null);
+      for (const i of [1,4,5]) assert.equal(paints[i],top);
       const [up,front,right] = [[2,11,14],[11,14,2],[14,2,11]][v[4] ?? 0];
       assert.equal(paints[up],top);
       assert.deepEqual([10,front,right,13].map(i => paints[i]),v.slice(0,4).map(i => cubePalette.colours[cubePalette.rings[top.name][i]]));

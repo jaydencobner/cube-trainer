@@ -35,9 +35,9 @@ function bhPositions(view) {
 function stickerColours(trainer, view, top) {
   const { colours, rings } = cubePalette;
   if (trainer.format === "pair-v1") return view.map(i => colours[rings[top]?.[i]]);
-  const bh = trainer.id === "bh" && view[4] ? bhPositions(view) : null;
+  const bh = trainer.id === "bh" ? bhPositions(view) : null;
   const sides = bh?.sides ?? trainer.sides;
-  const active = new Set(bh ? [1,3,4,5,7,bh.top] : trainer.fixed);
+  const active = new Set(bh ? [1,4,5,bh.top] : trainer.fixed);
   if (!trainer.sides) view.forEach(i => active.add(i));
   const ring = rings[top];
   const colour = colours.find(c => c.name === top);
