@@ -4,9 +4,10 @@ function comparisonDiagram(parent, label, highlighted, paints) {
   const svg = byId("svg1").cloneNode(true);
   for (let i=0; i<15; i++) {
     const path = svg.querySelector("#path" + (3513+i));
-    path.style.fill = highlighted
-      ? (i < 9 ? "#ffdf39" : highlighted.includes(i) ? "#ff32da" : "#666b78")
-      : paints[i]?.fill ?? "#565e71";
+    if (highlighted) {
+      const topFill = paints ? (paints[i] === paints[4] && paints[4].fill) : (i < 9 && "#ffdf39");
+      path.style.fill = highlighted.includes(i) ? "#ff32da" : topFill || "#666b78";
+    } else path.style.fill = paints[i]?.fill ?? "#565e71";
   }
   for (const node of svg.querySelectorAll("[id]")) node.removeAttribute("id");
   for (const attr of ["id","aria-labelledby","aria-describedby"]) svg.removeAttribute(attr);
@@ -86,6 +87,11 @@ function setupGuide(trainer) {
       svg.removeAttribute("aria-describedby");
       byId("example-cube").append(svg);
     }
+    const coll = trainer.id === "coll";
+    if (coll) {
+      byId("variation").textContent = "Next angle";
+      byId("rules").className = "comparison-pairs coll-pairs";
+    }
     let item = trainer.cases[0], index = 0;
     const buttons = trainer.cases.map(entry => {
       const button = document.createElement("button");
@@ -101,6 +107,15 @@ function setupGuide(trainer) {
       if (pair) paintPair(view, { name: top });
       else stickerColours(trainer,view,top).forEach((paint,i) => paths[i].style.fill = paint?.fill ?? "#565e71");
       buttons.forEach((button,i) => button.setAttribute("aria-pressed", item === trainer.cases[i]));
+      if (coll) {
+        const diagrams = byId("rules");
+        diagrams.replaceChildren();
+        for (const pair of collPairs(view)) {
+          const indices = pair.indices.map(i => trainer.sides[i]);
+          comparisonDiagram(diagrams, pair.label + (pair.reversed ? " · reverse" : " · direct"),
+            indices, stickerColours(trainer,view,top));
+        }
+      }
       const reason = lesson.read(view, top)[1];
       byId("explanation").textContent = item.name + " · " + reason;
       if (svg) svg.setAttribute("aria-label", top + " top. " + reason);
@@ -118,18 +133,16 @@ function subsetLesson(trainer) {
     read: view => [null, trainer.group + " + " + readBH(view)[0]],
   };
   return {
-    lead: trainer.group + " · Use the centre to identify the top colour.",
-    cue: "Find the top-colour stickers first. Then look for repeating colours on different corners.",
-    rows: [
-      ["Left", "The two stickers at the far left belong to one corner."],
-      ["Middle", "The two side stickers at the front point belong to a second corner."],
-      ["Right", "The two stickers at the far right belong to a third corner."],
-      ["Practise", "Choose a case and cycle through its rotations. The grey stickers are hidden."],
-    ],
-    read(view, top) {
-      const paints = stickerColours(trainer, view, top);
-      const names = [[0,9],[11,14],[12,8]].map(pair => pair.map(i => paints[i].name).join(" / "));
-      return [null, "Left to right · " + names.join(" · ")];
+    lead: trainer.group + " · Follow the two pink pairs as you change the angle.",
+    cue: "Use the side sticker at each outer corner if the top colour points up. Otherwise use the sticker above it. If the top colour faces you on the side, reverse that pair’s reading. Swap CORRECT and OPP. ADJ stays ADJ.",
+    rows: [],
+    read(view) {
+      const readings = collPairs(view).map(({label, indices:[a,b], reversed}) => {
+        const raw = relation(view[a],view[b]);
+        const result = relation(view[a],(view[b] + (reversed ? 2 : 0)) % 4);
+        return label + " " + (raw === result ? result : raw + " → " + result);
+      });
+      return [null, readings.join(" · ")];
     },
   };
 }

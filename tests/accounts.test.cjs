@@ -102,7 +102,7 @@ test("local account lifecycle", async t => {
     const { cases } = subsetTrainer(trainer, trainer.groups[0]);
     const { id:caseId, views, name } = cases[0];
     await call("tracking", {
-      session: {...session, id:randomUUID(), trainer:trainer.id, cases:cases.map(c => c.id)},
+      session: {...session, id:randomUUID(), trainer:trainer.id, revision:trainer.revision, cases:cases.map(c => c.id)},
       attempt: {...attempt, id:randomUUID(), view:views[0], caseId, answer:caseId, interrupted:false, events:[]}
     });
     assert.ok((await call("history")).some(row => row.trainer_id === trainer.id && row.expected === name));

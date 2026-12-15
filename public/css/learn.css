@@ -53,3 +53,6 @@
 #edge-flow .comparison-pairs{align-items:flex-start;margin-bottom:16px}
 #edge-flow .comparison-pairs strong{font-size:.9rem}
 #learn .colour-pair span{outline:3px solid #ff32da;outline-offset:2px}
+
+#rules.coll-pairs>div{display:block;border:0;text-align:center}
+#rules.coll-pairs{align-self:center}

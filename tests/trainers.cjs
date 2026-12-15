@@ -119,7 +119,7 @@ async function run() {
   }
   for (const item of ep.cases) for (const v of item.views) assert.ok(labels.has(v.join()));
   const [pll, coll] = methods[2].trainers;
-  const { subsetTrainer } = require("../public/trainers/advanced.js");
+  const { subsetTrainer, collPairs } = require("../public/trainers/advanced.js");
   assert.equal(pll.cases.length,21);
   assert.equal(coll.cases.length,42);
   for (const trainer of [pll, coll]) for (const group of trainer.groups) {
@@ -143,23 +143,33 @@ async function run() {
     const seen = new Set();
     for (const item of coll.cases) for (const view of item.views) {
       const paints = stickerColours(coll,view,top.name);
-      assert.deepEqual(paints.flatMap((p,i) => p ? [i] : []),[0,4,8,9,11,12,14]);
+      const pairs = collPairs(view);
+      const refs = new Set(pairs.flatMap(p => p.indices));
+      assert([3,4].includes(refs.size));
+      for (const i of refs) assert([0,1,2,3].includes(view[i]));
+      assert.equal(paints.filter(p => p && p.name !== top.name).length,refs.size);
+      for (const i of [1,3,4,5,7]) assert.equal(paints[i].name,top.name);
       const key = paints.map(p => p?.name).join();
       assert(!seen.has(key),item.name);
       seen.add(key);
     }
     assert.equal(seen.size,644);
   }
-  for (let i=0;i<6;i++) {
-    const reduced = new Map();
-    let ambiguous = false;
-    for (const item of coll.cases) for (const view of item.views) {
-      const key = view.filter((_,j) => j !== i).join();
-      if (reduced.has(key) && reduced.get(key) !== item.name) ambiguous = true;
-      reduced.set(key,item.name);
-    }
-    assert(ambiguous);
+  // Reconstruct the three home face indices independently from the near
+  // corner and the two outer stickers. Check both CP comparisons.
+  const masks = new Set();
+  for (const item of coll.cases) for (const v of item.views) {
+    const pairs = collPairs(v);
+    masks.add(JSON.stringify(pairs.map(p => p.indices)));
+    const y = v.indexOf(4,2);
+    const first = 2 + (y-2+1)%3;
+    const near = v[first] ?? (v[2+(y-2+2)%3]+3)%4;
+    const left = v[0] === 4 ? v[1] : (v[0]+(v[1] === 4 ? 1 : 0))%4;
+    const right = v[5] === 4 ? v[6] : (v[5]+(v[6] === 4 ? 3 : 0))%4;
+    const actual = pairs.map(({indices:[a,b],reversed}) => rel(v[a],(v[b]+(reversed?2:0))%4));
+    assert.deepEqual(actual,[rel(left,near),rel(right,(near+1)%4)]);
   }
+  assert(masks.size > 8);
   const practice = page("trainer.html?trainer=bh");
   await practice.nodes.start.click();
   assert.equal(practice.nodes.answers.children.length,12);

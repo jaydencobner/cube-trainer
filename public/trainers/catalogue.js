@@ -34,7 +34,7 @@ function stickerColours(trainer, view, top) {
   const colour = colours.find(c => c.name === top);
   return Array.from({ length: 15 }, (_, i) => {
     const side = trainer.sides?.indexOf(i) ?? -1;
-    if (trainer.format === "corner-six-v1" && side >= 0 && view[side] === 4) return colour;
+    if (trainer.format === "corner-pairs-v2" && side >= 0 && view[side] === 4) return colour;
     return side >= 0 && ring && view[side] != null ? colours[ring[view[side]]] : active.has(i) ? colour : null;
   });
 }

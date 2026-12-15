@@ -77,28 +77,46 @@ function advancedLastLayer(bh) {
     Diag: "ybr yob ygo yrg",
   };
   const coll = {
-    id:"coll", revision:1, title:"Corners of the last layer",
-    summary:"Recognise COLL with six visible corner stickers.",
-    prompt:"Use the four side stickers and the two top stickers above the outer ends. The centre shows the top colour.",
+    id:"coll", revision:2, title:"Corners of the last layer",
+    summary:"Recognise COLL from two corner comparisons at any angle.",
+    prompt:"Find the top colour on each corner. Compare the outer left sticker with its reference on the near corner, then do the same on the right.",
     groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],
-    fixed:[4], sides:[0,8,9,11,14,12], format:"corner-six-v1",
+    fixed:[1,3,4,5,7], sides:[0,9,2,11,14,8,12,6], format:"corner-pairs-v2",
     cases:Object.entries(corners).map(([name, pattern]) => {
       const group = name === "Adj" || name === "Diag" ? "Oriented" :
         name.startsWith("AS") ? "Antisune" : name.startsWith("S") ? "Sune" : name.slice(0,-1);
       const pieces = pattern.split(" ");
       const unique = new Map();
-      for (let i=0; i<4; i++) {
-        const [fr,rb,,lf] = pieces.slice(i).concat(pieces.slice(0,i));
-        const stickers = [lf[0],rb[0],lf[2],fr[1],fr[2],rb[1]];
-        for (let shift=0; shift<4; shift++) {
+      for (let shift=0; shift<4; shift++) {
+        for (let i=0; i<4; i++) {
+          const [fr,rb,bl,lf] = pieces.slice(i).concat(pieces.slice(0,i));
+          const stickers = [lf[0],lf[2],fr[0],fr[1],fr[2],rb[0],rb[1],bl[0]];
           const view = stickers.map(c => c === "y" ? 4 : ("gobr".indexOf(c)+shift)%4);
-          unique.set(view.join(),view);
+          const refs = collPairs(view).flatMap(pair => pair.indices);
+          const visible = view.map((value,j) => value === 4 || refs.includes(j) ? value : null);
+          unique.set(JSON.stringify(visible),visible);
         }
       }
       return {id:name.toLowerCase(), name, group, views:[...unique.values()]};
     }),
   };
   return {id:"advanced", title:"PLL & COLL", trainers:[pll,coll]};
+}
+
+// Indices refer to the eight entries in a COLL view. Follow the colours
+// around the near corner from its top-colour sticker, wherever it moved.
+// If an outer reference faces away, use the other side of BOTH pieces.
+// That reverses same/opposite and preserves adjacent.
+function collPairs(view) {
+  const near = [2,3,4];
+  const twist = near.findIndex(i => view[i] === 4);
+  function pair(label, up, side, step) {
+    const reversed = view[side] === 4;
+    const outer = view[up] === 4 ? side : up;
+    const inner = near[(twist + (reversed ? 3-step : step)) % 3];
+    return {label, indices:[outer,inner], reversed};
+  }
+  return [pair("Front",0,1,1), pair("Right",5,6,2)];
 }
 
 function subsetTrainer(trainer, group) {
@@ -110,4 +128,4 @@ function subsetTrainer(trainer, group) {
   return {...trainer, group, cases, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
 }
 
-if (typeof module !== "undefined") module.exports = {advancedLastLayer, subsetTrainer};
+if (typeof module !== "undefined") module.exports = {advancedLastLayer, subsetTrainer, collPairs};
