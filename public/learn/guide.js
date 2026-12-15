@@ -111,7 +111,7 @@ function setupGuide(trainer) {
         const diagrams = byId("rules");
         diagrams.replaceChildren();
         const pairs = collPairs(view, trainer.group);
-        if (["Sune","Antisune"].includes(trainer.group)) {
+        if (["Sune","Antisune","Pi"].includes(trainer.group)) {
           const indices = pairs.flatMap(pair => pair.indices.map(i => trainer.sides[i]));
           comparisonDiagram(diagrams, "Angle", indices, stickerColours(trainer,view,top));
         }
@@ -139,7 +139,9 @@ function subsetLesson(trainer) {
   };
   return {
     lead: trainer.group + " · Follow the two pink pairs as you change the angle.",
-    cue: ["Sune","Antisune"].includes(trainer.group)
+    cue: trainer.group === "Pi"
+      ? "One top-colour sticker on the front? Read right then left. One on the right? Read front then back. If you see three in total, reverse that order."
+      : ["Sune","Antisune"].includes(trainer.group)
       ? "First look at the two pink stickers on top. Keep the one that stays pink for the second look and compare it with the pink side sticker."
       : "Use the side sticker at each outer corner if the top colour points up. Otherwise use the sticker above it. If the top colour faces you on the side, reverse that pair’s reading. Swap CORRECT and OPP. ADJ stays ADJ.",
     rows: [],
@@ -150,6 +152,11 @@ function subsetLesson(trainer) {
         const result = relation(view[a],(view[b] + (reversed ? 2 : 0)) % 4);
         return label + " " + (raw === result ? result : raw + " → " + result);
       });
+      if (trainer.group === "Pi" && pairs.every(({indices:[a,b]}) => relation(view[a],view[b]) === "ADJ")) {
+        const vertical = view[2] === view[7];
+        readings.push(vertical ? "Both ADJ. The nearest and farthest corners match. That gives Pi2 when reading left and right pairs, Pi4 when reading front and back pairs." :
+          "Both ADJ. The left and right corners match. That gives Pi4 when reading left and right pairs, Pi2 when reading front and back pairs.");
+      }
       if (["Sune","Antisune"].includes(trainer.group)) {
         const [{indices:[a,shared]}, {indices:[,b]}] = pairs;
         if (relation(view[a],view[shared]) === "ADJ" && relation(view[shared],view[b]) === "ADJ") {

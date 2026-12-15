@@ -77,7 +77,7 @@ function advancedLastLayer(bh) {
     Diag: "ybr yob ygo yrg",
   };
   const coll = {
-    id:"coll", revision:4, title:"Corners of the last layer",
+    id:"coll", revision:5, title:"Corners of the last layer",
     summary:"Recognise COLL from two corner comparisons at any angle.",
     prompt:"Find the top colour on each corner. Compare the outer left sticker with its reference on the near corner, then do the same on the right.",
     groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],
@@ -108,6 +108,16 @@ function advancedLastLayer(bh) {
 // If an outer reference faces away, use the other side of BOTH pieces.
 // That reverses same/opposite and preserves adjacent.
 function collPairs(view, group) {
+  if (group === "Pi") {
+    // Top pairs along right, front, left and back, in diagram order.
+    // A single side marker puts the first pair near us, three put it far away.
+    const three = view[1] === 4;
+    const front = view[3] === 4;
+    const [first, second] = three
+      ? (front ? [[7,5],[0,2]] : [[0,7],[2,5]])
+      : (front ? [[2,5],[0,7]] : [[0,2],[7,5]]);
+    return [{label:"First look", indices:first}, {label:"Second look", indices:second}];
+  }
   if (group === "Sune" || group === "Antisune") {
     // Reflect across the vertical axis of the drawing, including the
     // oriented corner used to select the row. Each row is [top, shared, side].
@@ -138,7 +148,8 @@ function subsetTrainer(trainer, group) {
   const cases = trainer.id === "pll" ? trainer.cases.map(item => ({
     ...item, views:item.views.filter(view => view[4] === group)
   })).filter(item => item.views.length) : trainer.cases.filter(item => item.group === group);
-  const prompt = ["Sune","Antisune"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;
+  const prompt = group === "Pi" ? "Use the side stickers to find the angle. Compare one pair of top corners, then the opposite pair." :
+    ["Sune","Antisune"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;
   return {...trainer, group, cases, prompt, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
 }
 

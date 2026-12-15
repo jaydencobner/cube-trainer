@@ -162,6 +162,22 @@ async function run() {
   for (const item of coll.cases) for (const v of item.views) {
     const pairs = collPairs(v, item.group);
     masks.add(JSON.stringify(pairs.map(p => p.indices)));
+    if (item.group === "Pi") {
+      const expected = {
+        "11":[[2,8],[0,6]], "14":[[0,2],[6,8]],
+        "9,12,14":[[0,6],[2,8]], "9,11,12":[[6,8],[0,2]],
+      };
+      const markers = [9,11,12,14].filter(i => v[coll.sides.indexOf(i)] === 4);
+      assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),expected[markers.join()]);
+      const code = pairs.map(({indices:[a,b]}) => rel(v[a],v[b])).join("");
+      assert.equal(code,["CO","AA","OO","AA","CC","OC"][Number(item.name.slice(2))-1]);
+      if (code === "AA") {
+        const vertical = v[2] === v[7];
+        assert.notEqual(vertical,v[0] === v[5]);
+        assert.equal(vertical === (markers.length === 1 ? markers[0] === 11 : markers.includes(14)),item.name === "Pi2");
+      }
+      continue;
+    }
     if (["Sune","Antisune"].includes(item.group)) {
       // Independent SVG coordinates for both looks at each oriented corner.
       const expected = item.group === "Sune" ? {
