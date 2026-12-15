@@ -9,7 +9,7 @@ function zbReading(item, view) {
   const detail = item.family === "Oriented"
     ? caseLabel(cp,lessons.cp.read([view[1],view[3],view[4],view[6]])[0])
     : collPairs(view,item.family).map(({indices:[a,b]}) => relation(view[a],view[b])).join(" → ");
-  return {corner, detail, pattern:caseLabel(bh,pattern)};
+  return {corner, detail, pattern:caseLabel(bh,pattern,zbBH(view))};
 }
 
 function zbSubsetPicker(trainer, selected, change) {

@@ -25,6 +25,11 @@
         <form id="nickname-form">
           <label>Trainer<select id="nickname-trainer"></select></label>
           <label id="zb-group-label" hidden>COLL subset<select id="zb-group"></select></label>
+          <div id="bh-options" hidden>
+            <label>Corner orientation<select id="bh-corner"></select></label>
+            <label>Edge orientation<select id="bh-edge"></select></label>
+            <p>Upright with neither edge flipped sets the default names. Save before switching orientation. Clear an override to use the default.</p>
+          </div>
           <div id="nickname-fields"></div>
           <button class="primary">Save nicknames</button>
           <p role="status" id="nickname-status"></p>

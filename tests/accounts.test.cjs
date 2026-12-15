@@ -99,8 +99,8 @@ test("local account lifecycle", async t => {
   const aoc = await (await fetch(base + "/api/v1/account/statistics?trainer=aoc", {headers:{cookie}})).json();
   assert.equal(aoc.rows[0].label, "OPP");
   await call("tracking", {
-    session: {...session, id:randomUUID(), trainer:"bh", revision:2, cases:["csc","oxo"]},
-    attempt: {...attempt,id:randomUUID(),view:[0,0,1,1,2],caseId:"csc",answer:"csc",interrupted:false,events:[]}
+    session: {...session, id:randomUUID(), trainer:"bh", revision:3, cases:["csc","oxo"]},
+    attempt: {...attempt,id:randomUUID(),view:[0,0,1,1,2,3],caseId:"csc",answer:"csc",interrupted:false,events:[]}
   });
   assert.ok((await call("history")).some(row => row.trainer_id === "bh" && row.expected === "CsC"));
   const { methods } = require("../public/trainers/catalogue.js");
@@ -133,6 +133,10 @@ test("local account lifecycle", async t => {
   assert.equal((await call("me")).id, owner);
   assert.equal((await call("history")).length, 6);
   assert.equal((await call("me")).nicknames.bh.csc,"Double match");
+  await call("nicknames",{...nick,names:{"csc-2-3":"Twins"}});
+  assert.deepEqual((await call("me")).nicknames.bh,{csc:"Double match","csc-2-3":"Twins"});
+  await call("nicknames",{...nick,names:{"csc-2-3":""}});
+  assert.deepEqual((await call("me")).nicknames.bh,{csc:"Double match"});
   await call("nicknames",{...nick,names:{csc:""}});
   assert.deepEqual((await call("me")).nicknames,{bh:{},ep:{ua:"Cycle"},zbll:{"t-61":"Memory"}});
   await call("delete", { username:"Cube", id:owner });

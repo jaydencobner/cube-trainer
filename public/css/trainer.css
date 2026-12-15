@@ -47,10 +47,10 @@ kbd{font:inherit;font-size:.75rem;color:#c1c6d3;border:1px solid #535969;min-wid
 #presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
 #presets button{min-height:32px;font-size:.81rem;padding:6px 9px}
 #bh-link{display:inline-block;margin-top:10px}
-#subset{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-#subset::before{content:attr(aria-label);flex-basis:100%;font-weight:700;margin-bottom:4px}
-#subset a{border:1px solid var(--line);padding:8px 12px;border-radius:9px;font-size:.875rem}
-#subset a:hover{border-color:var(--accent)}
-#subset a[aria-current]{background:var(--accent);color:var(--bg);font-weight:700}
+.subset{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.subset::before{content:attr(aria-label);flex-basis:100%;font-weight:700;margin-bottom:4px}
+.subset a{border:1px solid var(--line);padding:8px 12px;border-radius:9px;font-size:.875rem}
+.subset a:hover{border-color:var(--accent)}
+.subset a[aria-current]{background:var(--accent);color:var(--bg);font-weight:700}
 #nickname-link{display:inline-block;margin-bottom:12px;color:var(--accent);font-size:.85rem}
 .choice,.answer,#learn,.feedback{overflow-wrap:anywhere}

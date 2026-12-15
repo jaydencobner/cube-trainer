@@ -48,7 +48,7 @@ function edgeGuide(guide, trainer, branches) {
   const examples = isBH ? trainer : bh;
   if (isBH) {
     const hint = document.createElement("p");
-    hint.textContent = "When the top colour moves to the front, the front reference moves right and the right reference moves up. When it moves right, the front reference moves up and the right reference moves to the front.";
+    hint.textContent = "For a flipped edge, read its sticker on top. When the corner’s top colour moves to the front, the front reference moves right and the right reference moves up. When it moves right, the front reference moves up and the right reference moves to the front.";
     pairs.after(hint);
     if (examples.cases[0].views.length > 4) {
       const rotate = document.createElement("button");
@@ -76,8 +76,8 @@ function edgeGuide(guide, trainer, branches) {
     const {sides} = bhPositions(sample);
     const cross = branches[selected] === bhBranches[3];
     const comparisons = [
-      ["1 · Front edge", [10, sides[cross ? 2 : 1]]],
-      ["2 · Right edge", [13, sides[cross ? 1 : 2]]],
+      ["1 · Front edge", [sides[0], sides[cross ? 2 : 1]]],
+      ["2 · Right edge", [sides[3], sides[cross ? 1 : 2]]],
     ];
     if (isBH) {
       pairs.replaceChildren();
@@ -98,7 +98,7 @@ function edgeGuide(guide, trainer, branches) {
       const caption = document.createElement("b");
       const [result,why] = lessons[trainer.id].read(view);
       svg.setAttribute("aria-label",why);
-      caption.textContent = isBH ? caseLabel(bh,name) : caseLabel(bh,name) + " → " + caseLabel(trainer,result);
+      caption.textContent = isBH ? caseLabel(bh,name,view) : caseLabel(bh,name,view) + " → " + caseLabel(trainer,result);
       card.append(svg,caption);
       if (isBH) {
         const strip = document.createElement("div");

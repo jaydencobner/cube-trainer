@@ -27,9 +27,22 @@ const cubePalette = (() => {
 
 // Rotate the U, F and R stickers together. The two BH letters always
 // refer to the same physical corner colours, regardless of twist.
+const bhCorners = ["Upright","Front twist","Right twist"];
+const bhEdges = ["Neither flipped","Front flipped","Right flipped","Both flipped"];
+
+// The original key remains the default nickname for every orientation.
+function bhKey(id, view) {
+  const twist = view[4] ?? 0, flips = view[5] ?? 0;
+  return twist || flips ? id + "-" + twist + "-" + flips : id;
+}
+
 function bhPositions(view) {
   const [top,front,right] = [[2,11,14],[11,14,2],[14,2,11]][view[4] ?? 0];
-  return {top, sides:[10,front,right,13]};
+  const flips = view[5] ?? 0;
+  return {
+    active:[4,top,flips & 1 ? 10 : 1,flips & 2 ? 13 : 5],
+    sides:[flips & 1 ? 1 : 10,front,right,flips & 2 ? 5 : 13],
+  };
 }
 
 function stickerColours(trainer, view, top) {
@@ -37,7 +50,7 @@ function stickerColours(trainer, view, top) {
   if (trainer.format === "pair-v1") return view.map(i => colours[rings[top]?.[i]]);
   const bh = trainer.id === "bh" ? bhPositions(view) : null;
   const sides = bh?.sides ?? trainer.sides;
-  const active = new Set(bh ? [1,4,5,bh.top] : trainer.fixed);
+  const active = new Set(bh?.active ?? trainer.fixed);
   if (!trainer.sides) view.forEach(i => active.add(i));
   const ring = rings[top];
   const colour = colours.find(c => c.name === top);
@@ -48,4 +61,4 @@ function stickerColours(trainer, view, top) {
   });
 }
 
-if (typeof module !== "undefined") module.exports = { methods, cubePalette, stickerColours };
+if (typeof module !== "undefined") module.exports = { methods, cubePalette, stickerColours, bhKey };

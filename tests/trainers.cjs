@@ -106,17 +106,22 @@ async function run() {
     const straight = rel(a,b)+"s"+rel(d,c);
     const cross = rel(a,c)+"x"+rel(d,b);
     assert.equal(item.name, straight === "AsA" && cross !== "CxC" ? cross : straight);
-    if (!v[4]) labels.set(v.join(), item.name);
+    if (v.length === 4) labels.set(v.join(), item.name);
     for (const top of cubePalette.colours) {
       const paints = stickerColours(bh,v,top.name);
       for (const i of [0,3,6,7,8]) assert.equal(paints[i],null);
-      for (const i of [1,4,5]) assert.equal(paints[i],top);
+      const f = v[5] & 1, r = v[5] & 2;
+      for (const i of [f ? 10 : 1,4,r ? 13 : 5]) assert.equal(paints[i],top);
       const [up,front,right] = [[2,11,14],[11,14,2],[14,2,11]][v[4] ?? 0];
       assert.equal(paints[up],top);
-      assert.deepEqual([10,front,right,13].map(i => paints[i]),v.slice(0,4).map(i => cubePalette.colours[cubePalette.rings[top.name][i]]));
+      assert.deepEqual([f ? 1 : 10,front,right,r ? 5 : 13].map(i => paints[i]),v.slice(0,4).map(i => cubePalette.colours[cubePalette.rings[top.name][i]]));
     }
   }
   assert.equal(labels.size,48);
+  const {bhKey} = require("../public/trainers/catalogue.js");
+  assert.equal(new Set(bh.cases.flatMap(c => c.views.map(v => bhKey(c.id,v)))).size,144);
+  assert.equal(new Set(bh.cases.flatMap(c => c.views.map(v =>
+    stickerColours(bh,v,"Yellow").map(p => p?.name).join()))).size,576);
   for (const item of bh.cases) for (const v of item.views) {
     const mirror = v.slice(0,4).reverse().map(i => (5-i)%4);
     assert.equal(labels.get(mirror.join()), [...item.name].reverse().join(""));

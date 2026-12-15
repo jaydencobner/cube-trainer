@@ -75,6 +75,16 @@ for (const name of zbCatalogue.groups) zbGroup.add(new Option(name,name));
 if (requested === "zbll" && zbCatalogue.groups.includes(query.get("group"))) zbGroup.value = query.get("group");
 zbGroup.onchange = renderNicknames;
 
+const corner = el("bh-corner"), edge = el("bh-edge");
+bhCorners.forEach((name,i) => corner.add(new Option(name,i)));
+bhEdges.forEach((name,i) => edge.add(new Option(name,i)));
+if (requested === "bh") {
+  const group = query.get("group");
+  corner.selectedIndex = group === "Twisted" ? 1 : Math.max(0,bhCorners.indexOf(group));
+  edge.selectedIndex = Math.max(0,bhEdges.findIndex((_,i) => String(i) === query.get("edges")));
+}
+corner.onchange = edge.onchange = renderNicknames;
+
 function renderNicknames() {
   const trainer = nicknameTrainers.find(t => t.id === picker.value);
   const fields = el("nickname-fields");
@@ -82,7 +92,9 @@ function renderNicknames() {
   el("nickname-status").textContent = "";
   const zb = trainer.id === "zbll";
   el("zb-group-label").hidden = !zb;
-  const group = zb ? zbGroup.value : requested === trainer.id && query.get("group");
+  const bh = trainer.id === "bh";
+  el("bh-options").hidden = !bh;
+  const group = bh ? bhCorners[corner.selectedIndex] : zb ? zbGroup.value : requested === trainer.id && query.get("group");
   fields.scrollTop = 0;
   for (const item of trainer.cases) {
     if (zb && item.group !== group) continue;
@@ -90,20 +102,22 @@ function renderNicknames() {
     card.className = "nickname-card";
     const label = document.createElement("label");
     const input = document.createElement("input");
-    input.name = item.id;
+    const preview = bh ? {...item, views:item.views.filter(v =>
+      (v[4] ?? 0) === corner.selectedIndex && (v[5] ?? 0) === edge.selectedIndex)} : item;
+    input.name = bh ? bhKey(item.id,preview.views[0]) : item.id;
     input.maxLength = 40;
     input.autocomplete = "off";
-    input.placeholder = "Nickname";
-    input.value = active.nicknames?.[trainer.id]?.[item.id] ?? "";
+    input.placeholder = (bh && input.name !== item.id && active.nicknames?.bh?.[item.id]) || "Nickname";
+    input.value = active.nicknames?.[trainer.id]?.[input.name] ?? "";
     label.append(item.name,input);
-    card.append(casePreview(trainer,item,group),label);
+    card.append(casePreview(trainer,preview,group),label);
     fields.append(card);
   }
   if (group && trainer.id === "coll") {
     const index = trainer.cases.findIndex(item => item.group === group);
     if (index >= 0) fields.scrollTop = fields.children[index].offsetTop - fields.children[0].offsetTop;
   }
-  el("nickname-back").href = "trainer.html?trainer=" + trainer.id + (group ? "&group=" + encodeURIComponent(group) : "");
+  el("nickname-back").href = "trainer.html?trainer=" + trainer.id + (group ? "&group=" + encodeURIComponent(group) : "") + (bh ? "&edges=" + edge.value : "");
   el("nickname-back").textContent = "Practise " + trainer.id.toUpperCase() + " →";
 }
 picker.onchange = renderNicknames;
