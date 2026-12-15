@@ -92,3 +92,5 @@ a{color:var(--accent);text-decoration:none}
 .account .links a{color:var(--muted)}
 .account .problem{color:var(--bad)}
 .account .danger:enabled{background:var(--bad)}
+#times{font-variant-numeric:tabular-nums;text-align:center;color:var(--muted);font-size:.9rem;margin:6px 0 14px}
+#save-status{text-align:center;margin-top:14px}

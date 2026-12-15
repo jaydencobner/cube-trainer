@@ -8,7 +8,7 @@ const routes = require("./api.cjs");
 // Only serve public assets. The project root also contains server code and tests.
 const files = new Map([
   ["/", "index.html"],
-  ...["index.html", "account.html", "account.js", "styles.css", "app.js", "trainer.js", "trainers/catalogue.js",
+  ...["index.html", "account.html", "account.js", "styles.css", "app.js", "trainer.js", "timing.js", "trainers/catalogue.js",
     "trainers/4lll.js"].map(file => ["/" + file, file]),
 ]);
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };

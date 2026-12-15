@@ -146,16 +146,19 @@
         <h2 id="question" tabindex="-1"></h2>
         <div class="answers" id="answers"></div>
         <p class="feedback" id="feedback" role="status" aria-live="polite">Choose a case.</p>
+        <div id="times" title="Mean of correct, uninterrupted answers in this session"></div>
         <div class="training-actions">
           <button class="primary" id="next" hidden>Next case</button>
           <button class="secondary" id="settings">Change settings</button>
         </div>
       </section>
     </div>
+    <p class="hint" id="save-status"></p>
   </main>
 </div>
 <script src="trainers/4lll.js"></script>
 <script src="trainers/catalogue.js"></script>
+<script src="timing.js"></script>
 <script src="trainer.js"></script>
 <script src="app.js"></script>
 </body>

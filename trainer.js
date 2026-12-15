@@ -10,7 +10,8 @@ function initialiseTrainer(trainer) {
   byId("question").textContent = "Which " + code + " case is this?";
   byId("legend").textContent = trainer.legend ?? "Other stickers";
 
-  const { colours, rings } = cubePalette;
+  const { colours } = cubePalette;
+  const timing = createTiming(trainer);
   const choose = (items) => items[Math.floor(Math.random() * items.length)];
   const stickers = Array.from({ length: 15 }, (_, index) => byId("path" + (3513 + index)));
   const selectedColours = new Set(["White", "Yellow"]);
@@ -66,13 +67,10 @@ function initialiseTrainer(trainer) {
   ];
 
   function showCube(view, colour) {
-    const active = new Set(trainer.fixed);
-    if (!trainer.sides) view.forEach(i => active.add(i));
-    const ring = rings[colour.name];
+    const paints = stickerColours(trainer, view, colour.name);
     const description = [];
     stickers.forEach((sticker, i) => {
-      const side = trainer.sides?.indexOf(i) ?? -1;
-      const paint = side >= 0 && ring ? colours[ring[view[side]]] : active.has(i) ? colour : null;
+      const paint = paints[i];
       sticker.style.fill = paint?.fill ?? "#565e71";
       if (paint) description.push(names[i] + " " + paint.name);
     });
@@ -129,8 +127,9 @@ function initialiseTrainer(trainer) {
     activeRound = { name: chosenCase.name, colour, view, answered: false };
     byId("stage-label").textContent = "Case " + (answered + 1);
     showCube(view, colour);
+    timing.present(chosenCase, view, colour.name);
     answers.replaceChildren();
-    pool.forEach(({ name }, index) => {
+    pool.forEach(({ name, id }, index) => {
       const button = document.createElement("button");
       button.className = "answer";
       const key = document.createElement("kbd");
@@ -138,7 +137,7 @@ function initialiseTrainer(trainer) {
       key.setAttribute("aria-hidden", "true");
       button.setAttribute("aria-keyshortcuts", index + 1);
       button.append(name, key);
-      button.addEventListener("click", () => answer(name, button));
+      button.addEventListener("click", event => answer(name, id, button, event));
       answers.append(button);
     });
     feedback.className = message === "Choose a case." ? "feedback" : "feedback good";
@@ -147,8 +146,8 @@ function initialiseTrainer(trainer) {
     byId("question").focus();
   }
 
-  function answer(name, clicked) {
-    if (activeRound.answered) return;
+  function answer(name, id, clicked, event) {
+    if (training.hidden || activeRound.answered || !timing.answer(id, event)) return;
     activeRound.answered = true;
     answered += 1;
     const matched = name === activeRound.name;
@@ -182,7 +181,16 @@ function initialiseTrainer(trainer) {
   makeChoices(byId("cases"), cases, selectedCases, () => {});
   updateSetup();
 
-  byId("start").addEventListener("click", () => {
+  let starting = false;
+  byId("start").addEventListener("click", async () => {
+    if (starting) return;
+    starting = true;
+    byId("start").disabled = true;
+    const owner = await timing.owner();
+    starting = false;
+    updateSetup();
+    if (byId("start").disabled) return;
+    timing.start(cases.filter(c => selectedCases.has(c.name)).map(c => c.id), [...selectedColours], owner);
     answered = correct = 0;
     activeRound = undefined;
     setup.hidden = true;
@@ -192,18 +200,23 @@ function initialiseTrainer(trainer) {
     showRound();
   });
   next.addEventListener("click", () => showRound());
-  byId("settings").addEventListener("click", () => {
+  function endSession() {
+    timing.close();
     training.hidden = true;
     setup.hidden = false;
     byId("score").hidden = true;
     byId("stage-label").textContent = "Cube preview";
     updateSetup();
     byId("start").focus();
-  });
+  }
+  byId("settings").addEventListener("click", endSession);
+  window.addEventListener("pagehide", () => { if (!training.hidden) endSession(); });
   document.addEventListener("keydown", (event) => {
     if (training.hidden || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (/^[1-9]$/.test(event.key) && !activeRound.answered) {
-      answers.children[Number(event.key) - 1]?.click();
+      const i = Number(event.key) - 1;
+      const item = cases.filter(c => selectedCases.has(c.name))[i];
+      if (item) answer(item.name, item.id, answers.children[i], event);
     }
   });
 }

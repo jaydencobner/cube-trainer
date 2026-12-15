@@ -21,4 +21,16 @@ const cubePalette = (() => {
   return { colours, rings };
 })();
 
-if (typeof module !== "undefined") module.exports = { methods, cubePalette };
+function stickerColours(trainer, view, top) {
+  const { colours, rings } = cubePalette;
+  const active = new Set(trainer.fixed);
+  if (!trainer.sides) view.forEach(i => active.add(i));
+  const ring = rings[top];
+  const colour = colours.find(c => c.name === top);
+  return Array.from({ length: 15 }, (_, i) => {
+    const side = trainer.sides?.indexOf(i) ?? -1;
+    return side >= 0 && ring ? colours[ring[view[side]]] : active.has(i) ? colour : null;
+  });
+}
+
+if (typeof module !== "undefined") module.exports = { methods, cubePalette, stickerColours };

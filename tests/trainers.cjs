@@ -27,62 +27,70 @@ function page(search) {
     nodes[id].hidden = attrs.includes("hidden");
   }
   const document = Object.assign(new Element(), {
-    getElementById: id => nodes[id], createElement: () => new Element(),
+    hasFocus: () => true, getElementById: id => nodes[id], createElement: () => new Element(),
   });
-  const context = vm.createContext({ document, location: { search }, window: {}, URLSearchParams });
+  let clock = 100;
+  const context = vm.createContext({ document, location: { search }, window: new Element(), URLSearchParams,
+    crypto: require("node:crypto"), navigator: {}, performance: { timeOrigin: 100000, now: () => clock },
+    requestAnimationFrame: fn => fn() });
   for (const script of scripts) vm.runInContext(script, context);
-  return { nodes, document, data: vm.runInContext("fourLLL", context) };
+  return { nodes, document, advance: ms => clock += ms, data: vm.runInContext("fourLLL", context) };
 }
 
-const home = page("").nodes;
-assert.equal(home.menu.hidden, false);
-const route = home.methods.children[0].href;
-assert.equal(route, "?method=4lll");
-const group = page(route);
-assert.equal(group.nodes.collection.hidden, false);
-const cards = group.nodes.trainers.children;
-assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","ep"].map(id => "?trainer=" + id));
-for (const card of cards) {
-  const { nodes, document } = page(card.href);
-  assert.equal(nodes.home.href, route);
-  assert.equal(nodes.drill.hidden, false);
-  nodes.start.click();
-  document.keydown({ key: "1" });
-  assert.match(nodes.score.textContent, /\/ 1 correct/);
-  if (!nodes.next.hidden) nodes.next.click();
-  nodes.settings.click();
-  assert.equal(nodes.setup.hidden, false);
-}
-
-const [eo, co, cp, ep] = group.data.trainers;
-for (const [trainer, count] of [[eo,7],[co,26],[cp,20],[ep,44]]) {
-  const unique = new Set();
-  for (const item of trainer.cases) for (const view of item.views) {
-    unique.add(view.join());
-    if (trainer !== eo) continue;
-    const missing = [1,5,7,3].filter(index => !view.includes(index));
-    const opposite = missing[0] + missing[1] === 8;
-    assert.equal(item.name, missing.length === 4 ? "4 flip" : opposite ? "opp flip" : "adj flip");
-    assert.equal(view.includes(10), missing.includes(1));
-    assert.equal(view.includes(13), missing.includes(5));
+async function run() {
+  const home = page("").nodes;
+  assert.equal(home.menu.hidden, false);
+  const route = home.methods.children[0].href;
+  assert.equal(route, "?method=4lll");
+  const group = page(route);
+  assert.equal(group.nodes.collection.hidden, false);
+  const cards = group.nodes.trainers.children;
+  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","ep"].map(id => "?trainer=" + id));
+  for (const card of cards) {
+    const { nodes, document, advance } = page(card.href);
+    assert.equal(nodes.home.href, route);
+    assert.equal(nodes.drill.hidden, false);
+    await nodes.start.click();
+    advance(950);
+    document.keydown({ key: "1", type: "keydown", timeStamp: 947 });
+    assert.match(nodes.times.textContent, /^Last 0\.847 s/);
+    assert.match(nodes.score.textContent, /\/ 1 correct/);
+    if (!nodes.next.hidden) nodes.next.click();
+    nodes.settings.click();
+    assert.equal(nodes.setup.hidden, false);
   }
-  assert.equal(unique.size, count);
-}
-assert(ep.cases.find(c => c.name === "Ua").views.some(v => v.join() === "0,0,1,2"));
 
-// A single top colour and a one-view case must never leave an empty view pool.
-const { nodes } = page("?trainer=eo");
-nodes.colours.children[1].click();
-nodes.start.click();
-let previous;
-for (let i = 0; i < 100; i++) {
-  const visible = index => nodes["path" + (3513 + index)].style.fill === "#f3f5fa";
-  assert(visible(4));
-  const pattern = [1,5,7,3].map(visible).map(Number).join("");
-  assert.notEqual(pattern, previous);
-  previous = pattern;
-  const answer = pattern === "0000" ? 0 : ["1010","0101"].includes(pattern) ? 2 : 1;
-  nodes.answers.children[answer].click();
-  assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
+  const [eo, co, cp, ep] = group.data.trainers;
+  for (const [trainer, count] of [[eo,7],[co,26],[cp,20],[ep,44]]) {
+    const unique = new Set();
+    for (const item of trainer.cases) for (const view of item.views) {
+      unique.add(view.join());
+      if (trainer !== eo) continue;
+      const missing = [1,5,7,3].filter(index => !view.includes(index));
+      const opposite = missing[0] + missing[1] === 8;
+      assert.equal(item.name, missing.length === 4 ? "4 flip" : opposite ? "opp flip" : "adj flip");
+      assert.equal(view.includes(10), missing.includes(1));
+      assert.equal(view.includes(13), missing.includes(5));
+    }
+    assert.equal(unique.size, count);
+  }
+  assert(ep.cases.find(c => c.name === "Ua").views.some(v => v.join() === "0,0,1,2"));
+
+  // A single top colour and a one-view case must never leave an empty view pool.
+  const { nodes } = page("?trainer=eo");
+  nodes.colours.children[1].click();
+  await nodes.start.click();
+  let previous;
+  for (let i = 0; i < 100; i++) {
+    const visible = index => nodes["path" + (3513 + index)].style.fill === "#f3f5fa";
+    assert(visible(4));
+    const pattern = [1,5,7,3].map(visible).map(Number).join("");
+    assert.notEqual(pattern, previous);
+    previous = pattern;
+    const answer = pattern === "0000" ? 0 : ["1010","0101"].includes(pattern) ? 2 : 1;
+    nodes.answers.children[answer].click();
+    assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
+  }
+  console.log("Navigation, all four trainers and 100 EO rounds passed.");
 }
-console.log("Navigation, all four trainers and 100 EO rounds passed.");
+run().catch(error => { console.error(error); process.exitCode = 1; });

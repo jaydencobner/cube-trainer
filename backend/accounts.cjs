@@ -87,7 +87,8 @@ function accountHandler(pool, sendMail = createMailer()) {
     if (req.method !== "POST") return fail(405, "POST required.");
     if (req.headers.origin !== origin || req.headers["content-type"] !== "application/json")
       return fail(403, "Same-origin JSON required.");
-    if (limited(req.socket.remoteAddress, 60)) return fail(429, "Try again in a minute.");
+    const tracking = action === "tracking";
+    if (tracking ? limited("timing:" + req.socket.remoteAddress, 600) : limited(req.socket.remoteAddress, 60)) return fail(429, "Try again in a minute.");
     let data;
     try {
       let raw = "";
@@ -97,9 +98,12 @@ function accountHandler(pool, sendMail = createMailer()) {
         if (raw.length > 4096) return fail(413, "Request too large.");
       }
       data = JSON.parse(raw);
-      if (!data || typeof data !== "object" || Object.values(data).some(v => typeof v !== "string")) throw Error();
+      if (!data || typeof data !== "object" || (!tracking && Object.values(data).some(v => typeof v !== "string"))) throw Error();
     } catch { return fail(400, "Invalid request."); }
 
+    if (tracking) {
+      return require("./tracking.cjs").saveTracking(await current(), data, work => transaction(pool, work), json);
+    }
     const email = (data.email || "").trim().toLowerCase();
     if (["register","forgot","login"].includes(action)) {
       if (email.length > 254 || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email))

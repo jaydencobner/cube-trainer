@@ -1,6 +1,6 @@
 # Cube Trainer · PostgreSQL design
 
-**Status** The PostgreSQL migrations and catalogue import are implemented. See the [setup guide](../README.md). Training history remains read-only. Local authentication is implemented. Capture, sync and analysis UI remain future work.
+**Status** The PostgreSQL migrations and catalogue import are implemented. See the [setup guide](../README.md). Signed-in timing and local authentication are implemented. Durable offline sync, event timelines and analysis UI remain future work. See the README for current behaviour.
 
 The unit of recognition history is **one presented question**. An incorrect answer is still a measurement. A retry creates another attempt. Changing a filter, a chart or a case label never rewrites history.
 
@@ -109,7 +109,7 @@ A rendered sticker is not necessarily a face centre. Record the actual front/rig
 5. Upload sessions before attempts. Insert each attempt and its detail atomically. Accept identical replays by UUID and canonical payload hash, reject different payloads under one ID or ordinal. Deduplicate events by their composite key. Accept a late upload into a closed session if its ordinal and ownership are valid. Never sort history by arrival order.
 6. Remove queued items only after acknowledgement. On logout isolate any unsynced queue. Guest import is explicit, transactional and replay-safe. Account deletion clears owned server rows by cascade and invalidates local queues so old clients cannot recreate history. Keep shared catalogue revisions. Provide a versioned JSON export plus CSV for tabular analysis.
 
-No attempt rows for pre-tracking practice can be reconstructed. Until collection is enabled, current scores remain transient.
+No attempt rows for pre-tracking practice can be reconstructed. Guest scores remain transient.
 
 ## Index plan
 

@@ -62,7 +62,16 @@ Database tests require TEST_DATABASE_URL and create and remove a randomly named 
 | GET /api/v1/health | Server status |
 | GET /api/v1/methods | Methods, trainers and case names |
 
-Rounds run in the browser. No answers, times or scores are sent to the backend or stored between sessions.
+## Recognition timing
+
+Every drill times each question from its first animation frame to the timestamp of the accepted number keydown or button click. This includes your motor response and is an approximation of visual presentation. The server receives integer microseconds. The interface rounds to milliseconds.
+
+- Last shows the most recent response, including mistakes. Correct avg includes only correct answers with no focus or visibility interruption since Start.
+- Signed-in sessions send results to POST /api/v1/account/tracking. The stored record includes the case, answer, ordered options, top colour, exact view, timestamps, input method, interruption flag, revision and session settings.
+- Change settings ends the session. A visible unfinished question is marked abandoned. Page exits use best-effort keepalive. An abrupt close may leave a session open.
+- Saved confirms a database acknowledgement. Network failures retry twice in memory. Wait for Saved before closing. There is no durable offline queue yet. Guest times are session-only, including if the account check fails when starting.
+- Timing version 1 stores interruption flags, without a detailed focus event timeline. No historical chart UI yet.
+
 
 ## Tests
 
@@ -82,7 +91,7 @@ environment file work unchanged. Use http://127.0.0.1:8000/ consistently.
 
 Links expire after 30 minutes. Request another after 45 seconds using the same form.
 Sign-in lasts up to 30 days on this browser. Guests can train without an account.
-Account creation does not enable attempt recording or sync.
+Signed-in training automatically records attempts starting with the next drill.
 
 For a local SMTP test set SMTP_URL and MAIL_FROM as shown in .env.example and restart.
 These links point to the local computer. This is a loopback-only development server.
