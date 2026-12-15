@@ -7,7 +7,7 @@ const colours = [
 ];
 // Each view lists the visible top-colour corner stickers for one AUF.
 // Indices are the original SVG path numbers minus 3513.
-const cases = [
+const coCases = [
   { name: "Sune", views: [[0,11,12],[6,11,12],[8,11],[2,12]] },
   { name: "Antisune", views: [[8,9,14],[2,9],[0,14],[6,9,14]] },
   { name: "H", views: [[9,11],[12,14]] },
@@ -20,10 +20,40 @@ const cases = [
 const byId = (id) => document.getElementById(id);
 const choose = (items) => items[Math.floor(Math.random() * items.length)];
 const stickers = Array.from({ length: 15 }, (_, index) => byId("path" + (3513 + index)));
+const mode = new URLSearchParams(location.search).get("trainer");
+const cp = mode === "cp";
+
+// Side colours in front, right, back, left order for each possible top.
+const rings = {
+  White: [5,2,4,3], Yellow: [5,3,4,2],
+  Green: [1,2,0,3], Blue: [1,3,0,2],
+  Red: [5,1,4,0], Orange: [5,0,4,1],
+};
+
+// Positions and pieces run FR, RB, BL, LF. Piece i has sides i and i+1.
+// Exchanging adjacent pieces puts headlights on the opposite face.
+function permutationCase(name, a, b) {
+  const pieces = [0,1,2,3];
+  [pieces[a], pieces[b]] = [pieces[b], pieces[a]];
+  const [fr, rb, , lf] = pieces;
+  const views = [0,1,2,3].map(offset =>
+    [lf + 1, fr, fr + 1, rb].map(side => (side + offset) % 4)
+  );
+  return { name, views };
+}
+
+const cases = cp ? [
+  permutationCase("diag", 0, 2),
+  permutationCase("HoL", 0, 1),
+  permutationCase("HoF", 1, 2),
+  permutationCase("HoR", 2, 3),
+  permutationCase("HoB", 3, 0),
+] : coCases;
+
 const cross = [1,3,4,5,7];
 const orientedCorners = [0,2,6,8];
 const selectedColours = new Set(["White", "Yellow"]);
-const selectedCases = new Set(["Sune", "Antisune"]);
+const selectedCases = new Set(cp ? cases.map(c => c.name) : ["Sune", "Antisune"]);
 const setup = byId("setup");
 const training = byId("training");
 const answers = byId("answers");
@@ -69,11 +99,20 @@ async function playFeedbackSound(matched) {
 }
 
 function showCube(cornerView, colour) {
-  const active = new Set([...cross, ...cornerView]);
+  const active = new Set([...cross, ...(cp ? orientedCorners : cornerView)]);
   stickers.forEach((sticker, index) => {
     sticker.style.fill = active.has(index) ? colour.fill : "#565e71";
   });
   byId("active-colour").style.setProperty("--dot", colour.fill);
+  if (cp) {
+    const ring = rings[colour.name];
+    const sides = cornerView.map(side => ring ? colours[ring[side]] : colour);
+    [9,11,14,12].forEach((index, i) => stickers[index].style.fill = sides[i].fill);
+    const [fl, fr, rf, rb] = sides.map(side => side.name);
+    byId("cube-description").textContent =
+      `${colour.name} top. Front left to right: ${fl}, ${fr}. Right front to back: ${rf}, ${rb}.`;
+    return;
+  }
   // Describe only visible stickers, so the accessible prompt also leaves the case to identify.
   const names = {
     0: "top front-left", 2: "top front-right", 6: "top back-left", 8: "top back-right",
@@ -111,9 +150,9 @@ function updateSetup() {
   byId("case-count").textContent = selectedCases.size + " selected";
   const ready = selectedColours.size >= 1 && selectedCases.size >= 2;
   byId("start").disabled = !ready;
-  byId("start-hint").textContent = ready ? "Cases, viewing angles and colours are randomised." :
-    "Select at least one colour and two CO types.";
-  showCube(orientedCorners, previewColour);
+  byId("start-hint").textContent = ready ? (cp ? "Cases and colours are randomised." : "Cases, viewing angles and colours are randomised.") :
+    "Select at least one colour and two cases.";
+  showCube(cp ? cases[2].views[0] : orientedCorners, previewColour);
 }
 
 function updateScore() {
@@ -173,37 +212,54 @@ function answer(name, clicked) {
   next.focus();
 }
 
-makeChoices(byId("colours"), colours, selectedColours, (name, selected) => {
-  if (selected) previewColour = colours.find((colour) => colour.name === name);
-  else if (previewColour.name === name) {
-    previewColour = colours.find((colour) => selectedColours.has(colour.name)) ??
-      { name: "Grey", fill: "#565e71" };
+if (cp || mode === "co") {
+  byId("menu").hidden = true;
+  byId("home").hidden = byId("drill").hidden = false;
+  document.title = mode.toUpperCase() + " | Cube Trainer";
+  if (cp) {
+    document.querySelector(".intro h1").textContent = "Two-sided CP recognition";
+    document.querySelector(".intro p").textContent =
+      "Find the matching corner pair (headlights) on the left, front, right or back. Choose diag if there is no pair.";
+    document.querySelector(".legend span:last-child").lastChild.textContent = "Hidden edges";
+    byId("cases-heading").textContent = "CP cases";
+    byId("question").textContent = "Which CP case is this?";
   }
-});
-makeChoices(byId("cases"), cases, selectedCases, () => {});
-updateSetup();
+  initialiseTrainer();
+}
 
-byId("start").addEventListener("click", () => {
-  answered = correct = 0;
-  activeRound = undefined;
-  setup.hidden = true;
-  training.hidden = false;
-  byId("score").hidden = false;
-  updateScore();
-  showRound();
-});
-next.addEventListener("click", () => showRound());
-byId("settings").addEventListener("click", () => {
-  training.hidden = true;
-  setup.hidden = false;
-  byId("score").hidden = true;
-  byId("stage-label").textContent = "Cube preview";
+function initialiseTrainer() {
+  makeChoices(byId("colours"), colours, selectedColours, (name, selected) => {
+    if (selected) previewColour = colours.find((colour) => colour.name === name);
+    else if (previewColour.name === name) {
+      previewColour = colours.find((colour) => selectedColours.has(colour.name)) ??
+        { name: "Grey", fill: "#565e71" };
+    }
+  });
+  makeChoices(byId("cases"), cases, selectedCases, () => {});
   updateSetup();
-  byId("start").focus();
-});
-document.addEventListener("keydown", (event) => {
-  if (training.hidden || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (/^[1-7]$/.test(event.key) && !activeRound.answered) {
-    answers.children[Number(event.key) - 1]?.click();
-  }
-});
+
+  byId("start").addEventListener("click", () => {
+    answered = correct = 0;
+    activeRound = undefined;
+    setup.hidden = true;
+    training.hidden = false;
+    byId("score").hidden = false;
+    updateScore();
+    showRound();
+  });
+  next.addEventListener("click", () => showRound());
+  byId("settings").addEventListener("click", () => {
+    training.hidden = true;
+    setup.hidden = false;
+    byId("score").hidden = true;
+    byId("stage-label").textContent = "Cube preview";
+    updateSetup();
+    byId("start").focus();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (training.hidden || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (/^[1-7]$/.test(event.key) && !activeRound.answered) {
+      answers.children[Number(event.key) - 1]?.click();
+    }
+  });
+}

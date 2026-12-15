@@ -4,17 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#11131a">
-<meta name="description" content="Practise recognising Rubik’s Cube last-layer corner orientation from two sides.">
-<title>Last Layer Trainer</title>
+<meta name="description" content="Practise recognising Rubik’s Cube last-layer corner orientation and permutation from two sides.">
+<title>Cube Trainer</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="page">
   <header>
-    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Last Layer Trainer</div>
-    <span class="mode">3×3 corner orientation</span>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Trainer</div>
+    <a href="index.html" id="home" hidden>← All trainers</a>
   </header>
-  <main>
+  <main id="menu">
+    <h1>Choose a trainer</h1>
+    <div class="trainers">
+      <a class="card drill" href="?trainer=co">
+        <strong>CO</strong><h2>Corner orientation</h2>
+        <p>Recognise the seven twist patterns from two sides.</p>
+      </a>
+      <a class="card drill" href="?trainer=cp">
+        <strong>CP</strong><h2>Corner permutation</h2>
+        <p>Locate the headlights or spot a diagonal swap with all corners oriented.</p>
+      </a>
+    </div>
+  </main>
+  <main id="drill" hidden>
     <div class="intro">
       <h1>Two-sided CO recognition</h1>
       <p>Identify the case from the top, front and right faces.</p>
