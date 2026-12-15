@@ -178,14 +178,15 @@ async function run() {
       }
       continue;
     }
-    if (["Sune","Antisune"].includes(item.group)) {
+    if (["Sune","Antisune","T","U"].includes(item.group)) {
       // Independent SVG coordinates for both looks at each oriented corner.
-      const expected = item.group === "Sune" ? {
-        0:[[6,8],[8,14]], 6:[[8,2],[2,9]], 8:[[0,2],[2,12]], 2:[[6,0],[0,11]],
-      } : {
-        8:[[6,0],[0,11]], 6:[[0,2],[2,12]], 0:[[8,2],[2,9]], 2:[[6,8],[8,14]],
-      };
-      const oriented = [0,2,6,8].find(i => v[coll.sides.indexOf(i)] === 4);
+      const expected = {
+        Sune: {0:[[6,8],[8,14]], 6:[[8,2],[2,9]], 8:[[0,2],[2,12]], 2:[[6,0],[0,11]]},
+        Antisune: {8:[[6,0],[0,11]], 6:[[0,2],[2,12]], 0:[[8,2],[2,9]], 2:[[6,8],[8,14]]},
+        T: {"0,6":[[8,2],[2,9]], "6,8":[[0,2],[2,12]], "2,8":[[6,0],[0,14]], "0,2":[[6,8],[8,11]]},
+        U: {"0,6":[[8,2],[2,9]], "6,8":[[0,2],[2,12]], "2,8":[[6,0],[0,14]], "0,2":[[6,8],[8,11]]},
+      }[item.group];
+      const oriented = [0,2,6,8].filter(i => v[coll.sides.indexOf(i)] === 4).join();
       assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),expected[oriented]);
       const [{indices:[a,shared]}, {indices:[,b]}] = pairs;
       let code = rel(v[a],v[shared]) + rel(v[shared],v[b]);
@@ -203,7 +204,7 @@ async function run() {
     const actual = pairs.map(({indices:[a,b],reversed}) => rel(v[a],(v[b]+(reversed?2:0))%4));
     assert.deepEqual(actual,[rel(left,near),rel(right,(near+1)%4)]);
   }
-  assert.equal(angleCodes.size,48);
+  assert.equal(angleCodes.size,96);
   assert(masks.size > 8);
   const practice = page("trainer.html?trainer=bh");
   await practice.nodes.start.click();

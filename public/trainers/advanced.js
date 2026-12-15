@@ -77,7 +77,7 @@ function advancedLastLayer(bh) {
     Diag: "ybr yob ygo yrg",
   };
   const coll = {
-    id:"coll", revision:5, title:"Corners of the last layer",
+    id:"coll", revision:6, title:"Corners of the last layer",
     summary:"Recognise COLL from two corner comparisons at any angle.",
     prompt:"Find the top colour on each corner. Compare the outer left sticker with its reference on the near corner, then do the same on the right.",
     groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],
@@ -108,6 +108,17 @@ function advancedLastLayer(bh) {
 // If an outer reference faces away, use the other side of BOTH pieces.
 // That reverses same/opposite and preserves adjacent.
 function collPairs(view, group) {
+  if (group === "T" || group === "U") {
+    // Same two top corners for both families. The second look uses the
+    // nearer of these and the side sticker across the adjacent edge.
+    const [other, shared, side] = view[0] === 4
+      ? (view[7] === 4 ? [5,2,1] : [7,5,3])
+      : (view[7] === 4 ? [0,2,6] : [7,0,4]);
+    return [
+      {label:"First look", indices:[other,shared]},
+      {label:"Second look", indices:[shared,side]},
+    ];
+  }
   if (group === "Pi") {
     // Top pairs along right, front, left and back, in diagram order.
     // A single side marker puts the first pair near us, three put it far away.
@@ -149,7 +160,7 @@ function subsetTrainer(trainer, group) {
     ...item, views:item.views.filter(view => view[4] === group)
   })).filter(item => item.views.length) : trainer.cases.filter(item => item.group === group);
   const prompt = group === "Pi" ? "Use the side stickers to find the angle. Compare one pair of top corners, then the opposite pair." :
-    ["Sune","Antisune"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;
+    ["Sune","Antisune","T","U"].includes(group) ? "Compare the two reference stickers on top first. Then compare the shared top sticker with the side sticker." : trainer.prompt;
   return {...trainer, group, cases, prompt, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
 }
 
