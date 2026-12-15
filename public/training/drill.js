@@ -7,7 +7,7 @@ function initialiseTrainer(trainer) {
   const code = trainer.id.toUpperCase();
   byId("drill").hidden = false;
   byId("trainer-title").textContent = trainer.title;
-  byId("prompt").textContent = trainer.prompt;
+  byId("prompt").textContent = trainer.id === "ep" ? "Identify the BH pattern, then choose its edge permutation." : trainer.prompt;
   byId("cases-heading").textContent = code + " cases";
   byId("question").textContent = trainer.question ?? "Which " + code + " case is this?";
   byId("legend").textContent = trainer.legend ?? "Other stickers";

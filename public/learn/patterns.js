@@ -2,8 +2,6 @@
 
 // All decisions use only stickers that the drill actually reveals.
 const relation = (a,b) => a === b ? "CORRECT" : Math.abs(a-b) === 2 ? "OPP" : "ADJ";
-const key = "CORRECT = same colour. OPP = opposite colours (red/orange, blue/green or white/yellow). ADJ = any other pair. Read front first, then right.";
-
 const lessons = {
   aoc: {
     lead: "Start with the two coloured stickers on one face. Do they match?",
@@ -79,37 +77,18 @@ const lessons = {
       return ["diag","Neither pair is ADJ. Both are OPP, so there are no headlights."];
     },
   },
+  bh: {
+    lead: "Compare the two coloured stickers on the front, then the two on the right.",
+    cue: "C = same, O = opposite, A = adjacent. Read straight (s) unless both pairs are A.",
+    read: readBH,
+  },
   ep: {
-    lead: "Compare the front edge FU with FUR, then the right edge RU with RUF. " + key,
-    cue: "For Ua, follow CORRECT → ADJ → OPP → CORRECT. Ub goes backwards. If both pairs are ADJ, check which edges match the corner sticker on the other face.",
-    rows: [
-      ["H","OPP · OPP","Both edges are opposite their corners."],
-      ["Ua","CORRECT · ADJ / ADJ · OPP / OPP · CORRECT","Forward cycle"],
-      ["Ub","ADJ · CORRECT / OPP · ADJ / CORRECT · OPP","Reverse cycle"],
-      ["Ua","ADJ · ADJ","Only FU matches RUF."],
-      ["Ub","ADJ · ADJ","Only RU matches FUR."],
-      ["Z","ADJ · ADJ","Both cross-matches or neither."],
-    ],
+    lead: "Start with the BH name. Are the first and last letters the same?",
+    cue: "Same ends → solved, H or Z. Different ends → Ua or Ub. Check the middle letter next.",
+    read: readEP,
   },
 };
 
 function recognise(id, view, colour) {
-  const lesson = lessons[id];
-  if (lesson.read) return lesson.read(view, colour);
-  // EP stores FU, FUR, RUF, RU.
-  const [a,b,c,d] = view;
-  const front = relation(a,b), right = relation(c,d);
-  const pattern = front + " · " + right;
-  const names = view.map(i => cubePalette.colours[cubePalette.rings[colour][i]].name);
-  const [l,f,r,h] = names;
-  const pairs = [l,f,h,r];
-  const why = "Front " + pairs.slice(0,2).join("/") + " = " + front +
-    ". Right " + pairs.slice(2).join("/") + " = " + right + ". ";
-  if (id === "ep" && pattern === "ADJ · ADJ") {
-    const leftMatch = a === c, rightMatch = d === b;
-    if (leftMatch === rightMatch) return ["Z",why + (leftMatch ? "Both edges cross-match." : "Neither edge cross-matches.")];
-    return leftMatch ? ["Ua",why + "Only FU matches RUF."] : ["Ub",why + "Only RU matches FUR."];
-  }
-  const row = lesson.rows.find(row => row[1].split(" / ").includes(pattern));
-  return [row[0], why + row[2] + "."];
+  return lessons[id].read(view, colour);
 }

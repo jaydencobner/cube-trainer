@@ -118,3 +118,11 @@ Use Individual attempts for short histories. The period limits display dates and
 Windows can include earlier attempts. Times exclude mistakes, accuracy includes them, and both
 exclude unfinished or interrupted trials. The authenticated endpoint returns all answered rows
 for one trainer. Filtering and aggregation run in the browser.
+
+## Baum–Harris recognition
+
+Run `npm run db:setup` after updating to register BH. Choose Fundamentals → BH.
+The labels follow the [ZBTrain edge notation](https://zbtrain.vercel.app/guide/case-names.html).
+BH asks for the four-sticker pattern, including CsC. EP asks for the corresponding
+permutation with the corners solved and omits CsC. Its prerequisite link is optional.
+Use 1 through 9, 0, - and = in displayed order, or select a mirror pair to drill it alone.

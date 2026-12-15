@@ -7,6 +7,12 @@ function setupGuide(trainer) {
   byId("learn-title").textContent = "Learn " + trainer.id.toUpperCase() + " recognition";
   byId("lesson-lead").textContent = lesson.lead;
   byId("lesson-cue").textContent = lesson.cue;
+  if (trainer.id === "bh" || trainer.id === "ep") {
+    guide.addEventListener("toggle", () => {
+      if (guide.open && !byId("edge-flow")) edgeGuide(guide, trainer, trainer.id === "bh" ? bhBranches : epBranches);
+    });
+    return;
+  }
   if (trainer.id === "cp") {
     guide.addEventListener("toggle", () => {
       if (guide.open && !byId("cp-flow")) createPermutationFlow(guide, trainer);
@@ -48,23 +54,6 @@ function setupGuide(trainer) {
       svg.removeAttribute("aria-labelledby");
       svg.removeAttribute("aria-describedby");
       byId("example-cube").append(svg);
-      const positions = {
-        ep: ["", "FU", "FUR", "", "RU", "RUF"],
-      };
-      const labels = positions[trainer.id];
-      if (labels) {
-        // Place labels only on the worked example, centred on each side sticker.
-        labels.forEach((name, i) => {
-          if (!name) return;
-          const text = document.createElementNS(svg.namespaceURI, "text");
-          const column = i % 3;
-          const x = 11.18 + column * 21.65;
-          text.setAttribute("x", i < 3 ? x : 130.6 - x);
-          text.setAttribute("y", 58 + column * 12.5);
-          text.textContent = name;
-          svg.append(text);
-        });
-      }
     }
     let item = trainer.cases[0], index = 0;
     const buttons = trainer.cases.map(entry => {
