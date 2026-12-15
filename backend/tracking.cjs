@@ -58,7 +58,7 @@ async function saveTracking(user, data, transact, json) {
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT DO NOTHING`,
           [a.id,s.id,a.ordinal,new Date(a.presented),new Date(a.presented + Math.round(a.us/1000)),
             a.us,a.answer ? "answered" : "abandoned",a.interrupted,a.input,
-            a.input === "keyboard" ? String(s.cases.indexOf(a.answer)+1) : null,hash]);
+            a.input === "keyboard" ? "1234567890-="[s.cases.indexOf(a.answer)] : null,hash]);
         if (!insert.rowCount) {
           const match = await db.query("SELECT 1 FROM attempt WHERE id=$1 AND session_id=$2 AND payload_hash=$3",
             [a.id,s.id,hash]);

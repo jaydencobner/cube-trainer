@@ -97,6 +97,11 @@ test("local account lifecycle", async t => {
   assert.ok((await call("history")).some(row => row.trainer_id === "aoc" && row.correct));
   const aoc = await (await fetch(base + "/api/v1/account/statistics?trainer=aoc", {headers:{cookie}})).json();
   assert.equal(aoc.rows[0].label, "OPP");
+  await call("tracking", {
+    session: {...session, id:randomUUID(), trainer:"bh", cases:["csc","oxo"]},
+    attempt: {...attempt,id:randomUUID(),view:[0,0,1,1],caseId:"csc",answer:"csc",interrupted:false,events:[]}
+  });
+  assert.ok((await call("history")).some(row => row.trainer_id === "bh" && row.expected === "CsC"));
   const first = cookie;
   await call("logout", {});
   await call("history", undefined, 401);

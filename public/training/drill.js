@@ -2,6 +2,8 @@
 
 function initialiseTrainer(trainer) {
   const { cases } = trainer;
+  const shortcuts = "1234567890-=";
+  if (trainer.id === "ep") byId("bh-link").hidden = false;
   const code = trainer.id.toUpperCase();
   byId("drill").hidden = false;
   byId("trainer-title").textContent = trainer.title;
@@ -129,9 +131,9 @@ function initialiseTrainer(trainer) {
       const button = document.createElement("button");
       button.className = "answer";
       const key = document.createElement("kbd");
-      key.textContent = index + 1;
+      key.textContent = shortcuts[index];
       key.setAttribute("aria-hidden", "true");
-      button.setAttribute("aria-keyshortcuts", index + 1);
+      button.setAttribute("aria-keyshortcuts", shortcuts[index]);
       button.append(name, key);
       button.addEventListener("click", event => answer(name, id, button, event));
       answers.append(button);
@@ -179,6 +181,25 @@ function initialiseTrainer(trainer) {
     }
   });
   makeChoices(byId("cases"), cases, selectedCases, () => {});
+  if (trainer.presets) {
+    const controls = byId("presets");
+    controls.hidden = false;
+    for (const [title, ...names] of trainer.presets) {
+      const button = document.createElement("button");
+      button.className = "secondary";
+      button.textContent = title;
+      button.onclick = () => {
+        selectedCases.clear();
+        cases.forEach(({name}, i) => {
+          const enabled = !names.length || names.includes(name);
+          if (enabled) selectedCases.add(name);
+          byId("cases").children[i].setAttribute("aria-pressed", enabled);
+        });
+        updateSetup();
+      };
+      controls.append(button);
+    }
+  }
   updateSetup();
 
   let starting = false;
@@ -215,8 +236,8 @@ function initialiseTrainer(trainer) {
   window.addEventListener("pagehide", () => { if (!training.hidden) endSession(); });
   document.addEventListener("keydown", (event) => {
     if (training.hidden || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (/^[1-9]$/.test(event.key) && !activeRound.answered) {
-      const i = Number(event.key) - 1;
+    const i = shortcuts.indexOf(event.key);
+    if (i >= 0 && !activeRound.answered) {
       const item = cases.filter(c => selectedCases.has(c.name))[i];
       if (item) answer(item.name, item.id, answers.children[i], event);
     }

@@ -42,7 +42,7 @@ function page(url) {
   for (const script of scripts) vm.runInContext(script, context);
   if (file === "trainer.html") {
     vm.runInContext(`
-      for (const c of method.trainers.find(t => t.id === trainerId).cases) {
+      if (lessons[trainerId]) for (const c of method.trainers.find(t => t.id === trainerId).cases) {
         for (const view of c.views) for (const colour of cubePalette.colours) {
           const [answer, why] = recognise(trainerId, view, colour.name);
           if (answer !== c.name || why.includes("undefined")) throw Error(c.name + " " + view + " " + answer);
@@ -97,6 +97,32 @@ async function run() {
   }
 
   const [eo, co, cp, ep] = group.data.trainers;
+  const bh = methods[1].trainers.find(t => t.id === "bh");
+  const labels = new Map();
+  const rel = (a,b) => ["C","A","O","A"][(a-b+4)%4];
+  for (const item of bh.cases) for (const v of item.views) {
+    const [a,b,c,d] = v;
+    assert.notEqual(a,d);
+    const straight = rel(a,b)+"s"+rel(d,c);
+    const cross = rel(a,c)+"x"+rel(d,b);
+    assert.equal(item.name, straight === "AsA" && cross !== "CxC" ? cross : straight);
+    labels.set(v.join(), item.name);
+    for (const top of cubePalette.colours) {
+      const paints = stickerColours(bh,v,top.name);
+      assert.deepEqual(paints.slice(9).flatMap((p,i) => p ? [i] : []), [1,2,4,5]);
+    }
+  }
+  assert.equal(labels.size,48);
+  for (const item of bh.cases) for (const v of item.views) {
+    const mirror = [...v].reverse().map(i => (5-i)%4);
+    assert.equal(labels.get(mirror.join()), [...item.name].reverse().join(""));
+  }
+  for (const item of ep.cases) for (const v of item.views) assert.ok(labels.has(v.join()));
+  const practice = page("trainer.html?trainer=bh");
+  await practice.nodes.start.click();
+  assert.equal(practice.nodes.answers.children.length,12);
+  practice.document.keydown({key:"=",type:"keydown",timeStamp:947});
+  assert.match(practice.nodes.score.textContent,/1 correct/);
   for (const [trainer, count] of [[eo,7],[co,26],[cp,20],[ep,44]]) {
     const unique = new Set();
     for (const item of trainer.cases) for (const view of item.views) {
@@ -127,6 +153,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all five trainers and 100 EO rounds passed.");
+  console.log("Navigation, all six trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

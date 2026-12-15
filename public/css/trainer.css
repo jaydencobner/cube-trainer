@@ -44,3 +44,6 @@ kbd{font:inherit;font-size:.75rem;color:#c1c6d3;border:1px solid #535969;min-wid
 #example .colour-pair span{max-width:100px}
 #colours.axes{grid-template-columns:1fr}
 #colours.axes .dot{background:var(--dot);width:22px;height:14px;flex-basis:22px;border-radius:4px}
+#presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+#presets button{min-height:32px;font-size:.81rem;padding:6px 9px}
+#bh-link{display:inline-block;margin-top:10px}

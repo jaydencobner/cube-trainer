@@ -13,6 +13,37 @@ const fundamentals = (() => {
     return { id, name, views };
   }
 
+  // ZBTrain edge notation: front comparison first, right comparison last.
+  // Fix the corner at 0,1, then rotate the colour scheme around the top.
+  // Both adjacent: crosswise CC is AsA, the other three take x names.
+  function bhCase(name, front, right) {
+    return {
+      id: name.toLowerCase(), name,
+      views: [0,1,2,3].map(offset =>
+        [front,0,1,right].map(side => (side + offset) % 4)),
+    };
+  }
+
+  const bh = {
+    id: "bh", revision: 1, title: "Baum–Harris recognition",
+    summary: "Recognise the 12 four-sticker patterns used in EP.",
+    prompt: "Read the front edge and corner, then the right edge and corner. Choose the BH pattern.",
+    fixed: [0,1,2,3,4,5,6,7,8], sides: [10,11,14,13],
+    cases: [
+      bhCase("CsC",0,1), bhCase("AsA",1,0),
+      bhCase("OsO",2,3), bhCase("OxO",3,2),
+      bhCase("CsA",0,2), bhCase("AsC",3,1),
+      bhCase("CsO",0,3), bhCase("OsC",2,1),
+      bhCase("AsO",1,3), bhCase("OsA",2,0),
+      bhCase("CxO",1,2), bhCase("OxC",3,0),
+    ],
+    presets: [
+      ["All 12"], ["Symmetric","CsC","AsA","OsO","OxO"],
+      ["CsA / AsC","CsA","AsC"], ["CsO / OsC","CsO","OsC"],
+      ["AsO / OsA","AsO","OsA"], ["CxO / OxC","CxO","OxC"],
+    ],
+  };
+
   return {
     id: "fundamentals", title: "Fundamentals",
     trainers: [{
@@ -26,7 +57,7 @@ const fundamentals = (() => {
         pairs("opp", "OPP", [2]),
         pairs("correct", "CORRECT", [0]),
       ],
-    }],
+    }, bh],
   };
 })();
 if (typeof module !== "undefined") module.exports = fundamentals;
