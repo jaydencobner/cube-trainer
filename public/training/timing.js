@@ -36,11 +36,15 @@ function createTiming(trainer) {
     showStatus("Saved");
   }
 
-  function interrupt() {
-    if (round) round.interrupted = true;
+  function record(kind) {
+    if (!round) return;
+    if (kind === "blur" || kind === "hidden") round.interrupted = true;
+    if (round.start == null || round.events.length >= 32) return;
+    round.events.push({ kind, us: Math.round((performance.now() - round.start) * 1000) });
   }
-  window.addEventListener("blur", interrupt);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) interrupt(); });
+  window.addEventListener("blur", () => record("blur"));
+  window.addEventListener("focus", () => record("focus"));
+  document.addEventListener("visibilitychange", () => record(document.hidden ? "hidden" : "visible"));
 
   function finish(answer, input, tick) {
     const { start, ...attempt } = round;
@@ -54,6 +58,7 @@ function createTiming(trainer) {
       display.textContent = "Last " + seconds(us) + (attempt.interrupted ? " (interrupted)" : "") +
         " · Correct avg " + (count ? seconds(sum / count) : "—");
     }
+    attempt.events = attempt.events.filter(event => event.us <= us);
     return { ...attempt, answer, input, us };
   }
 
@@ -78,7 +83,7 @@ function createTiming(trainer) {
       showStatus(owner ? "Saving to your account" : guest);
     },
     present(item, view, colour) {
-      const current = round = { caseId: item.id, view, colour, interrupted: false };
+      const current = round = { caseId: item.id, view, colour, events: [], interrupted: false };
       requestAnimationFrame(() => {
         if (round !== current) return;
         current.start = performance.now();

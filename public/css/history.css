@@ -1,0 +1,8 @@
+#results{margin-top:28px;overflow:auto;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:16px;text-align:left;white-space:nowrap}
+th,.abandoned{color:var(--muted)}
+td{border-top:1px solid var(--line)}
+.correct{color:var(--accent)}
+.incorrect{color:var(--bad)}
+#login{display:inline-block;margin-top:18px}

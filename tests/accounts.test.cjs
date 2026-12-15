@@ -45,7 +45,7 @@ test("local account lifecycle", async t => {
       assert.match(header, /HttpOnly; SameSite=Strict/);
       cookie = header.split(";")[0];
     }
-    return body.user;
+    return action === "history" ? body.attempts : body.user;
   }
   assert.equal(await call("me"), null);
   await call("register", { email }, 403, "https://example.test");
@@ -61,13 +61,14 @@ test("local account lifecycle", async t => {
   const session = { id: randomUUID(), owner, trainer: "ep", revision: 1, start: Date.now(),
     zone: "UTC", device: "desktop", cases: ["ua","ub"], colours: ["White"] };
   const attempt = { id: randomUUID(), ordinal: 1, presented: session.start, us: 847000,
-    caseId: "ua", answer: "ub", input: "keyboard", interrupted: false,
+    caseId: "ua", answer: "ub", input: "keyboard", interrupted: true, events: [{kind:"blur",us:1000},{kind:"focus",us:5000}],
     view: [0,0,1,2], colour: "White" };
   await call("tracking", { session: {...session, owner: randomUUID()}, attempt }, 401);
   await call("tracking", { session, attempt: {...attempt,view:[0]} }, 400);
   await call("tracking", { session, attempt });
   await call("tracking", { session, attempt });
-  await call("tracking", { session, attempt: {...attempt,us:1} }, 409);
+  await call("tracking", { session, attempt: {...attempt,us:1} }, 400);
+  await call("tracking", { session, attempt: {...attempt,us:900000} }, 409);
   await call("tracking", { session, end: session.start + 1000 });
   const result = await db.query(`SELECT a.elapsed_us, r.stimulus, r.submitted_case_id, s.status
     FROM recognition r JOIN attempt a ON a.id=r.attempt_id JOIN practice_session s ON s.id=a.session_id`);
@@ -77,8 +78,17 @@ test("local account lifecycle", async t => {
   assert.equal(saved.submitted_case_id,"ub");
   assert.equal(saved.status,"completed");
   assert.deepEqual(saved.stimulus.stickers.slice(9),[null,"Green","Green",null,"Blue","Red"]);
+  const history = await call("history");
+  assert.equal(history.length, 1);
+  assert.equal(history[0].expected, "Ua");
+  assert.equal(history[0].answer, "Ub");
+  assert.equal(history[0].correct, false);
+  assert.equal(history[0].elapsed_us, "847000");
+  assert.equal(history[0].event_count, 2);
+  assert.equal(history[0].interrupted, true);
   const first = cookie;
   await call("logout", {});
+  await call("history", undefined, 401);
   cookie = first;
   assert.equal(await call("me"), null);
   await call("login", { email, password });

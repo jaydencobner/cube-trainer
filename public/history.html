@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training history | Cube Trainer</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/history.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Trainer</div>
+    <a href="index.html">← Home</a>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Training history</h1>
+      <p id="status" role="status">Loading your attempts…</p>
+      <a id="login" href="account.html" hidden>Sign in</a>
+    </div>
+    <div class="card" id="results" hidden>
+      <table>
+        <thead><tr><th>When</th><th>Trainer</th><th>Case</th><th>Top</th><th>Answer</th><th>Time</th><th>Input</th><th>Result</th></tr></thead>
+        <tbody id="attempts"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="pages/history.js"></script>
+</body>
+</html>

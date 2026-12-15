@@ -81,7 +81,7 @@ Every drill times each question from its first animation frame to the timestamp 
 - Signed-in sessions send results to POST /api/v1/account/tracking. The stored record includes the case, answer, ordered options, top colour, exact view, timestamps, input method, interruption flag, revision and session settings.
 - Change settings ends the session. A visible unfinished question is marked abandoned. Page exits use best-effort keepalive. An abrupt close may leave a session open.
 - Saved confirms a database acknowledgement. Network failures retry twice in memory. Wait for Saved before closing. There is no durable offline queue yet. Guest times are session-only, including if the account check fails when starting.
-- Timing version 1 stores interruption flags, without a detailed focus event timeline. No historical chart UI yet.
+- Signed-in attempts include up to 32 focus and visibility events with microsecond offsets. Open History from the homepage to review your latest 100 attempts, including abandoned rounds. No historical chart UI yet.
 
 
 ## Tests

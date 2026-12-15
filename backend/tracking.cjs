@@ -16,6 +16,10 @@ function validate(s, a) {
       !["touch","desktop"].includes(s.device) || typeof s.zone !== "string" || s.zone.length > 80)
     return false;
   if (!a) return true;
+  if (a.events !== undefined && (!Array.isArray(a.events) || a.events.length > 32 ||
+      a.events.some((e, i) => !e || !["blur","focus","hidden","visible"].includes(e.kind) ||
+        !Number.isSafeInteger(e.us) || e.us < (i ? a.events[i-1].us : 0) || e.us > a.us ||
+        (!a.interrupted && ["blur","hidden"].includes(e.kind))))) return false;
   const item = trainer.cases.find(c => c.id === a.caseId);
   const view = item?.views.find(v => JSON.stringify(v) === JSON.stringify(a.view));
   return view && s.cases.includes(a.caseId) && s.colours.includes(a.colour) &&
@@ -66,6 +70,10 @@ async function saveTracking(user, data, transact, json) {
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
             [a.id,s.trainer,s.revision,a.caseId,sha(a.view).toString("hex"),a.colour,s.cases,a.answer,
               { format: settings.format, stickers }]);
+          for (const [index, event] of (a.events || []).entries()) {
+            await db.query(`INSERT INTO attempt_event (attempt_id,event_no,offset_us,kind)
+              VALUES ($1,$2,$3,$4)`, [a.id,index+1,event.us,event.kind]);
+          }
         }
       }
       if (end) await db.query(`UPDATE practice_session SET status='completed', ended_at=$2
