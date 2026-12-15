@@ -83,6 +83,13 @@ function accountHandler(pool, sendMail = createMailer()) {
     const current = async () => cookie && (await pool.query(`SELECT ${fields} FROM account a
       JOIN login_session s ON s.account_id=a.id WHERE s.token_digest=$1
       AND s.revoked_at IS NULL AND s.expires_at>now()`, [digest(cookie)])).rows[0];
+    if (action === "statistics" && req.method === "GET") {
+      const user = await current();
+      if (!user) return fail(401, "Sign in to view statistics.");
+      const trainer = new URL(req.url, origin).searchParams.get("trainer");
+      if (!trainer) return fail(400, "Choose a trainer.");
+      return json(200, { rows: await require("./statistics.cjs")(pool, user.id, trainer) });
+    }
     if (action === "history" && req.method === "GET") {
       const user = await current();
       if (!user) return fail(401, "Sign in to view your history.");

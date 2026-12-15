@@ -79,6 +79,20 @@ test("PostgreSQL storage", async t => {
       const chart = await sql(fs.readFileSync("docs/ua-by-colour.sql", "utf8"), [owner]);
       assert.deepEqual(chart.rows.map(r => [r.top_colour,r.median_ms]),
         [["White",50],["Yellow",51],["White",52],["Yellow",53]]);
+      const measurements = require("../backend/statistics.cjs");
+      const { analyse } = require("../public/statistics/metrics.js");
+      const rows = await measurements(db, owner, "ep");
+      assert.equal(rows.length, 104);
+      assert.deepEqual(await measurements(db, other, "ep"), []);
+      const options = { group: "colour", caseId: "ua", metric: "median", size: 50, since: 0 };
+      const report = analyse(rows, options);
+      assert.equal(report.answered,103);
+      assert.equal(report.correct,102);
+      assert.deepEqual(report.lines.flatMap(l => l.points.map(p => [l.key,Math.round(p.y*1000)]))
+        .sort((a,b) => a[1]-b[1]),chart.rows.map(r => [r.top_colour,r.median_ms]));
+      const filtered = analyse(rows, {...options, colour:"Yellow", metric:"accuracy", size:2});
+      assert.equal(filtered.lines[0].points.at(-1).y,50);
+      assert.equal(analyse(rows,{...options,since:Date.parse(rows[101].at)}).lines[0].points.length,1);
       await sql("DELETE FROM account WHERE id=$1", [owner]);
       assert.equal((await sql("SELECT * FROM recognition")).rowCount, 0);
       assert.equal((await sql("SELECT * FROM case_view")).rowCount, 97);

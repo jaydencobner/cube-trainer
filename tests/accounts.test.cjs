@@ -86,6 +86,10 @@ test("local account lifecycle", async t => {
   assert.equal(history[0].elapsed_us, "847000");
   assert.equal(history[0].event_count, 2);
   assert.equal(history[0].interrupted, true);
+  const statsURL = base + "/api/v1/account/statistics?trainer=ep";
+  assert.equal((await fetch(statsURL)).status,401);
+  const stats = await (await fetch(statsURL, {headers:{cookie}})).json();
+  assert.equal(stats.rows[0].seconds,0.847);
   const first = cookie;
   await call("logout", {});
   await call("history", undefined, 401);

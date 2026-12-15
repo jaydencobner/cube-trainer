@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistics | Cube Trainer</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/statistics.css">
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Trainer</div>
+  <nav class="links"><a href="history.html">History</a><a href="index.html">Home</a></nav>
+</header>
+<main>
+  <h1>Statistics</h1>
+  <form id="filters">
+    <label>Trainer<select id="trainer"></select></label>
+    <label>Case<select id="caseId"></select></label>
+    <label>Top colour<select id="colour"><option value="">All colours</option></select></label>
+    <label>Input<select id="input"><option value="">All inputs</option></select></label>
+    <label>Period<select id="days"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
+  </form>
+  <p id="status" role="status">Loading results…</p>
+  <a href="account.html" id="login" hidden>Sign in</a>
+  <section id="report" class="card" hidden>
+    <div class="summary">
+      <div>Answered<strong id="count"></strong></div>
+      <div>Accuracy<strong id="accuracy"></strong></div>
+      <div>Median time<strong id="medianTime"></strong></div>
+    </div>
+    <div id="controls">
+      <label>Metric<select id="metric"><option value="median">Median time</option><option value="mean">Mean time</option><option value="accuracy">Accuracy</option></select></label>
+      <label>Compare by<select id="group"><option value="colour">Top colour</option><option value="label">Case</option><option value="input">Input</option><option value="">Overall</option></select></label>
+      <label>Rolling window<select id="size"><option value="1">Individual attempts</option><option>5</option><option>12</option><option>50</option><option>100</option></select></label>
+    </div>
+    <div id="plot"><canvas id="chart" role="img" aria-label="Progress over time"></canvas></div>
+    <p id="readout" role="status"></p>
+    <div id="legend"></div>
+    <p>Times include correct answers only. Accuracy includes mistakes. Interrupted and unfinished rounds are excluded. Each line needs a full window and can draw on earlier attempts.</p>
+  </section>
+</main>
+</div>
+<script src="trainers/4lll.js"></script>
+<script src="trainers/catalogue.js"></script>
+<script src="statistics/metrics.js"></script>
+<script src="statistics/chart.js"></script>
+<script src="pages/statistics.js"></script>
+</body>
+</html>

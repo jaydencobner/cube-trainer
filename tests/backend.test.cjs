@@ -21,7 +21,7 @@ test("homepage, deep links and all referenced scripts and styles load", async ()
     assert.equal(await (await fetch(base + url)).text(), home);
   }
   assert.doesNotMatch(home, /id="drill"|<svg/);
-  for (const page of ["index.html", "account.html", "history.html", "trainer.html"]) {
+  for (const page of ["index.html", "account.html", "history.html", "statistics.html", "trainer.html"]) {
     const response = await fetch(base + "/" + page);
     assert.equal(response.status, 200);
     const html = await response.text();

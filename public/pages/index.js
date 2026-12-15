@@ -4,7 +4,7 @@ if (params.has("trainer")) {
   location.replace("trainer.html" + location.search);
 } else {
   byId("menu").hidden = false;
-  byId("history-link").hidden = byId("account-link").hidden;
+  byId("stats-link").hidden = byId("history-link").hidden = byId("account-link").hidden;
   for (const method of methods) {
     const dropdown = document.createElement("details");
     dropdown.className = "methods card";

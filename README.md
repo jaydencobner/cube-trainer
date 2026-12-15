@@ -81,7 +81,7 @@ Every drill times each question from its first animation frame to the timestamp 
 - Signed-in sessions send results to POST /api/v1/account/tracking. The stored record includes the case, answer, ordered options, top colour, exact view, timestamps, input method, interruption flag, revision and session settings.
 - Change settings ends the session. A visible unfinished question is marked abandoned. Page exits use best-effort keepalive. An abrupt close may leave a session open.
 - Saved confirms a database acknowledgement. Network failures retry twice in memory. Wait for Saved before closing. There is no durable offline queue yet. Guest times are session-only, including if the account check fails when starting.
-- Signed-in attempts include up to 32 focus and visibility events with microsecond offsets. Open History from the homepage to review your latest 100 attempts, including abandoned rounds. No historical chart UI yet.
+- Signed-in attempts include up to 32 focus and visibility events with microsecond offsets. Open History from the homepage to review your latest 100 attempts, including abandoned rounds.
 
 
 ## Tests
@@ -109,3 +109,12 @@ These links point to the local computer. This is a loopback-only development ser
 Do not expose it publicly. Deployment needs a trusted HTTPS origin, Secure cookies,
 production mail delivery and shared rate limiting. The current limiter is in memory.
 Unfinished registrations remain pending until activated. No scheduled cleanup is installed.
+
+## Statistics
+
+Sign in, open Statistics and select EP, Ua, Top colour and Median time.
+Choose 50 for an independent rolling median of the most recent 50 correct responses per colour.
+Use Individual attempts for short histories. The period limits display dates and summary totals.
+Windows can include earlier attempts. Times exclude mistakes, accuracy includes them, and both
+exclude unfinished or interrupted trials. The authenticated endpoint returns all answered rows
+for one trainer. Filtering and aggregation run in the browser.
