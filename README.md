@@ -1,6 +1,6 @@
 # Cube Trainer
 
-Run the local backend with Node.js 22.3 or newer. Install the locked dependencies once with npm ci.
+Run the local backend with Node.js 22 or newer. Install the locked dependencies once with npm ci.
 
 ```powershell
 npm ci
@@ -118,9 +118,3 @@ The labels follow the [ZBTrain edge notation](https://zbtrain.vercel.app/guide/c
 BH asks for the four-sticker pattern, including CsC. EP asks for the corresponding
 permutation with the corners solved and omits CsC. Its prerequisite link is optional.
 Use 1 through 9, 0, - and = in displayed order, or select a mirror pair to drill it alone.
-
-## Solvers & practice
-
-Run `npm ci` then `npm run solver:setup` once with internet access and tar on PATH (included with modern Windows). Start the server with `npm start` and open **Solvers & practice**. The solvers, trainers and cube viewer run locally after installation. External reference links still need internet. Solver sessions do not populate profile history or statistics.
-
-The installer checks the SHA-256 of [or18/RubiksSolverDemo](https://github.com/or18/RubiksSolverDemo/tree/34de517ede9605246e488dc6e21d2df229718500) and extracts its GPLv3 source, licence and compiled workers into the ignored .solver/app directory. It bundles cubing.js locally, adds navigation and hyphen prime input to compatible scramble parsers, and removes analytics, schema and service worker scripts. Re-running setup replaces this generated directory. The original archive can also be supplied with `npm run solver:setup -- path/to/source.tar.gz`.

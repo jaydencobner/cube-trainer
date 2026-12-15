@@ -8,16 +8,12 @@ const routes = require("./api.cjs");
 const publicRoot = path.join(__dirname, "..", "public");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
-const solverRoot = path.join(__dirname, "..", ".solver", "app");
-const solverTypes = { ...types, ".wasm": "application/wasm", ".json": "application/json",
-  ".png": "image/png", ".pdf": "application/pdf", ".txt": "text/plain", ".md": "text/plain" };
-
 function createServer(pool) {
   const accounts = pool && require("./accounts.cjs").accountHandler(pool);
   return http.createServer(async (req, res) => {
     function send(status, type, body) {
       res.writeHead(status, {
-        "Content-Type": type.startsWith("text/") ? type + "; charset=utf-8" : type,
+        "Content-Type": type + "; charset=utf-8",
         "Content-Length": Buffer.byteLength(body),
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "no-store",
@@ -52,18 +48,6 @@ function createServer(pool) {
           return json(200, { database: "connected" });
         } catch {
           return json(503, { database: "unavailable" });
-        }
-      }
-      if (pathname.startsWith("/solver/")) {
-        const asset = pathname.slice(8) || "index.html";
-        const type = solverTypes[path.extname(asset)];
-        if (!type || !/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+$/.test(asset))
-          return json(404, { error: "Not found" });
-        try {
-          return send(200, type, await readFile(path.join(solverRoot, asset)));
-        } catch (error) {
-          if (error.code !== "ENOENT" || !asset.endsWith(".html")) throw error;
-          return send(404, "text/html", '<h1>Solver unavailable</h1><p>Run <code>npm run solver:setup</code> in the project folder, then refresh.</p><a href="/">Cube Trainer</a>');
         }
       }
       const handler = routes.get(pathname);

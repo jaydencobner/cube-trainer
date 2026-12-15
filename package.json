@@ -2,19 +2,16 @@
   "name": "cube-trainer",
   "private": true,
   "engines": {
-    "node": ">=22.3.0"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node backend/server.cjs",
     "dev": "node --watch backend/server.cjs",
     "test": "node tests/trainers.cjs && node --test tests/backend.test.cjs",
     "db:setup": "node backend/db/setup.cjs",
-    "test:db": "node --test tests/database.test.cjs tests/accounts.test.cjs",
-    "solver:setup": "node backend/install-solver.cjs"
+    "test:db": "node --test tests/database.test.cjs tests/accounts.test.cjs"
   },
   "dependencies": {
-    "cubing": "0.66.1",
-    "esbuild": "0.28.2",
     "pg": "^8.23.1"
   }
 }

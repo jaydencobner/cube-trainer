@@ -5,8 +5,3 @@
 .methods a::after{content:"→";float:right}
 .methods :is(a,summary):hover{background:#252a37}
 .methods :focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
-#solver h3{padding:16px 24px 10px;font-size:.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;background:var(--bg)}
-#solver>a{padding-block:13px}
-#solver p{padding:18px 24px;color:var(--muted);font-size:.9rem;line-height:1.5;border-top:1px solid var(--line)}
-#solver p a{display:inline;padding:0;border:none;text-decoration:underline}
-#solver p a::after{content:none}
