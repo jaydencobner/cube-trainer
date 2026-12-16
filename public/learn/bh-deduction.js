@@ -120,7 +120,7 @@ function drawBHBook() {
     book.append(node);
     return node;
   };
-  add("p","Use your usual COLL read. Imagine orienting the pieces in place. Keep the top fixed and move one column for next, two for opposite or three for previous. Wrap around at the end.");
+  add("p","During study, start with an angle you know and predict another view of the same case. Check the pictures to resolve lookalikes. During a solve, aim to recognise the case directly without working through these deductions. Use your usual COLL read. Imagine orienting the pieces in place. Keep the top fixed and move one column for next, two for opposite or three for previous. Wrap around at the end.");
   add("p","Personal BH names override the guide names. L and R in the four mirror pairs indicate the matching edge on the left or right of the picture.");
   for (const [cp,title,hint] of [
     ["Solved","Corners solved","Rails and Poles stay fixed. Zebra and X-ray alternate. The two U permutations run in mirrored cycles."],
