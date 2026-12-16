@@ -85,3 +85,22 @@
 .deduce td,.deduce th{padding:5px 1px;border-bottom:1px solid var(--line)}
 .deduce .current{background:#d5fa7912}
 @media(max-width:600px){.deduce .guesses{grid-template-columns:repeat(4,1fr)}.deduce table,.deduce .looks{font-size:.78rem}}
+
+#bh-gallery{padding:0 20px 20px}
+.bh-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:.89rem}
+.bh-tools span{margin-right:auto}
+.bh-tools button,#bh-gallery dialog button{width:auto;padding:6px 12px}
+.bh-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.bh-cards button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 4px;overflow-wrap:anywhere}
+.bh-cards button:is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent)}
+.bh-cards svg,.bh-example svg{display:block;width:90%;max-width:145px;height:auto;margin:0 auto 6px}
+.bh-cards small{color:var(--muted)}
+#bh-gallery dialog{margin:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(94vw,510px);max-height:92dvh;text-align:center}
+#bh-gallery dialog::backdrop{background:#05060cd9}
+#bh-gallery header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;overflow-wrap:anywhere;text-align:left}
+#bh-gallery dialog p{margin:10px auto}
+.bh-steps .comparison-pairs{align-items:flex-start;font-size:.92rem}
+.bh-steps .comparison-pairs svg{max-width:130px}
+.bh-steps>b{color:var(--accent)}
+@media(max-width:840px){.bh-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:580px){.bh-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:.85rem}#bh-gallery{padding:0 10px 12px}}

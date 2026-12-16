@@ -36,14 +36,19 @@ function setupGuide(trainer) {
   byId("lesson-cue").textContent = lesson.cue;
   if (location.hash === "#learn") guide.open = true;
   if (trainer.id === "bh") {
+    byId("lesson-lead").textContent = "Choose a pattern to see which stickers to compare.";
     const link = document.createElement("a");
     link.href = "trainer.html?trainer=aoc#learn";
     link.textContent = "Learn AOC →";
     byId("lesson-cue").append(" ", link);
-  }
-  if (trainer.id === "bh" || (trainer.id === "pll" && trainer.group === "Solved")) {
     guide.addEventListener("toggle", () => {
-      if (guide.open && !byId("edge-flow")) edgeGuide(guide, trainer, trainer.id === "bh" ? bhBranches : epBranches, lesson.read);
+      if (guide.open && !byId("bh-gallery")) bhGallery(guide,trainer);
+    });
+    return;
+  }
+  if (trainer.id === "pll" && trainer.group === "Solved") {
+    guide.addEventListener("toggle", () => {
+      if (guide.open && !byId("edge-flow")) edgeGuide(guide, trainer, epBranches, lesson.read);
     });
     return;
   }
