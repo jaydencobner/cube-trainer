@@ -265,7 +265,11 @@ async function run() {
   }
   assert.equal(seenZB.size,7772);
   const practice = page("trainer.html?trainer=bh");
+  const bhNames = ["Block","Zebra","Poles","X-ray","Lion","Rhino","Ladder","Rope","Lightning","Rain","Loop","Ring"];
+  assert.deepEqual(practice.nodes.cases.children.map(button=>button.children[1]),bhNames);
+  assert.equal(practice.nodes.presets.children[2].textContent,"Lion / Rhino");
   await practice.nodes.start.click();
+  assert.deepEqual(practice.nodes.answers.children.map(button=>button.firstChild.textContent),bhNames);
   assert.equal(practice.nodes.answers.children.length,12);
   practice.document.keydown({key:"=",type:"keydown",timeStamp:947});
   assert.match(practice.nodes.score.textContent,/1 correct/);

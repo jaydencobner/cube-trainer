@@ -4,7 +4,15 @@ function initialiseTrainer(trainer) {
   const deduction = trainer.id === "bhd";
   if (deduction) trainer = {...trainer,cases:trainer.cases.map(item => ({...item}))};
   const { cases } = trainer;
-  const labelFor = (name,view) => deduction ? bhAnswerLabel(name) : caseLabel(trainer,name,view);
+  const isBH = trainer.id === "bh";
+  const setupView = isBH && cases[0].views.length === 4 ? cases[0].views[0] : null;
+  function labelFor(name,view) {
+    if (deduction) return bhAnswerLabel(name);
+    if (!isBH) return caseLabel(trainer,name,view);
+    const {id} = cases.find(item => item.name === name);
+    const aliases = caseNicknames.bh;
+    return aliases?.[view ? bhKey(id,view) : id] || aliases?.[id] || bhGuideNames[name];
+  }
   if (trainer.id === "bh") byId("deduction-link").hidden = false;
   const shortcuts = "1234567890-=";
   if (trainer.id === "pll" || deduction) byId("bh-link").hidden = false;
@@ -148,6 +156,7 @@ function initialiseTrainer(trainer) {
     pool.forEach(({ name, id }, index) => {
       const button = document.createElement("button");
       button.className = "answer";
+      button.value = name;
       const key = document.createElement("kbd");
       key.textContent = shortcuts[index];
       key.setAttribute("aria-hidden", "true");
@@ -193,13 +202,16 @@ function initialiseTrainer(trainer) {
     updateScore();
     clicked.classList.add("incorrect");
     for (const button of answers.children) {
-      if (button.firstChild.textContent === labelFor(activeRound.name,activeRound.view)) button.classList.add("correct");
+      if (button.value === activeRound.name) button.classList.add("correct");
       button.disabled = true;
     }
     feedback.className = "feedback wrong";
     feedback.textContent = "The case was " + labelFor(activeRound.name,activeRound.view) + ".";
     if (trainer.groups || lessons[trainer.id]) {
-      byId("why").textContent = recognise(trainer.id, activeRound.view, activeRound.colour.name)[1];
+      const explanation = recognise(trainer.id, activeRound.view, activeRound.colour.name)[1];
+      byId("why").textContent = isBH
+        ? explanation.replace(activeRound.name, () => labelFor(activeRound.name,activeRound.view))
+        : explanation;
       byId("why").hidden = false;
     }
     next.hidden = false;
@@ -226,7 +238,9 @@ function initialiseTrainer(trainer) {
     for (const [title, ...names] of trainer.presets) {
       const button = document.createElement("button");
       button.className = "secondary";
-      button.textContent = title;
+      button.textContent = isBH && names.length === 2
+        ? names.map(name => labelFor(name,setupView)).join(" / ")
+        : title;
       button.onclick = () => {
         selectedCases.clear();
         cases.forEach(({name}, i) => {
