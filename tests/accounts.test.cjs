@@ -105,6 +105,15 @@ test("local account lifecycle", async t => {
   assert.ok((await call("history")).some(row => row.trainer_id === "bh" && row.expected === "CsC"));
   const { methods } = require("../public/trainers/catalogue.js");
   const { subsetTrainer } = require("../public/trainers/advanced.js");
+  const hidden = methods[0].trainers.find(t => t.id === "bhd").cases[0];
+  await call("tracking", {
+    session: {...session,id:randomUUID(),trainer:"bhd",revision:1,practice:{assisted:true},cases:["csc","oxo"]},
+    attempt: {...attempt,id:randomUUID(),view:hidden.views[0],caseId:hidden.id,answer:hidden.id,interrupted:false,events:[]}
+  });
+  const prediction = (await call("history")).find(row => row.trainer_id === "bhd");
+  assert.ok(prediction.correct);
+  assert.equal(prediction.assisted,"true");
+  assert.deepEqual(prediction.deduction,hidden.views[0]);
   const advanced = methods.find(m => m.id === "advanced").trainers;
   for (const trainer of advanced) {
     const { cases } = subsetTrainer(trainer, trainer.groups[0]);
@@ -132,7 +141,7 @@ test("local account lifecycle", async t => {
   await call("delete", second);
   await call("login", { username:"cube" });
   assert.equal((await call("me")).id, owner);
-  assert.equal((await call("history")).length, 3 + advanced.length);
+  assert.equal((await call("history")).length, 4 + advanced.length);
   assert.equal((await call("me")).nicknames.bh.csc,"Double match");
   await call("nicknames",{...nick,names:{"csc-2-3":"Twins"}});
   assert.deepEqual((await call("me")).nicknames.bh,{csc:"Double match","csc-2-3":"Twins"});

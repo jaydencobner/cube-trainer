@@ -8,6 +8,10 @@ const methods = [
 const buildAdvanced = typeof module === "undefined" ? advancedLastLayer : require("./advanced.js").advancedLastLayer;
 methods.push(buildAdvanced(methods[0].trainers.find(t => t.id === "bh")));
 
+const buildDeductions = typeof module === "undefined" ? deductionTrainer : require("./deductions.js").deductionTrainer;
+methods[0].trainers.push(buildDeductions(methods[0].trainers.find(t => t.id === "bh"),
+  methods[1].trainers.find(t => t.id === "pll")));
+
 const cubePalette = (() => {
   const colours = [
     { name: "White", fill: "#f3f5fa" }, { name: "Yellow", fill: "#ffda45" },
@@ -47,7 +51,7 @@ function bhPositions(view) {
 function stickerColours(trainer, view, top) {
   const { colours, rings } = cubePalette;
   if (trainer.format === "pair-v1") return view.map(i => colours[rings[top]?.[i]]);
-  const bh = trainer.id === "bh" ? bhPositions(view) : null;
+  const bh = ["bh","bhd"].includes(trainer.id) ? bhPositions(view) : null;
   const sides = bh?.sides ?? trainer.sides;
   const active = new Set(bh?.active ?? trainer.fixed);
   if (trainer.id === "ollcp" || trainer.id === "1lll") {

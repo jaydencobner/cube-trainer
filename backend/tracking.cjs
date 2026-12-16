@@ -39,6 +39,10 @@ async function saveTracking(user, data, transact, json) {
     return fail(400, "Invalid training record.");
   const definition = methods.flatMap(m => m.trainers).find(t => t.id === s.trainer);
   const settings = { cases: s.cases, colours: s.colours, format: definition.format ?? "last-layer-15-v1" };
+  if (s.trainer === "bhd") {
+    settings.assisted = s.practice?.assisted === true;
+    settings.labels = ["names","codes"].includes(s.practice?.labels) ? s.practice.labels : "both";
+  }
   try {
     const saved = await transact(async db => {
       const session = await db.query(`INSERT INTO practice_session AS p

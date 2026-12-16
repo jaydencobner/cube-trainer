@@ -40,9 +40,9 @@ test("health and catalogue reflect the browser drills", async () => {
   const response = await fetch(base + "/api/v1/methods");
   const { methods } = await response.json();
   const group = methods.find(m => m.id === "fundamentals");
-  assert.deepEqual(group.trainers.map(t => t.id), ["eo", "co", "cp", "aoc", "bh"]);
+  assert.deepEqual(group.trainers.map(t => t.id), ["eo", "co", "cp", "aoc", "bh", "bhd"]);
   assert.deepEqual(group.trainers[0].cases, ["4 flip", "adj flip", "opp flip"]);
-  assert.deepEqual(group.trainers.map(t => t.cases.length), [3, 7, 5, 3, 12]);
+  assert.deepEqual(group.trainers.map(t => t.cases.length), [3, 7, 5, 3, 12, 12]);
 });
 
 test("catalogue is read-only and keeps non-public files private", async () => {

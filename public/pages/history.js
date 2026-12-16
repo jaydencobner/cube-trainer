@@ -25,10 +25,14 @@ async function loadHistory() {
       const time = answered ? (Number(a.elapsed_us) / 1e6).toFixed(3) + " s" : "—";
       const axis = fundamentals.trainers.find(t => t.id === a.trainer_id)?.axes?.find(pair => pair.includes(a.top_colour));
       const label = (id,name,zbId) => {
-        const nickname = nicknames?.[a.trainer_id]?.[id] ?? nicknames?.zbll?.[zbId];
+        const nickname = nicknames?.[a.trainer_id === "bhd" ? "bh" : a.trainer_id]?.[id] ?? nicknames?.zbll?.[zbId];
         return nickname ? name + " · " + nickname : name;
       };
-      const values = [date.format(new Date(a.presented_at)), a.trainer_id.toUpperCase(),
+      const drill = a.deduction
+        ? "BHD · " + a.deduction[6] + " · " + a.deduction[8] + " · " + a.deduction[7]*90 + "°" +
+          (a.assisted === "true" ? " · assisted" : "")
+        : a.trainer_id.toUpperCase();
+      const values = [date.format(new Date(a.presented_at)), drill,
         label(a.case_id,a.expected,a.expected_zb), axis?.join(" / ") ?? a.top_colour, label(a.submitted_case_id,a.answer,a.answer_zb) || "—", time, a.input_method || "—",
         result + (a.interrupted ? " · Interrupted" : "")];
       for (const value of values) row.insertCell().textContent = value;

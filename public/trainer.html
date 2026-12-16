@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/trainer.css">
 <link rel="stylesheet" href="css/learn.css">
+<link rel="stylesheet" href="css/bh-deduction.css">
 </head>
 <body>
 <div class="page">
@@ -24,7 +25,12 @@
       <h1 id="trainer-title"></h1>
       <p id="prompt"></p>
       <a href="trainer.html?trainer=bh" hidden id="bh-link">Practise BH recognition first →</a>
+      <a href="trainer.html?trainer=bhd" hidden id="deduction-link">Practise BH deductions →</a>
     </div>
+    <details id="bh-study" hidden>
+      <summary>Learn BH deductions</summary>
+      <div id="bh-book"></div>
+    </details>
     <details id="learn">
       <summary id="learn-title">Learn</summary>
       <p id="lesson-lead"></p>
@@ -42,6 +48,7 @@
     <div class="workspace">
       <section class="stage card" id="stage" aria-label="Cube">
         <div class="stage-heading"><strong id="stage-label">Cube preview</strong><span id="score" hidden></span></div>
+        <strong id="bh-request" hidden></strong>
         <div class="cube" id="cube"></div>
         <div class="legend" id="stage-legend" aria-hidden="true">
           <span><i class="dot" id="active-colour"></i>Top colour</span>
@@ -50,8 +57,27 @@
       </section>
       <section class="control card" id="setup" aria-labelledby="setup-heading">
         <h2 id="setup-heading">Set up your drill</h2>
+        <div id="bh-controls" hidden>
+          <label>Corner permutation<select id="bh-cp">
+            <option value="Solved">Corners solved</option><option value="diag">Diag</option>
+            <option value="heads">All headlights</option><option>HoF</option><option>HoL</option><option>HoB</option><option>HoR</option>
+            <option value="all">Mixed CP</option>
+          </select></label>
+          <label>Predict<select id="bh-turn">
+            <option value="2">Opposite · 180°</option><option value="1">Next · 90°</option>
+            <option value="3">Previous · 270°</option><option value="all">Mixed angles</option>
+          </select></label>
+          <label>Visible stickers<select id="bh-orientation">
+            <option value="upright">Upright</option><option value="twist">Twisted corner</option>
+            <option value="flip">Flipped edges</option><option value="all">Mixed twists &amp; flips</option>
+          </select></label>
+          <label>Answer labels<select id="bh-names">
+            <option value="both">Names + codes</option><option value="names">Names only</option><option value="codes">Codes only</option>
+          </select></label>
+        </div>
         <nav class="subset" id="subset" hidden></nav>
         <nav class="subset" id="bh-edges" aria-label="Edge orientation" hidden></nav>
+        <label id="bh-hint" hidden><input type="checkbox" id="bh-assisted"> Show the visible BH name during practice</label>
         <div class="group" role="group" aria-labelledby="colours-heading">
           <div class="group-title"><h3 id="colours-heading">Top colours</h3><span class="muted" id="colour-count"></span></div>
           <div class="choices" id="colours"></div>
@@ -71,6 +97,7 @@
         <h2 id="question" tabindex="-1"></h2>
         <div class="answers" id="answers"></div>
         <p class="feedback" id="feedback" role="status" aria-live="polite">Choose a case.</p>
+        <div hidden id="bh-review"></div>
         <p id="why" hidden></p>
         <div id="times" title="Mean of correct, uninterrupted answers in this session"></div>
         <div class="training-actions">
@@ -89,6 +116,7 @@
 <script src="trainers/ollcp.js"></script>
 <script src="trainers/1lll.js"></script>
 <script src="trainers/advanced.js"></script>
+<script src="trainers/deductions.js"></script>
 <script src="trainers/catalogue.js"></script>
 <script src="components/nicknames.js"></script>
 <script src="components/navigation.js"></script>
@@ -99,12 +127,12 @@
 <script src="learn/corners.js"></script>
 <script src="learn/permutation.js"></script>
 <script src="learn/oll.js"></script>
-<script src="trainers/deductions.js"></script>
 <script src="trainers/shortcuts.js"></script>
 <script src="learn/deductions.js"></script>
 <script src="learn/zbll.js"></script>
 <script src="learn/guide.js"></script>
 <script src="training/timing.js"></script>
+<script src="learn/bh-deduction.js"></script>
 <script src="training/drill.js"></script>
 <script src="pages/trainer.js"></script>
 </body>

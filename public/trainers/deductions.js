@@ -46,4 +46,33 @@ function deductionTable(bh,pll) {
   }
   return entries;
 }
-if (typeof module !== "undefined") module.exports = {cornerOrders,cornerChecks,predictEdges,deductionTable};
+// First six values use the BH renderer. Keep CP, requested turn and the
+// visible name in the recorded view. The case ID is always the hidden answer.
+function deductionTrainer(bh, pll) {
+  const cases = bh.cases.map(({id,name}) => ({id,name,views:[]}));
+  const answers = new Map(cases.map(c => [c.name,c]));
+  const patterns = new Map(bh.cases.map(c => [c.name,c.views]));
+  for (const [cp,{rows}] of deductionTable(bh,pll)) {
+    for (const {sequence} of rows) {
+      for (let turn=1; turn<=3; turn++) {
+        const target = answers.get(sequence[turn]);
+        for (const view of patterns.get(sequence[0])) {
+          const [front,a,b,right,twist=0,flips=0] = view;
+          target.views.push([front,a,b,right,twist,flips,cp,turn,sequence[0]]);
+        }
+      }
+    }
+  }
+  return {
+    id:"bhd", revision:1, title:"BH deductions", cases, sides:bh.sides, fixed:bh.fixed,
+    prompt:"Use the given corner permutation and the visible BH to predict the hidden pattern. Keep the top face up.",
+    question:"Which BH will you see?"
+  };
+}
+
+function deductionAngles(cp) {
+  const cycle = ["HoF","HoL","HoB","HoR"];
+  return cycle.includes(cp) ? cycle.map((_,i) => cycle[(cycle.indexOf(cp)+i)%4]) : Array(4).fill(cp);
+}
+
+if (typeof module !== "undefined") module.exports = {cornerOrders,cornerChecks,predictEdges,deductionTable,deductionTrainer,deductionAngles};

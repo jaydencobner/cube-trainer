@@ -60,7 +60,7 @@ el("delete").onclick = () => {
 };
 window.addEventListener("pageshow", load);
 
-const nicknameTrainers = methods.flatMap(m => m.trainers);
+const nicknameTrainers = methods.flatMap(m => m.trainers).filter(t => t.id !== "bhd");
 const picker = el("nickname-trainer");
 const nicknameForm = el("nickname-form");
 const query = new URLSearchParams(location.search);

@@ -86,3 +86,27 @@ for (const item of trainer.cases) {
 assert.equal(pivotCodes.size,6);
 assert.deepEqual([patternFamilies.size+1,mirrored.size,inverted.size,families.size],[14,2053,2084,1211]);
 console.log("Verified two CP checks, two or three BH checks and 1,211 symmetry families.");
+
+// Every rendered clue (including the given CP and turn) has a unique answer.
+const bhd = methods[0].trainers.find(t => t.id === "bhd");
+const {deductionAngles} = require("../public/trainers/deductions.js");
+const {stickerColours} = require("../public/trainers/catalogue.js");
+const clues = new Set();
+for (const item of bhd.cases) {
+  assert.equal(item.views.length,864);
+  for (const view of item.views) {
+    const [f,a,b,r,twist,flips,name,turn,source] = view;
+    const reading = engine.readNear([[4,a,b],[b,4,a],[a,b,4]][twist],
+      flips&1 ? [f,4] : [4,f],flips&2 ? [r,4] : [4,r]);
+    assert.equal(reading.pattern,source);
+    const row = cases.get(name).rows.find(row => row.sequence[0] === source);
+    assert.equal(row.sequence[turn],item.name);
+    const target = deductionAngles(name)[turn];
+    assert.equal(target,Array.from({length:turn}).reduce(cp=>next[cp],name));
+    const paints = stickerColours(bhd,view,"White").map(c=>c?.name);
+    assert.deepEqual(paints,stickerColours(bh,reading.view,"White").map(c=>c?.name));
+    clues.add([name,turn,...paints].join(","));
+  }
+}
+assert.equal(clues.size,10368);
+console.log("Verified all 10,368 BH deduction prompts and their destination patterns.");

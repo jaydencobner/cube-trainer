@@ -13,6 +13,10 @@ class Element {
   addEventListener(event, callback) { this[event] = callback; }
   replaceChildren() { this.children = []; }
   setAttribute() {}
+  querySelector() { return new Element(); }
+  querySelectorAll() { return []; }
+  get firstElementChild() { return new Element(); }
+  removeAttribute() {}
   focus() {}
 }
 
@@ -63,7 +67,7 @@ async function run() {
   assert.equal(dropdown.open, true);
   assert.equal(dropdown.children[0].textContent, "Fundamentals");
   const cards = dropdown.children.slice(1);
-  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","aoc","bh"].map(id => "trainer.html?trainer=" + id));
+  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","aoc","bh","bhd"].map(id => "trainer.html?trainer=" + id));
   for (const card of cards) {
     const { nodes, document, advance } = page(card.href);
     assert.equal(nodes.home.href, route);
@@ -295,6 +299,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all eleven trainers and 100 EO rounds passed.");
+  console.log("Navigation, all twelve trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

@@ -81,10 +81,10 @@ function createTiming(trainer) {
   }
 
   return {
-    start(cases, colours, owner) {
+    start(cases, colours, owner, practice) {
       session = {
         id: timingId(), owner, start: date(performance.now()), cases, colours,
-        trainer: trainer.id, revision: trainer.revision,
+        trainer: trainer.id, revision: trainer.revision, practice,
         zone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         device: navigator.maxTouchPoints ? "touch" : "desktop",
       };
