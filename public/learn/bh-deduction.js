@@ -1,7 +1,7 @@
 "use strict";
 
 const bhGuideNames = {
-  CsC:"Rails", AsA:"Zebra", OsO:"Poles", OxO:"X-ray",
+  CsC:"Block", AsA:"Zebra", OsO:"Poles", OxO:"X-ray",
   CsA:"Ladder", AsC:"Rope", CsO:"Lion", OsC:"Rhino",
   AsO:"Lightning", OsA:"Rain", CxO:"Loop", OxC:"Ring"
 };
@@ -123,7 +123,7 @@ function drawBHBook() {
   add("p","During study, start with an angle you know and predict another view of the same case. Check the pictures to resolve lookalikes. During a solve, aim to recognise the case directly without working through these deductions. Use your usual COLL read. Imagine orienting the pieces in place. Keep the top fixed and move one column for next, two for opposite or three for previous. Wrap around at the end.");
   add("p","Personal BH names override the guide names. L and R in the four mirror pairs indicate the matching edge on the left or right of the picture.");
   for (const [cp,title,hint] of [
-    ["Solved","Corners solved","Rails and Poles stay fixed. Zebra and X-ray alternate. The two U permutations run in mirrored cycles."],
+    ["Solved","Corners solved","Block and Poles stay fixed. Zebra and X-ray alternate. The two U permutations run in mirrored cycles."],
     ["diag","Diag","Lion and Rhino stay fixed. Loop and Ring alternate. For V and Y, practise the two pairs across from one another."],
     ["HoF","Headlights","Start in the column where the headlights would be after untwisting. Read HoF → HoL → HoB → HoR. A half turn exchanges front with back and left with right."]
   ]) {
@@ -131,7 +131,7 @@ function drawBHBook() {
     const summary = document.createElement("summary");
     summary.textContent = title;
     const text = document.createElement("p");
-    text.textContent = hint.replace(/Rails|Poles|Zebra|X-ray|Lion|Rhino|Loop|Ring/g, name =>
+    text.textContent = hint.replace(/Block|Poles|Zebra|X-ray|Lion|Rhino|Loop|Ring/g, name =>
       bhAnswerLabel(Object.keys(bhGuideNames).find(k => bhGuideNames[k] === name)));
     section.append(summary,text);
     if (cp === "HoF") {
