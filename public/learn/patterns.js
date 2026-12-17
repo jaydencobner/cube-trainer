@@ -62,19 +62,19 @@ const lessons = {
     },
   },
   cp: {
-    lead: "Where do you see an ADJ pair?",
+    lead: "Compare the front pair, then the right pair",
     cue: "Compare the two pink positions on each face separately. Ignore the edge between them.",
     read([a,b,c,d]) {
       const front = relation(a,b), right = relation(c,d);
       if (front === "CORRECT" && right === "CORRECT")
-        return ["Solved","Both pairs match. The corners are already solved relative to each other."];
+        return ["Solved","CC means all four pairs match. The corners are solved."];
       if (front === "ADJ") return right === "CORRECT"
-        ? ["HoR","Front is ADJ. The right pair matches, so the headlights are on the right."]
-        : ["HoL","Front is ADJ. The right pair is OPP, so the headlights are across from it on the left."];
+        ? ["HoR","Front and back are ADJ. The right pair matches, so the headlights are on the right."]
+        : ["HoL","Front and back are ADJ. The right pair is OPP, so the headlights are across from it on the left."];
       if (right === "ADJ") return front === "CORRECT"
-        ? ["HoF","Right is ADJ. The front pair matches, so the headlights are on the front."]
-        : ["HoB","Right is ADJ. The front pair is OPP, so the headlights are across from it on the back."];
-      return ["diag","Neither pair is ADJ. Both are OPP, so there are no headlights."];
+        ? ["HoF","Right and left are ADJ. The front pair matches, so the headlights are on the front."]
+        : ["HoB","Right and left are ADJ. The front pair is OPP, so the headlights are across from it on the back."];
+      return ["diag","OO means all four pairs are OPP. The swap is diagonal."];
     },
   },
   bh: {
