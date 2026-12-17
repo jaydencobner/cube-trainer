@@ -105,6 +105,16 @@ test("local account lifecycle", async t => {
   assert.ok((await call("history")).some(row => row.trainer_id === "bh" && row.expected === "CsC"));
   const { methods } = require("../public/trainers/catalogue.js");
   const { subsetTrainer } = require("../public/trainers/advanced.js");
+  const four = methods[0].trainers.find(t => t.id === "4lll");
+  const last = four.cases.find(c => c.id === "epll-h");
+  const finalStep = {
+    session: {...session,id:randomUUID(),trainer:four.id,cases:four.cases.map(c=>c.id)},
+    attempt: {...attempt,id:randomUUID(),view:last.views[0],caseId:last.id,answer:last.id}
+  };
+  await call("tracking", {...finalStep,attempt:{...finalStep.attempt,answer:"co-h"}},400);
+  await call("tracking", finalStep);
+  const stored = await db.query("SELECT answer_ids FROM recognition WHERE attempt_id=$1",[finalStep.attempt.id]);
+  assert.deepEqual(stored.rows[0].answer_ids.sort(),["epll-h","epll-ua","epll-ub","epll-z"]);
   const hidden = methods[0].trainers.find(t => t.id === "bhd").cases[0];
   await call("tracking", {
     session: {...session,id:randomUUID(),trainer:"bhd",revision:1,practice:{assisted:true},cases:["csc","oxo"]},
@@ -141,7 +151,7 @@ test("local account lifecycle", async t => {
   await call("delete", second);
   await call("login", { username:"cube" });
   assert.equal((await call("me")).id, owner);
-  assert.equal((await call("history")).length, 4 + advanced.length);
+  assert.equal((await call("history")).length, 5 + advanced.length);
   assert.equal((await call("me")).nicknames.bh.csc,"Double match");
   await call("nicknames",{...nick,names:{"csc-2-3":"Twins"}});
   assert.deepEqual((await call("me")).nicknames.bh,{csc:"Double match","csc-2-3":"Twins"});

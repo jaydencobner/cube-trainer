@@ -20,7 +20,7 @@ class Element {
   focus() {}
 }
 
-function page(url) {
+function page(url, deterministic = false) {
   const [file, query] = url.split("?");
   const search = query ? "?" + query : "";
   const html = fs.readFileSync("public/" + (file || "index.html"), "utf8");
@@ -43,6 +43,7 @@ function page(url) {
   const context = vm.createContext({ document, location: { search }, window: new Element(), URLSearchParams,
     crypto: require("node:crypto"), navigator: {}, performance: { timeOrigin: 100000, now: () => clock },
     requestAnimationFrame: fn => fn() });
+  if (deterministic) vm.runInContext("Math.random = () => 0", context);
   for (const script of scripts) vm.runInContext(script, context);
   if (file === "trainer.html") {
     vm.runInContext(`
@@ -67,7 +68,7 @@ async function run() {
   assert.equal(dropdown.open, true);
   assert.equal(dropdown.children[0].textContent, "Fundamentals");
   const cards = dropdown.children.slice(1);
-  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","aoc","bh","bhd"].map(id => "trainer.html?trainer=" + id));
+  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","aoc","bh","bhd","4lll"].map(id => "trainer.html?trainer=" + id));
   for (const card of cards) {
     const { nodes, document, advance } = page(card.href);
     assert.equal(nodes.home.href, route);
@@ -81,6 +82,25 @@ async function run() {
     nodes.settings.click();
     assert.equal(nodes.setup.hidden, false);
   }
+
+  const sequence = page("trainer.html?trainer=4lll", true);
+  await sequence.nodes.start.click();
+  const press = key => {
+    sequence.advance(100);
+    sequence.document.keydown({key,type:"keydown"});
+  };
+  for (const [step,count] of [["EO",3],["CO",7],["CP",5],["EPLL",4]]) {
+    const {question, answers, next} = sequence.nodes;
+    assert.equal(question.textContent,"Which "+step+" case is this?");
+    assert.equal(answers.children.length,count);
+    if (step === "EPLL") assert.deepEqual(answers.children.map(b=>b.children[0]),["H","Ua","Ub","Z"]);
+    press("2");
+    assert.equal(next.hidden,false);
+    next.click();
+    assert.equal(question.textContent,"Which "+step+" case is this?");
+    press(step === "EO" ? "2" : "1");
+  }
+  assert.equal(sequence.nodes["stage-label"].textContent,"Round 2 · 1/4 · EO");
 
   const aoc = cards[3];
   assert.equal(aoc.href, "trainer.html?trainer=aoc");
@@ -129,6 +149,13 @@ async function run() {
   for (const item of bh.cases) for (const v of item.views) {
     const mirror = v.slice(0,4).reverse().map(i => (5-i)%4);
     assert.equal(labels.get(mirror.join()), [...item.name].reverse().join(""));
+  }
+  const four = methods[0].trainers.find(t => t.id === "4lll");
+  for (const item of four.cases.filter(c=>c.stage === "epll")) {
+    for (const view of item.views) {
+      assert.equal(view[5],"Solved");
+      assert.deepEqual(stickerColours(four,view,"Yellow"),stickerColours(bh,view.slice(1,5),"Yellow"));
+    }
   }
   const [pll, coll] = methods[1].trainers;
   const { subsetTrainer, collPairs } = require("../public/trainers/advanced.js");
@@ -303,6 +330,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all twelve trainers and 100 EO rounds passed.");
+  console.log("Navigation, all thirteen trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

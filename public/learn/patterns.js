@@ -86,6 +86,17 @@ const lessons = {
 
 let fullCases;
 function recognise(id, view, colour) {
+  if (id === "4lll") {
+    const [stage,...stickers] = view;
+    if (stage === "epll") {
+      const [name] = readEP(stickers);
+      const [code] = readBH(stickers);
+      const pattern = caseNicknames.bh?.[code.toLowerCase()] || bhGuideNames[code];
+      return ["EPLL · "+name,"Corners solved · "+pattern+" → "+name+"."];
+    }
+    const [name,reason] = recognise(stage,stickers,colour);
+    return [stage.toUpperCase()+" · "+name,reason];
+  }
   if (id === "bhd") {
     const row = bhSequence(view);
     return [row.sequence[view[7]], row.sequence.join(" → ")];

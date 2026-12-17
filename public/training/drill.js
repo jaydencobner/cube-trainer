@@ -4,10 +4,12 @@ function initialiseTrainer(trainer) {
   const deduction = trainer.id === "bhd";
   if (deduction) trainer = {...trainer,cases:trainer.cases.map(item => ({...item}))};
   const { cases } = trainer;
+  const sequence = trainer.id === "4lll" ? fourLookSession(trainer) : null;
   const isBH = trainer.id === "bh";
   const setupView = isBH && cases[0].views.length === 4 ? cases[0].views[0] : null;
   function labelFor(name,view) {
     if (deduction) return bhAnswerLabel(name);
+    if (sequence) return sequence.label(name);
     if (!isBH) return caseLabel(trainer,name,view);
     const {id} = cases.find(item => item.name === name);
     const aliases = caseNicknames.bh;
@@ -112,10 +114,12 @@ function initialiseTrainer(trainer) {
   function updateSetup() {
     byId("colour-count").textContent = selectedColours.size + " selected";
     byId("case-count").textContent = selectedCases.size + " selected";
+    if (sequence) byId("case-options").hidden = true;
     const ready = selectedColours.size >= 1 && selectedCases.size >= 2;
     byId("start").disabled = !ready;
     byId("start-hint").textContent = ready ? "Cases and colours are randomised." :
       pair ? "Select at least one axis and two cases." : "Select at least one colour and two cases.";
+    if (sequence) byId("start-hint").textContent = ready ? "One top colour per round. A miss keeps you on the same step." : "Select a top colour.";
     const preview = trainer.preview ?? cases[1].views[0];
     if (deduction) setRequest(preview);
     display(preview, previewColour);
@@ -135,17 +139,17 @@ function initialiseTrainer(trainer) {
 
   function showRound(message = "Choose a case.") {
     byId("why").hidden = true;
-    const pool = cases.filter(({ name }) => selectedCases.has(name));
-    const colour = choose(colours.filter(({ name }) => selectedColours.has(name)));
-    // A single-view case (e.g. four flipped edges) cannot rotate to a new view.
+    const pool = sequence ? sequence.pool() : cases.filter(({ name }) => selectedCases.has(name));
+    const colour = sequence?.colour ?? choose(colours.filter(({ name }) => selectedColours.has(name)));
     const chosenCase = choose(pool.filter(c => c.views.length > 1 ||
       c.name !== activeRound?.name || colour !== activeRound.colour));
-    const views = chosenCase.views.filter((view) =>
-      activeRound?.name !== chosenCase.name || activeRound.colour !== colour || activeRound.view !== view
-    );
-    const view = choose(views);
-    activeRound = { name: chosenCase.name, colour, view, answered: false };
-    byId("stage-label").textContent = "Case " + (answered + 1);
+    const views = chosenCase.views;
+    const fresh = views.filter(view => activeRound?.name !== chosenCase.name ||
+      activeRound.colour !== colour || activeRound.view !== view);
+    const view = choose(fresh.length ? fresh : views);
+    activeRound = { name: chosenCase.name, colour, view, pool, answered: false };
+    if (sequence) sequence.present(colour);
+    else byId("stage-label").textContent = "Case " + (answered + 1);
     if (deduction) {
       byId("bh-review").hidden = true;
       setRequest(view);
@@ -196,7 +200,9 @@ function initialiseTrainer(trainer) {
     if (matched) {
       correct += 1;
       updateScore();
-      showRound("Correct. " + labelFor(name,activeRound.view) + ".");
+      const completed = sequence?.advance();
+      showRound(completed ? "Round complete! " + labelFor(name,activeRound.view) + " was correct." :
+        "Correct. " + labelFor(name,activeRound.view) + ".");
       return;
     }
     updateScore();
@@ -207,7 +213,7 @@ function initialiseTrainer(trainer) {
     }
     feedback.className = "feedback wrong";
     feedback.textContent = "The case was " + labelFor(activeRound.name,activeRound.view) + ".";
-    if (trainer.groups || lessons[trainer.id]) {
+    if (sequence || trainer.groups || lessons[trainer.id]) {
       const explanation = recognise(trainer.id, activeRound.view, activeRound.colour.name)[1];
       byId("why").textContent = isBH
         ? explanation.replace(activeRound.name, () => labelFor(activeRound.name,activeRound.view))
@@ -231,7 +237,7 @@ function initialiseTrainer(trainer) {
     makeChoices(byId("cases"), cases.map(c => ({...c,label:labelFor(c.name,c.views.length === 4 ? c.views[0] : null)})), selectedCases, () => {});
   }
   if (deduction) setupBHDeductions(trainer,() => { drawChoices(); updateSetup(); });
-  drawChoices();
+  if (!sequence) drawChoices();
   if (trainer.presets) {
     const controls = byId("presets");
     controls.hidden = false;
@@ -268,6 +274,7 @@ function initialiseTrainer(trainer) {
       deduction ? { assisted: !!byId("bh-assisted").checked, labels: byId("bh-names").value || "both" } : undefined);
     answered = correct = 0;
     activeRound = undefined;
+    sequence?.reset();
     setup.hidden = true;
     if (deduction) byId("bh-study").hidden = true;
     if (["zbll","oll","ollcp","1lll"].includes(trainer.id)) {
@@ -299,7 +306,7 @@ function initialiseTrainer(trainer) {
     if (training.hidden || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     const i = shortcuts.indexOf(event.key);
     if (i >= 0 && !activeRound.answered) {
-      const item = cases.filter(c => selectedCases.has(c.name))[i];
+      const item = activeRound.pool[i];
       if (item) answer(item.name, item.id, answers.children[i], event);
     }
   });

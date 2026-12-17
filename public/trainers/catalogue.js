@@ -12,6 +12,30 @@ const buildDeductions = typeof module === "undefined" ? deductionTrainer : requi
 methods[0].trainers.push(buildDeductions(methods[0].trainers.find(t => t.id === "bh"),
   methods[1].trainers.find(t => t.id === "pll")));
 
+// EPLL uses only the solved-corner views of the PLL trainer.
+const bhDisplay = methods[0].trainers.find(t => t.id === "bh");
+const fourLookSources = Object.fromEntries(methods[0].trainers
+  .filter(t => ["eo","co","cp"].includes(t.id)).map(t => [t.id,t]));
+fourLookSources.epll = methods[1].trainers.find(t => t.id === "pll");
+function fourLookTrainer() {
+  const stages = ["eo","co","cp","epll"];
+  const cases = stages.flatMap(stage => fourLookSources[stage].cases.flatMap(item => {
+    const views = stage === "epll" ? item.views.filter(view => view[4] === "Solved") : item.views;
+    if (!views.length) return [];
+    // Prefix IDs and views so CO H and EPLL H remain distinct in history.
+    return [{
+      id:stage+"-"+item.id, name:stage.toUpperCase()+" · "+item.name,
+      stage, label:item.name, views:views.map(view => [stage,...view])
+    }];
+  }));
+  return {
+    id:"4lll", revision:1, title:"Four-look last layer", stages, cases,
+    summary:"Identify EO, CO, CP and EPLL in sequence.",
+    prompt:"EO → CO → CP → EPLL. Get each step right to advance. After CP, the corners are solved. Read the BH stickers to finish the round."
+  };
+}
+methods[0].trainers.push(fourLookTrainer());
+
 const cubePalette = (() => {
   const colours = [
     { name: "White", fill: "#f3f5fa" }, { name: "Yellow", fill: "#ffda45" },
@@ -49,6 +73,11 @@ function bhPositions(view) {
 }
 
 function stickerColours(trainer, view, top) {
+  if (trainer.id === "4lll") {
+    // The PLL group at the end of the view is metadata, not a corner twist.
+    if (view[0] === "epll") return stickerColours(bhDisplay,view.slice(1,5),top);
+    return stickerColours(fourLookSources[view[0]],view.slice(1),top);
+  }
   const { colours, rings } = cubePalette;
   if (trainer.format === "pair-v1") return view.map(i => colours[rings[top]?.[i]]);
   const bh = ["bh","bhd"].includes(trainer.id) ? bhPositions(view) : null;

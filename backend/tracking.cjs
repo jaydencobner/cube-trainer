@@ -8,6 +8,11 @@ const instant = value => Number.isSafeInteger(value) && value > 0 && value < 864
 const subset = (list, allowed, min) => Array.isArray(list) && list.length >= min &&
   new Set(list).size === list.length && list.every(x => allowed.includes(x));
 
+function answerIds(trainer,s,view) {
+  if (trainer.id !== "4lll") return s.cases;
+  return trainer.cases.filter(item => item.stage === view[0]).map(item => item.id);
+}
+
 function validate(s, a) {
   const trainer = methods.flatMap(m => m.trainers).find(t => t.id === s.trainer);
   if (!trainer || s.revision !== trainer.revision || !uuid(s.id) || !instant(s.start) ||
@@ -28,7 +33,7 @@ function validate(s, a) {
     Number.isInteger(a.ordinal) && a.ordinal > 0 && a.ordinal <= 2147483647 &&
     typeof a.interrupted === "boolean" &&
     (a.answer === null ? a.input === null :
-      s.cases.includes(a.answer) && ["mouse","keyboard","touch","pen","button"].includes(a.input));
+      s.cases.includes(a.answer) && answerIds(trainer,s,view).includes(a.answer) && ["mouse","keyboard","touch","pen","button"].includes(a.input));
 }
 
 async function saveTracking(user, data, transact, json) {
@@ -73,7 +78,7 @@ async function saveTracking(user, data, transact, json) {
           await db.query(`INSERT INTO recognition
             (attempt_id,trainer_id,revision,case_id,view_key,top_colour,answer_ids,submitted_case_id,stimulus)
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-            [a.id,s.trainer,s.revision,a.caseId,sha(a.view).toString("hex"),a.colour,s.cases,a.answer,
+            [a.id,s.trainer,s.revision,a.caseId,sha(a.view).toString("hex"),a.colour,answerIds(trainer,s,a.view),a.answer,
               { format: settings.format, stickers }]);
           for (const [index, event] of (a.events || []).entries()) {
             await db.query(`INSERT INTO attempt_event (attempt_id,event_no,offset_us,kind)
