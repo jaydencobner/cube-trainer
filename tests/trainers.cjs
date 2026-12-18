@@ -40,11 +40,12 @@ function page(url, deterministic = false) {
     hasFocus: () => true, getElementById: id => nodes[id], createElement: () => new Element(),
   });
   let clock = 100;
-  const context = vm.createContext({ document, location: { search }, window: new Element(), URLSearchParams,
+  const context = vm.createContext({ document, location: { search, replace(url) { this.redirect = url; } }, window: new Element(), URLSearchParams,
     crypto: require("node:crypto"), navigator: {}, performance: { timeOrigin: 100000, now: () => clock },
     requestAnimationFrame: fn => fn() });
   if (deterministic) vm.runInContext("Math.random = () => 0", context);
   for (const script of scripts) vm.runInContext(script, context);
+  if (context.location.redirect) return { redirect:context.location.redirect };
   if (file === "trainer.html") {
     vm.runInContext(`
       for (const c of method.trainers.find(t => t.id === trainerId).cases) {
@@ -61,6 +62,10 @@ function page(url, deterministic = false) {
 async function run() {
   const home = page("").nodes;
   assert.equal(home.menu.hidden, false);
+  assert.equal(home.methods.children.length,1);
+  for (const id of ["pll","coll","zbll","oll","ollcp","1lll","ep"]) {
+    assert.equal(page("trainer.html?trainer="+id).redirect,"index.html?method=fundamentals");
+  }
   const route = "index.html?method=fundamentals";
   assert.equal(home.methods.children[0].open, false);
   const group = page(route);
@@ -163,9 +168,6 @@ async function run() {
   assert.equal(coll.cases.length,42);
   for (const trainer of [pll, coll]) for (const group of trainer.groups) {
     const subset = subsetTrainer(trainer,group);
-    const drill = page("trainer.html?trainer="+trainer.id+"&group="+group);
-    await drill.nodes.start.click();
-    assert.equal(drill.nodes.answers.children.length,subset.cases.length);
     assert.ok(subset.cases.length >= 2 && subset.cases.length <= 12);
     if (trainer === pll) {
       const seen = new Set();
@@ -330,6 +332,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all thirteen trainers and 100 EO rounds passed.");
+  console.log("Navigation, all seven active trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

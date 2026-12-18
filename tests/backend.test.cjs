@@ -39,6 +39,7 @@ test("health and catalogue reflect the browser drills", async () => {
   assert.deepEqual(await health.json(), { status: "ok" });
   const response = await fetch(base + "/api/v1/methods");
   const { methods } = await response.json();
+  assert.deepEqual(methods.map(m=>m.id), ["fundamentals"]);
   const group = methods.find(m => m.id === "fundamentals");
   assert.deepEqual(group.trainers.map(t => t.id), ["eo", "co", "cp", "aoc", "bh", "bhd", "4lll"]);
   assert.deepEqual(group.trainers[0].cases, ["4 flip", "adj flip", "opp flip"]);

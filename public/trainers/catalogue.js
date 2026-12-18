@@ -5,18 +5,22 @@ const methods = [
   typeof module === "undefined" ? fundamentals : require("./fundamentals.js"),
 ];
 
-const buildAdvanced = typeof module === "undefined" ? advancedLastLayer : require("./advanced.js").advancedLastLayer;
-methods.push(buildAdvanced(methods[0].trainers.find(t => t.id === "bh")));
-
-const buildDeductions = typeof module === "undefined" ? deductionTrainer : require("./deductions.js").deductionTrainer;
-methods[0].trainers.push(buildDeductions(methods[0].trainers.find(t => t.id === "bh"),
-  methods[1].trainers.find(t => t.id === "pll")));
-
-// EPLL uses only the solved-corner views of the PLL trainer.
+// Keep archived definitions available to storage and historical reports.
+// Only the active methods ship to the browser and appear in the public API.
+const activeMethods = methods.slice();
 const bhDisplay = methods[0].trainers.find(t => t.id === "bh");
+if (typeof module !== "undefined") {
+  methods.push(require("./advanced.js").advancedLastLayer(bhDisplay));
+}
+const pllData = typeof module === "undefined" ? buildPLL(bhDisplay) :
+  methods[1].trainers.find(t => t.id === "pll");
+const buildDeductions = typeof module === "undefined" ? deductionTrainer : require("./deductions.js").deductionTrainer;
+const bhDeductions = buildDeductions(bhDisplay,pllData);
+methods[0].trainers.push(bhDeductions);
+
 const fourLookSources = Object.fromEntries(methods[0].trainers
   .filter(t => ["eo","co","cp"].includes(t.id)).map(t => [t.id,t]));
-fourLookSources.epll = methods[1].trainers.find(t => t.id === "pll");
+fourLookSources.epll = pllData;
 function fourLookTrainer() {
   const stages = ["eo","co","cp","epll"];
   const cases = stages.flatMap(stage => fourLookSources[stage].cases.flatMap(item => {
@@ -100,4 +104,4 @@ function stickerColours(trainer, view, top) {
   });
 }
 
-if (typeof module !== "undefined") module.exports = { methods, cubePalette, stickerColours, bhKey };
+if (typeof module !== "undefined") module.exports = { methods, activeMethods, cubePalette, stickerColours, bhKey };

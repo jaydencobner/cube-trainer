@@ -7,7 +7,7 @@ const bhGuideNames = {
 };
 const bhTurns = ["Visible", "Next · 90°", "Opposite · 180°", "Previous · 270°"];
 const bhSides = ["Front + right","Right + back","Back + left","Left + front"];
-const bhSequences = deductionTable(zbTrainers.bh,zbTrainers.pll);
+const bhSequences = deductionTable(bhDisplay,pllData);
 function bhSequence(view) {
   return bhSequences.get(view[6]).rows.find(row => row.sequence[0] === view[8]);
 }
@@ -34,7 +34,7 @@ function bhSequenceDiagram(parent,cp,row,colour,offset=0,target=0) {
     const preview = document.createElement("div");
     // Each turn brings a different physical corner to the front.
     const view = [row.ep[i],bases[i],bases[i]+1,row.ep[(i+1)%4]].map(v => (v+offset)%4);
-    createCube(zbTrainers.bh,preview)(view,colour);
+    createCube(bhDisplay,preview)(view,colour);
     const name = document.createElement("strong");
     name.textContent = bhAnswerLabel(code);
     card.append(title,preview,name);
@@ -91,7 +91,7 @@ function setupBHDeductions(trainer,refresh) {
     const turn = byId("bh-turn").value || "2";
     const mode = byId("bh-orientation").value || "upright";
     trainer.cases.forEach((item,i) => {
-      item.views = zbTrainers.bhd.cases[i].views.filter(v =>
+      item.views = bhDeductions.cases[i].views.filter(v =>
         (cp === "all" || cp === v[6] || (cp === "heads" && v[6].startsWith("Ho"))) &&
         (turn === "all" || Number(turn) === v[7]) &&
         (mode === "all" || (mode === "upright" && !v[4] && !v[5]) ||
