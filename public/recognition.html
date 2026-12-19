@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recognition lab · Cube Trainer</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/recognition.css">
+</head>
+<body>
+<div class="page">
+  <header><a class="brand" href="index.html?method=experimental"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Trainer</a>
+    <nav class="links"><a id="account-link" href="account.html" hidden>Profiles</a><a href="index.html?method=experimental">← Experimental</a></nav></header>
+  <main>
+    <div class="intro"><h1>Recognition lab</h1><p>Choose a subset and an answer to recognise. Follow the colours that catch your eye, or try the suggested comparison.</p></div>
+    <div id="loading" role="status">Building the last-layer catalogue…</div>
+    <div hidden id="lab">
+      <section class="card config">
+        <div class="fields">
+          <label>Starting set<select id="scope"><option value="zb">ZBLL including PLL</option><option value="all">Full 1LLL</option><option value="pll">PLL</option><option value="two">2GLL · solved CP</option></select></label>
+          <label>Recognise<select id="goal"><option value="key">Exact case</option><option value="oll">OLL</option><option value="ollcp">OLLCP</option><option value="coll">COLL</option><option value="cpName">CP</option><option value="bh">BH pattern</option><option value="family">CO family</option><option value="eoName">EO shape</option></select></label>
+          <label>Top colour<select id="colour"></select></label>
+          <button id="reset-set" class="secondary">Clear filters</button>
+        </div>
+        <details id="options"><summary id="summary">Filter cases</summary>
+          <div class="fields" id="facets"></div>
+          <p>Combine filters to narrow the set. Leave the case list empty to include every matching case.</p>
+          <div class="line"><input type="search" id="search" aria-label="Find a case" placeholder="Find a case, e.g. S 61"><button class="secondary" id="clear-list">Clear case list</button></div>
+          <div id="custom" class="chips"></div><div id="choices" class="chips"></div>
+        </details>
+      </section>
+      <p id="empty" hidden>No readings fit these filters. Remove a filter or clear the case list.</p>
+      <div id="study">
+        <section class="card stage">
+          <div class="line"><label>Example<select id="target"></select></label><button class="secondary" id="random">Random case</button></div>
+          <div id="display"></div>
+          <p id="caption">Select two coloured stickers to compare them.</p>
+          <div id="turns" class="chips"></div>
+          <div id="metadata"></div>
+          <label class="back"><input type="checkbox" id="back"> Include back-left top sticker</label>
+          <div class="line" id="actions"><button class="secondary" id="undo">Undo</button><button class="secondary" id="restart">Start over</button></div>
+        </section>
+        <section class="card analysis">
+          <div class="line"><h2 id="remaining"></h2><span id="views"></span></div>
+          <div id="progress"><div></div></div>
+          <div id="trail" aria-live="polite"></div>
+          <div id="solved" hidden></div>
+          <div id="steps">
+            <div class="line"><h3>Suggested check</h3><button class="help" id="highlight">Show pair</button></div>
+            <div id="suggestion"></div>
+            <button id="apply" class="primary">Apply check</button>
+            <details id="guide"><summary>Preview remaining checks</summary><div id="route"></div></details>
+            <h3>Patterns in this view</h3>
+            <p>Each number shows how many distinct answers would remain. Hover or focus to see the stickers.</p>
+            <div class="chips" id="cues"></div>
+            <h3>Known information</h3>
+            <div class="chips" id="patterns"></div>
+          </div>
+          <div id="alternatives"></div>
+        </section>
+      </div>
+      <details class="card notes"><summary>How the lab works</summary>
+        <p>Each reading fixes the viewing angle and normalises the first side colour of the near corner. Symmetric angles count once. The solved position is included as Skip. The non-ZBLL 1LLL labels use the trainer’s OLLCP numbering.</p>
+        <p>The initial set counts distinct answers separately from readings. For example, when recognising COLL, every edge permutation with the same COLL answer counts once. The lab stops as soon as the chosen answer is certain.</p>
+        <p>Suggestions try individual corner orientations, edge flips and Same / Opposite / Adjacent comparisons. They minimise the largest remaining answer group at the next step. This is a local estimate, not a measure of human speed.</p>
+        <p>CO and EO record exact orientations. BH includes the twist and both visible edge flips. COLL and Outer include the angle and relative colours. Repeats includes every match and non-match. Enable the back-left top sticker to include it in the checks and highlight your usual COLL references. The colours of the two far edges stay hidden. Grey on a far edge indicates a flip.</p>
+        <p>This study tool uses the catalogue in your browser. Selections and practice times are not saved.</p>
+      </details>
+    </div>
+  </main>
+</div>
+<script src="trainers/fundamentals.js"></script>
+<script src="trainers/advanced.js"></script>
+<script src="trainers/last-layer.js"></script>
+<script src="trainers/zbll.js"></script>
+<script src="trainers/deductions.js"></script>
+<script src="trainers/zb-recognition.js"></script>
+<script src="trainers/catalogue.js"></script>
+<script src="trainers/pll-data.js"></script>
+<script src="trainers/oll.js"></script>
+<script src="trainers/ollcp.js"></script>
+<script src="trainers/1lll.js"></script>
+<script src="components/navigation.js"></script>
+<script src="components/cube.js"></script>
+<script src="learn/edges.js"></script>
+<script src="recognition/model.js"></script>
+<script src="recognition/features.js"></script>
+<script src="pages/recognition.js"></script>
+</body></html>

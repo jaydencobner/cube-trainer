@@ -124,6 +124,14 @@ function createLastLayer(coll, bh, pairs) {
   function readZBLL(view) {
     return read({v:view.slice(0,8),top:[4,4,4,4],side:view.slice(8,10)});
   }
-  return {show,showOLLCP,read,readOLLCP,readNear,combine,identify,readZBLL};
+  // One state per fixed viewing angle, normalised to the near corner.
+  function* states() {
+    for (const corner of corners.values()) for (let mask=0;mask<8;mask++) {
+      const eo = [mask&1,(mask>>1)&1,(mask>>2)&1];
+      eo.push(eo[0]^eo[1]^eo[2]);
+      for (const item of bh.cases) yield combine({...corner,eo},item.name);
+    }
+  }
+  return {show,showOLLCP,read,readOLLCP,readNear,combine,identify,readZBLL,states,cornerView};
 }
 if (typeof module !== "undefined") module.exports = {createLastLayer};

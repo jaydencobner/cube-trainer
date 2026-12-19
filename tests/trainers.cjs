@@ -90,6 +90,7 @@ async function run() {
 
   const experimental = home.methods.children[1];
   assert.equal(experimental.children[0].textContent,"Experimental");
+  assert.equal(experimental.children[2].href,"recognition.html");
   const zbDrill = page(experimental.children[1].href,true);
   const z = zbDrill.nodes;
   await z.start.click();

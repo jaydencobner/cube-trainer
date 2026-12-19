@@ -18,6 +18,12 @@ if (params.has("trainer")) {
       link.textContent = trainer.id.toUpperCase() + " · " + trainer.title;
       dropdown.append(link);
     }
+    if (method.id === "experimental") {
+      const lab = document.createElement("a");
+      lab.href = "recognition.html";
+      lab.textContent = "Recognition lab · Study any last-layer subset";
+      dropdown.append(lab);
+    }
     byId("methods").append(dropdown);
   }
 }
