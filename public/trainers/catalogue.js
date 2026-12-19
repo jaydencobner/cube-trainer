@@ -40,6 +40,12 @@ if (typeof module !== "undefined") {
   methods.push(advanced);
 }
 
+const zbRecognition = (typeof module === "undefined" ? buildZBRecognition :
+  require("./zb-recognition.js"))(fourLookSources);
+const experimental = {id:"experimental", title:"Experimental", trainers:[zbRecognition.trainer]};
+methods.push(experimental);
+activeMethods.push(experimental);
+
 const cubePalette = (() => {
   const colours = [
     { name: "White", fill: "#f3f5fa" }, { name: "Yellow", fill: "#ffda45" },
@@ -77,6 +83,7 @@ function bhPositions(view) {
 }
 
 function stickerColours(trainer, view, top) {
+  if (trainer.id === "zb") view = view.slice(1);
   if (trainer.id === "4lll") {
     return stickerColours(fourLookSources[view[0]],view.slice(1),top);
   }

@@ -9,7 +9,7 @@ const subset = (list, allowed, min) => Array.isArray(list) && list.length >= min
   new Set(list).size === list.length && list.every(x => allowed.includes(x));
 
 function answerIds(trainer,s,view) {
-  if (trainer.id !== "4lll") return s.cases;
+  if (!trainer.stages) return s.cases;
   return trainer.cases.filter(item => item.stage === view[0]).map(item => item.id);
 }
 

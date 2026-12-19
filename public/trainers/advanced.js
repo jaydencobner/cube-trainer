@@ -3,6 +3,21 @@
 // Case labels and reference orientations checked against SpeedCubeDB /a/3x3/PLL and /COLL.
 function advancedLastLayer(bh) {
   const pll = typeof module === "undefined" ? buildPLL(bh) : require("./pll-data.js")(bh);
+  const {corners,coll} = buildCollData();
+  const generate = typeof module === "undefined" ? buildZBLL : require("./zbll.js").buildZBLL;
+  const oll = typeof module === "undefined" ? buildOLL(fundamentals) : require("./oll.js").buildOLL(require("./fundamentals.js"));
+  const engine = typeof module === "undefined" ? createLastLayer : require("./last-layer.js").createLastLayer;
+  const makeCP = typeof module === "undefined" ? buildOLLCP : require("./ollcp.js");
+  const codes = typeof module === "undefined" ? ollCodes : require("./oll.js").ollCodes;
+  const reader = engine(coll,bh,collPairs);
+  const ollcp = makeCP(oll,coll,reader,codes());
+  const zbll = generate(corners,coll,collPairs);
+  const makeFull = typeof module === "undefined" ? build1LLL : require("./1lll.js").build1LLL;
+  const full = makeFull(reader,ollcp,zbll,bh);
+  return {id:"advanced", title:"Advanced last layer", trainers:[pll,coll,zbll,oll,ollcp,full]};
+}
+
+function buildCollData() {
   // Four triples around FR, RB, BL, LF. Each triple lists U then the two
   // side stickers clockwise. g,o,b,r run around a yellow top (y).
   const corners = {
@@ -73,17 +88,7 @@ function advancedLastLayer(bh) {
       return {id:name.toLowerCase(), name, group, views:[...unique.values()]};
     }),
   };
-  const generate = typeof module === "undefined" ? buildZBLL : require("./zbll.js").buildZBLL;
-  const oll = typeof module === "undefined" ? buildOLL(fundamentals) : require("./oll.js").buildOLL(require("./fundamentals.js"));
-  const engine = typeof module === "undefined" ? createLastLayer : require("./last-layer.js").createLastLayer;
-  const makeCP = typeof module === "undefined" ? buildOLLCP : require("./ollcp.js");
-  const codes = typeof module === "undefined" ? ollCodes : require("./oll.js").ollCodes;
-  const reader = engine(coll,bh,collPairs);
-  const ollcp = makeCP(oll,coll,reader,codes());
-  const zbll = generate(corners,coll,collPairs);
-  const makeFull = typeof module === "undefined" ? build1LLL : require("./1lll.js").build1LLL;
-  const full = makeFull(reader,ollcp,zbll,bh);
-  return {id:"advanced", title:"Advanced last layer", trainers:[pll,coll,zbll,oll,ollcp,full]};
+  return {corners,coll};
 }
 
 // Indices refer to the eight entries in a COLL view.
@@ -152,4 +157,4 @@ function subsetTrainer(trainer, group) {
   return {...trainer, group, cases, prompt, question:group + " · Which " + trainer.id.toUpperCase() + " case?"};
 }
 
-if (typeof module !== "undefined") module.exports = {advancedLastLayer, subsetTrainer, collPairs};
+if (typeof module !== "undefined") module.exports = {advancedLastLayer, subsetTrainer, collPairs, buildCollData};

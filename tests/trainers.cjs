@@ -56,13 +56,13 @@ function page(url, deterministic = false) {
       }
     `, context);
   }
-  return { nodes, document, advance: ms => clock += ms, data: vm.runInContext("fundamentals", context) };
+  return { nodes, document, expected:step=>vm.runInContext("zbRecognition.rounds[0]",context).find(q=>q.item.stage.toUpperCase()===step).item.name, advance: ms => clock += ms, data: vm.runInContext("fundamentals", context) };
 }
 
 async function run() {
   const home = page("").nodes;
   assert.equal(home.menu.hidden, false);
-  assert.equal(home.methods.children.length,1);
+  assert.equal(home.methods.children.length,2);
   for (const id of ["pll","coll","zbll","oll","ollcp","1lll","ep","bhd"]) {
     assert.equal(page("trainer.html?trainer="+id).redirect,"index.html?method=fundamentals");
   }
@@ -88,6 +88,29 @@ async function run() {
     assert.equal(nodes.setup.hidden, false);
   }
 
+  const experimental = home.methods.children[1];
+  assert.equal(experimental.children[0].textContent,"Experimental");
+  const zbDrill = page(experimental.children[1].href,true);
+  const z = zbDrill.nodes;
+  await z.start.click();
+  for (const [step,count] of [["OCLL",7],["CP",6],["BH",12]]) {
+    assert.equal(z.answers.children.length,count);
+    assert.ok(z.question.textContent.includes(step));
+    const before = z["cube-description"].textContent;
+    const submit = i => {
+      zbDrill.advance(100);
+      zbDrill.document.keydown({key:"1234567890-="[i],type:"keydown"});
+    };
+    // Deterministic selection uses the first linked round on every retry.
+    const expected = z.answers.children.findIndex(b=>b.value===zbDrill.expected(step));
+    assert.ok(expected>=0);
+    submit((expected+1)%count);
+    assert.equal(z.next.hidden,false);
+    z.next.click();
+    assert.equal(z["cube-description"].textContent,before);
+    submit(expected);
+  }
+  assert.equal(z["stage-label"].textContent,"Round 2 · 1/3 · OCLL");
   const sequence = page("trainer.html?trainer=4lll", true);
   await sequence.nodes.start.click();
   const press = key => {
@@ -264,6 +287,22 @@ async function run() {
   assert.equal(angleCodes.size,120);
   assert(masks.size > 8);
   const engine = require("../public/trainers/last-layer.js").createLastLayer(coll,bh,collPairs);
+  const drillData = require("../public/trainers/zb-recognition.js")({co,bh});
+  const orders = require("../public/trainers/deductions.js").cornerOrders;
+  assert.equal(drillData.rounds.length,472*16);
+  for (const [o,c,b] of drillData.rounds) {
+    const v = b.view.slice(1);
+    const reading = engine.readZBLL(v);
+    assert.equal(orders[c.item.label],reading.cp.join(""));
+    assert.equal(b.item.label,reading.pattern);
+    const [first,second,third] = [o,c,b].map(q=>stickerColours(drillData.trainer,q.view,"Yellow"));
+    assert(first.every((p,i)=>!p || (p.name==="Yellow" && second[i]===p)));
+    assert(second.every((p,i)=>!p || third[i]===p));
+    const refs = new Set(collPairs(v,o.item.label).flatMap(p=>p.indices));
+    assert.deepEqual(c.view.slice(1),v.slice(0,8).map((x,i)=>x===4 || refs.has(i) ? x : null));
+    const bhPaint = stickerColours(bh,reading.view,"Yellow");
+    assert(bhPaint.every((p,i)=>!p || third[i]===p));
+  }
   const zb = methods[1].trainers.find(t => t.id === "zbll");
   assert.equal(zb.groups.length,43);
   assert.equal(new Set(zb.cases.map(c => c.id)).size,493);
@@ -334,6 +373,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all six active trainers and 100 EO rounds passed.");
+  console.log("Navigation, all seven active trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

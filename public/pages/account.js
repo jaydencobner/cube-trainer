@@ -84,6 +84,7 @@ corner.onchange = edge.onchange = renderNicknames;
 
 function renderNicknames() {
   const trainer = nicknameTrainers.find(t => t.id === picker.value);
+  if (trainer.id === "zb") zbRecognition.prepare();
   const fields = el("nickname-fields");
   fields.replaceChildren();
   el("nickname-status").textContent = "";

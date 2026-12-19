@@ -115,6 +115,15 @@ test("local account lifecycle", async t => {
   await call("tracking", finalStep);
   const stored = await db.query("SELECT answer_ids FROM recognition WHERE attempt_id=$1",[finalStep.attempt.id]);
   assert.deepEqual(stored.rows[0].answer_ids.sort(),four.cases.filter(c=>c.stage==="bh").map(c=>c.id).sort());
+  const zb = methods.find(m=>m.id==="experimental").trainers[0];
+  const zbSession = {...session,id:randomUUID(),trainer:zb.id,revision:zb.revision,cases:zb.cases.map(c=>c.id)};
+  for (const [index,stage] of zb.stages.entries()) {
+    const item = zb.cases.find(c=>c.stage===stage);
+    const record = {...attempt,id:randomUUID(),ordinal:index+1,caseId:item.id,answer:item.id,view:item.views[0]};
+    await call("tracking",{session:zbSession,attempt:record});
+    const saved = await db.query("SELECT answer_ids FROM recognition WHERE attempt_id=$1",[record.id]);
+    assert.deepEqual(saved.rows[0].answer_ids,zb.cases.filter(c=>c.stage===stage).map(c=>c.id));
+  }
   const hidden = methods[0].trainers.find(t => t.id === "bhd").cases[0];
   await call("tracking", {
     session: {...session,id:randomUUID(),trainer:"bhd",revision:1,practice:{assisted:true},cases:["csc","oxo"]},
@@ -151,7 +160,7 @@ test("local account lifecycle", async t => {
   await call("delete", second);
   await call("login", { username:"cube" });
   assert.equal((await call("me")).id, owner);
-  assert.equal((await call("history")).length, 5 + advanced.length);
+  assert.equal((await call("history")).length, 8 + advanced.length);
   assert.equal((await call("me")).nicknames.bh.csc,"Double match");
   await call("nicknames",{...nick,names:{"csc-2-3":"Twins"}});
   assert.deepEqual((await call("me")).nicknames.bh,{csc:"Double match","csc-2-3":"Twins"});

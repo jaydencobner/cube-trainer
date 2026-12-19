@@ -2,11 +2,12 @@
 
 function initialiseTrainer(trainer) {
   const { cases } = trainer;
-  const sequence = trainer.id === "4lll" ? fourLookSession(trainer) : null;
+  const sequence = trainer.id === "4lll" ? fourLookSession(trainer) :
+    trainer.id === "zb" ? zbSession(trainer) : null;
   const isBH = trainer.id === "bh";
   const setupView = isBH && cases[0].views.length === 4 ? cases[0].views[0] : null;
   function labelFor(name,view) {
-    if (sequence) return sequence.label(name);
+    if (sequence) return sequence.label(name,view);
     if (!isBH) return caseLabel(trainer,name,view);
     const {id} = cases.find(item => item.name === name);
     const aliases = caseNicknames.bh;
@@ -123,16 +124,20 @@ function initialiseTrainer(trainer) {
     byId("score").textContent = correct + " / " + answered + " correct";
   }
 
-  function showRound(message = "Choose a case.") {
-    byId("why").hidden = true;
-    const pool = sequence ? sequence.pool() : cases.filter(({ name }) => selectedCases.has(name));
-    const colour = sequence?.colour ?? choose(colours.filter(({ name }) => selectedColours.has(name)));
+  function randomQuestion(pool,colour) {
     const chosenCase = choose(pool.filter(c => c.views.length > 1 ||
       c.name !== activeRound?.name || colour !== activeRound.colour));
     const views = chosenCase.views;
     const fresh = views.filter(view => activeRound?.name !== chosenCase.name ||
       activeRound.colour !== colour || activeRound.view !== view);
-    const view = choose(fresh.length ? fresh : views);
+    return {item:chosenCase,view:choose(fresh.length ? fresh : views)};
+  }
+
+  function showRound(message = "Choose a case.") {
+    byId("why").hidden = true;
+    const pool = sequence ? sequence.pool() : cases.filter(({ name }) => selectedCases.has(name));
+    const colour = sequence?.colour ?? choose(colours.filter(({ name }) => selectedColours.has(name)));
+    const {item:chosenCase,view} = sequence?.pick?.(choose) ?? randomQuestion(pool,colour);
     activeRound = { name: chosenCase.name, colour, view, pool, answered: false };
     if (sequence) sequence.present(colour);
     else byId("stage-label").textContent = "Case " + (answered + 1);

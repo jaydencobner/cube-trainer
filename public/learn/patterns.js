@@ -86,6 +86,7 @@ const lessons = {
 
 let fullCases;
 function recognise(id, view, colour) {
+  if (id === "zb") return [zbRecognition.lookup(view).name,zbReason(view)];
   if (id === "4lll") {
     const [stage,...stickers] = view;
     if (stage === "bh") {
