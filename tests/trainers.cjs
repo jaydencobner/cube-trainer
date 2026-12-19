@@ -267,8 +267,8 @@ async function run() {
       const expected = {
         Sune: {0:[[6,8],[8,14]], 6:[[8,2],[2,9]], 8:[[0,2],[2,12]], 2:[[6,0],[0,11]]},
         Antisune: {8:[[6,0],[0,11]], 6:[[0,2],[2,12]], 0:[[8,2],[2,9]], 2:[[6,8],[8,14]]},
-        T: {"0,6":[[8,2],[2,9]], "6,8":[[0,2],[2,12]], "2,8":[[6,0],[0,14]], "0,2":[[6,8],[8,11]]},
-        U: {"0,6":[[8,2],[2,9]], "6,8":[[0,2],[2,12]], "2,8":[[6,0],[0,14]], "0,2":[[6,8],[8,11]]},
+        T: {"0,6":[[8,2],[2,9]], "6,8":[[0,2],[2,12]], "2,8":[[6,0],[0,11]], "0,2":[[6,8],[8,14]]},
+        U: {"0,6":[[8,2],[2,9]], "6,8":[[0,2],[2,12]], "2,8":[[6,0],[0,11]], "0,2":[[6,8],[8,14]]},
       }[item.group];
       const oriented = [0,2,6,8].filter(i => v[coll.sides.indexOf(i)] === 4).join();
       assert.deepEqual(pairs.map(p => p.indices.map(i => coll.sides[i])),expected[oriented]);
@@ -299,6 +299,11 @@ async function run() {
     const [first,second,third] = [o,c,b].map(q=>stickerColours(drillData.trainer,q.view,"Yellow"));
     assert(first.every((p,i)=>!p || (p.name==="Yellow" && second[i]===p)));
     assert(second.every((p,i)=>!p || third[i]===p));
+    if (["U","T"].includes(o.item.label)) {
+      const visible = second.flatMap((p,i)=>p && p.name!=="Yellow" ? [i] : []);
+      if (v[0]===4 && v[2]===4) assert.deepEqual(visible,[6,8,14]);
+      if (v[2]===4 && v[5]===4) assert.deepEqual(visible,[0,6,11]);
+    }
     const refs = new Set(o.item.label==="Solved" ? [1,3,4,6] : collPairs(v,o.item.label).flatMap(p=>p.indices));
     assert.deepEqual(c.view.slice(1),v.slice(0,8).map((x,i)=>x===4 || refs.has(i) ? x : null));
     const bhPaint = stickerColours(bh,reading.view,"Yellow");

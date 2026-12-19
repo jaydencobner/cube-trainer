@@ -111,8 +111,8 @@ function collPairs(view, group) {
     // Same two top corners for both families. The second look uses the
     // nearer of these and the side sticker across the adjacent edge.
     const [other, shared, side] = view[0] === 4
-      ? (view[7] === 4 ? [5,2,1] : [7,5,3])
-      : (view[7] === 4 ? [0,2,6] : [7,0,4]);
+      ? (view[7] === 4 ? [5,2,1] : [7,5,4])
+      : (view[7] === 4 ? [0,2,6] : [7,0,3]);
     return [
       {label:"First look", indices:[other,shared]},
       {label:"Second look", indices:[shared,side]},
