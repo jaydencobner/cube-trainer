@@ -18,7 +18,7 @@ function buildZBRecognition({co,bh}) {
     stage,label,id:stage+"-"+label.toLowerCase(),name:stage.toUpperCase()+" · "+label,views:[]
   })));
   const trainer = {
-    id:"zb", revision:1, title:"Two-sided ZB recognition", stages:Object.keys(groups),
+    id:"zb", revision:2, title:"Two-sided ZB recognition", stages:Object.keys(groups),
     summary:"Recognise OCLL, CP and BH on one ZBLL case.",
     prompt:"OCLL → CP → BH. Keep the same angle. Each correct answer reveals more stickers on the same cube.",
     format:coll.format, fixed:coll.fixed, sides:[...coll.sides,10,13], cases

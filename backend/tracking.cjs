@@ -10,7 +10,7 @@ const subset = (list, allowed, min) => Array.isArray(list) && list.length >= min
 
 function answerIds(trainer,s,view) {
   if (!trainer.stages) return s.cases;
-  return trainer.cases.filter(item => item.stage === view[0]).map(item => item.id);
+  return trainer.cases.filter(item => item.stage === view[0] && (trainer.id !== "zb" || s.cases.includes(item.id))).map(item => item.id);
 }
 
 function validate(s, a) {
@@ -20,6 +20,17 @@ function validate(s, a) {
       !subset(s.colours, cubePalette.colours.map(c => c.name), 1) ||
       !["touch","desktop"].includes(s.device) || typeof s.zone !== "string" || s.zone.length > 80)
     return false;
+  if (trainer.id === "zb") {
+    const selected = trainer.cases.filter(c=>s.cases.includes(c.id));
+    const orientations = selected.filter(c=>c.stage==="ocll");
+    if (!orientations.length || !selected.some(c=>c.stage==="cp") ||
+        selected.filter(c=>c.stage==="bh").length<2) return false;
+    const angles = s.practice?.angles;
+    if (angles !== undefined) {
+      const groups = orientations.map(c=>c.views.map((_,i)=>c.id+"-"+i));
+      if (!subset(angles,groups.flat(),1) || groups.some(g=>!g.some(id=>angles.includes(id)))) return false;
+    }
+  }
   if (!a) return true;
   if (a.events !== undefined && (!Array.isArray(a.events) || a.events.length > 32 ||
       a.events.some((e, i) => !e || !["blur","focus","hidden","visible"].includes(e.kind) ||
@@ -44,6 +55,7 @@ async function saveTracking(user, data, transact, json) {
     return fail(400, "Invalid training record.");
   const definition = methods.flatMap(m => m.trainers).find(t => t.id === s.trainer);
   const settings = { cases: s.cases, colours: s.colours, format: definition.format ?? "last-layer-15-v1" };
+  if (s.trainer === "zb" && s.practice?.angles) settings.angles = s.practice.angles;
   if (s.trainer === "bhd") {
     settings.assisted = s.practice?.assisted === true;
     settings.labels = ["names","codes"].includes(s.practice?.labels) ? s.practice.labels : "both";

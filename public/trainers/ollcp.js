@@ -44,7 +44,7 @@ function buildOLLCP(oll, coll, engine, codes) {
     });
   });
   cases.sort((a,b) => groups.indexOf(a.group)-groups.indexOf(b.group) || (a.name < b.name ? -1 : 1));
-  return {id:"ollcp",title:"OLL with corner permutation",revision:1,
+  return {id:"ollcp",title:"OLL with corner permutation",revision:2,
     summary:"Read the OLL shape, then compare the COLL reference stickers.",
     prompt:"Keep the OLL shape in view as you compare the corners.",
     groupLabel:"OLL subset",groups,cases,fixed:[4],sides:coll.sides,format:coll.format};

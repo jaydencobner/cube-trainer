@@ -65,7 +65,7 @@ function buildCollData() {
     Diag: "ybr yob ygo yrg",
   };
   const coll = {
-    id:"coll", revision:7, title:"Corners of the last layer",
+    id:"coll", revision:8, title:"Corners of the last layer",
     summary:"Recognise COLL from two corner comparisons at any angle.",
     prompt:"Find the top colour on each corner. Compare the outer left sticker with its reference on the near corner, then do the same on the right.",
     groupLabel:"Corner orientation", groups:["Sune","Antisune","Pi","H","L","U","T","Oriented"],

@@ -124,6 +124,13 @@ test("local account lifecycle", async t => {
     const saved = await db.query("SELECT answer_ids FROM recognition WHERE attempt_id=$1",[record.id]);
     assert.deepEqual(saved.rows[0].answer_ids,zb.cases.filter(c=>c.stage===stage).map(c=>c.id));
   }
+  const focused = {...zbSession,id:randomUUID(),cases:["ocll-h","cp-solved","bh-csc","bh-asa"],practice:{angles:["ocll-h-0"]}};
+  const block = zb.cases.find(c=>c.id==="bh-csc");
+  const trial = {...attempt,id:randomUUID(),caseId:block.id,answer:block.id,view:block.views[0]};
+  await call("tracking",{session:{...focused,cases:focused.cases.slice(0,3)},attempt:trial},400);
+  await call("tracking",{session:focused,attempt:trial});
+  const resultZB = await db.query("SELECT answer_ids FROM recognition WHERE attempt_id=$1",[trial.id]);
+  assert.deepEqual(resultZB.rows[0].answer_ids,focused.cases.slice(2));
   const hidden = methods[0].trainers.find(t => t.id === "bhd").cases[0];
   await call("tracking", {
     session: {...session,id:randomUUID(),trainer:"bhd",revision:1,practice:{assisted:true},cases:["csc","oxo"]},
@@ -160,7 +167,7 @@ test("local account lifecycle", async t => {
   await call("delete", second);
   await call("login", { username:"cube" });
   assert.equal((await call("me")).id, owner);
-  assert.equal((await call("history")).length, 8 + advanced.length);
+  assert.equal((await call("history")).length, 9 + advanced.length);
   assert.equal((await call("me")).nicknames.bh.csc,"Double match");
   await call("nicknames",{...nick,names:{"csc-2-3":"Twins"}});
   assert.deepEqual((await call("me")).nicknames.bh,{csc:"Double match","csc-2-3":"Twins"});

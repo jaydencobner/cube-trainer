@@ -22,7 +22,7 @@ test("PostgreSQL storage", async t => {
 
     await t.test("repeatable setup and immutable catalogue", async () => {
       for (const [table, n] of Object.entries({
-        schema_migration: 6, trainer_revision: 14, case_definition: 4952, case_view: 95663,
+        schema_migration: 7, trainer_revision: 14, case_definition: 4953, case_view: 95972,
       })) assert.equal((await row("SELECT count(*)::int AS n FROM " + table)).n, n);
       const changed = structuredClone(methods);
       changed[0].trainers[0].title = "changed";
@@ -95,7 +95,7 @@ test("PostgreSQL storage", async t => {
       assert.equal(analyse(rows,{...options,since:Date.parse(rows[101].at)}).lines[0].points.length,1);
       await sql("DELETE FROM account WHERE id=$1", [owner]);
       assert.equal((await sql("SELECT * FROM recognition")).rowCount, 0);
-      assert.equal((await row("SELECT count(*)::int AS n FROM case_view")).n, 95663);
+      assert.equal((await row("SELECT count(*)::int AS n FROM case_view")).n, 95972);
     });
   } finally {
     await sql("ROLLBACK");

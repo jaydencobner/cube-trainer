@@ -107,6 +107,7 @@ function initialiseTrainer(trainer) {
     });
   }
 
+  const filters = sequence?.filters?.(selectedCases,makeChoices,updateSetup);
   function updateSetup() {
     byId("colour-count").textContent = selectedColours.size + " selected";
     byId("case-count").textContent = selectedCases.size + " selected";
@@ -116,6 +117,13 @@ function initialiseTrainer(trainer) {
     byId("start-hint").textContent = ready ? "Cases and colours are randomised." :
       pair ? "Select at least one axis and two cases." : "Select at least one colour and two cases.";
     if (sequence) byId("start-hint").textContent = ready ? "One top colour per round. A miss keeps you on the same step." : "Select a top colour.";
+    if (filters) {
+      const state = filters.update(previewColour);
+      byId("start").disabled = !selectedColours.size || !state.ready;
+      byId("start-hint").textContent = selectedColours.size ? state.hint : "Select a top colour.";
+      display(state.view,previewColour);
+      return;
+    }
     const preview = trainer.preview ?? cases[1].views[0];
     display(preview, previewColour);
   }
@@ -240,7 +248,7 @@ function initialiseTrainer(trainer) {
     starting = false;
     updateSetup();
     if (byId("start").disabled) return;
-    timing.start(cases.filter(c => selectedCases.has(c.name)).map(c => c.id), [...selectedColours], owner);
+    timing.start(cases.filter(c => selectedCases.has(c.name)).map(c => c.id), [...selectedColours], owner, filters?.settings());
     answered = correct = 0;
     activeRound = undefined;
     sequence?.reset();
@@ -254,6 +262,7 @@ function initialiseTrainer(trainer) {
     byId("score").hidden = false;
     updateScore();
     showRound();
+    if (filters) byId("stage").scrollIntoView?.({block:"start"});
   });
   next.addEventListener("click", () => showRound());
   function endSession() {

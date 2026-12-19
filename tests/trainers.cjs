@@ -111,6 +111,25 @@ async function run() {
     submit(expected);
   }
   assert.equal(z["stage-label"].textContent,"Round 2 · 1/3 · OCLL");
+  z.settings.click();
+  const [orientation,angles,permutation,patterns] = z["zb-options"].children;
+  for (const section of [orientation,permutation,patterns]) section.children[0].children[2].onclick();
+  assert(z.start.disabled);
+  orientation.children[1].children[2].click(); // H
+  permutation.children[1].children[0].click(); // Solved
+  const hAngles = angles.children[3].children[1].children;
+  assert.equal(hAngles.length,2);
+  hAngles[1].click();
+  patterns.children[1].children[0].click();
+  assert(z.start.disabled);
+  patterns.children[1].children[1].click();
+  assert(!z.start.disabled);
+  hAngles[0].click();
+  assert(z.start.disabled);
+  hAngles[0].click();
+  await z.start.click();
+  assert.equal(z["stage-label"].textContent,"Round 1 · 1/1 · BH");
+  assert.deepEqual(z.answers.children.map(b=>b.value),["BH · CsC","BH · AsA"]);
   const sequence = page("trainer.html?trainer=4lll", true);
   await sequence.nodes.start.click();
   const press = key => {
