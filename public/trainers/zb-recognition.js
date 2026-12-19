@@ -10,7 +10,7 @@ function buildZBRecognition({co,bh}) {
   const orders = browser ? cornerOrders : require("./deductions.js").cornerOrders;
   const cpNames = new Map(Object.entries(orders).map(([name,order])=>[order,name]));
   const groups = {
-    ocll:co.cases.map(c=>c.name),
+    ocll:[...co.cases.map(c=>c.name),"Solved"],
     cp:["Solved","diag","HoL","HoR","HoF","HoB"],
     bh:bh.cases.map(c=>c.name)
   };
@@ -44,13 +44,13 @@ function buildZBRecognition({co,bh}) {
     if (rounds.length) return;
     const build = browser ? buildZBLL : require("./zbll.js").buildZBLL;
     for (const item of build(corners,coll,pairs).cases) {
-      if (item.family === "Oriented") continue;
+      const orientation = item.family === "Oriented" ? "Solved" : item.family;
       for (const view of item.views) {
         const {cp,pattern} = engine.readZBLL(view);
         const refs = pairs(view,item.family).flatMap(pair=>pair.indices);
         const cornersOnly = view.slice(0,8);
         rounds.push([
-          question("ocll",item.family,cornersOnly.map(x=>x===4 ? x : null)),
+          question("ocll",orientation,cornersOnly.map(x=>x===4 ? x : null)),
           question("cp",cpNames.get(cp.join("")),cornersOnly.map((x,i)=>x===4 || refs.includes(i) ? x : null)),
           question("bh",pattern,view.slice(0,10))
         ]);

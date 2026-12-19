@@ -93,7 +93,7 @@ async function run() {
   const zbDrill = page(experimental.children[1].href,true);
   const z = zbDrill.nodes;
   await z.start.click();
-  for (const [step,count] of [["OCLL",7],["CP",6],["BH",12]]) {
+  for (const [step,count] of [["OCLL",8],["CP",6],["BH",12]]) {
     assert.equal(z.answers.children.length,count);
     assert.ok(z.question.textContent.includes(step));
     const before = z["cube-description"].textContent;
@@ -289,7 +289,8 @@ async function run() {
   const engine = require("../public/trainers/last-layer.js").createLastLayer(coll,bh,collPairs);
   const drillData = require("../public/trainers/zb-recognition.js")({co,bh});
   const orders = require("../public/trainers/deductions.js").cornerOrders;
-  assert.equal(drillData.rounds.length,472*16);
+  assert.equal(drillData.rounds.length,493*16);
+  assert.equal(drillData.rounds.filter(([o])=>o.item.label==="Solved").length,21*16);
   for (const [o,c,b] of drillData.rounds) {
     const v = b.view.slice(1);
     const reading = engine.readZBLL(v);
@@ -298,7 +299,7 @@ async function run() {
     const [first,second,third] = [o,c,b].map(q=>stickerColours(drillData.trainer,q.view,"Yellow"));
     assert(first.every((p,i)=>!p || (p.name==="Yellow" && second[i]===p)));
     assert(second.every((p,i)=>!p || third[i]===p));
-    const refs = new Set(collPairs(v,o.item.label).flatMap(p=>p.indices));
+    const refs = new Set(o.item.label==="Solved" ? [1,3,4,6] : collPairs(v,o.item.label).flatMap(p=>p.indices));
     assert.deepEqual(c.view.slice(1),v.slice(0,8).map((x,i)=>x===4 || refs.has(i) ? x : null));
     const bhPaint = stickerColours(bh,reading.view,"Yellow");
     assert(bhPaint.every((p,i)=>!p || third[i]===p));

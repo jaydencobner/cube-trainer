@@ -15,6 +15,7 @@ function zbLabel(item,view) {
 function zbReason(view) {
   const item = zbRecognition.lookup(view);
   if (item.stage === "ocll") {
+    if (item.label === "Solved") return "All four corners show the top colour on top. Continue with PLL corner recognition."
     const markers = zbRecognition.trainer.sides.filter((_,i)=>view[i+1]===4);
     return lessons.co.read(markers)[1];
   }
