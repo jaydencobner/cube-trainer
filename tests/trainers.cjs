@@ -94,15 +94,16 @@ async function run() {
     sequence.advance(100);
     sequence.document.keydown({key,type:"keydown"});
   };
-  for (const [step,count] of [["EO",3],["CO",7],["CP",5],["EPLL",4]]) {
+  for (const [step,count] of [["EO",3],["CO",7],["CP",5],["BH",11]]) {
     const {question, answers, next} = sequence.nodes;
-    assert.equal(question.textContent,"Which "+step+" case is this?");
+    assert.equal(question.textContent,step === "BH" ? "Which BH pattern is this?" : "Which "+step+" case is this?");
     assert.equal(answers.children.length,count);
-    if (step === "EPLL") assert.deepEqual(answers.children.map(b=>b.children[0]),["H","Ua","Ub","Z"]);
+    if (step === "BH") assert.deepEqual(answers.children.map(b=>b.children[0]),
+      ["Zebra","Poles","X-ray","Lion","Rhino","Ladder","Rope","Lightning","Rain","Loop","Ring"]);
     press("2");
     assert.equal(next.hidden,false);
     next.click();
-    assert.equal(question.textContent,"Which "+step+" case is this?");
+    assert.equal(question.textContent,step === "BH" ? "Which BH pattern is this?" : "Which "+step+" case is this?");
     press(step === "EO" ? "2" : "1");
   }
   assert.equal(sequence.nodes["stage-label"].textContent,"Round 2 · 1/4 · EO");
@@ -156,9 +157,10 @@ async function run() {
     assert.equal(labels.get(mirror.join()), [...item.name].reverse().join(""));
   }
   const four = methods[0].trainers.find(t => t.id === "4lll");
-  for (const item of four.cases.filter(c=>c.stage === "epll")) {
+  for (const item of four.cases.filter(c=>c.stage === "bh")) {
     for (const view of item.views) {
-      assert.equal(view[5],"Solved");
+      assert.equal(view.length,5);
+      assert.notEqual(item.label,"CsC");
       assert.deepEqual(stickerColours(four,view,"Yellow"),stickerColours(bh,view.slice(1,5),"Yellow"));
     }
   }

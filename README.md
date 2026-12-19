@@ -104,7 +104,7 @@ Old credential values remain in PostgreSQL but the app no longer reads them.
 
 ## Statistics
 
-Sign in, open Statistics and select 4LLL, EPLL · Ua, Top colour and Median time.
+Sign in, open Statistics and select 4LLL, BH · OsO, Top colour and Median time.
 Choose 50 for an independent rolling median of the most recent 50 correct responses per colour.
 Use Individual attempts for short histories. The period limits display dates and summary totals.
 Windows can include earlier attempts. Times exclude mistakes, accuracy includes them, and both
@@ -115,7 +115,7 @@ for one trainer. Filtering and aggregation run in the browser.
 
 Run `npm run db:setup` after updating to register BH. Choose Fundamentals → BH.
 The labels follow the [ZBTrain edge notation](https://zbtrain.vercel.app/guide/case-names.html).
-BH asks for the four-sticker pattern, including CsC. The final step of Fundamentals → 4LLL uses BH stickers to practise H, Z, Ua and Ub.
+BH asks for the four-sticker pattern, including CsC. The final step of Fundamentals → 4LLL asks for the BH nickname. The 11 upright patterns exclude Block because the last layer would already be solved.
 
 Advanced last-layer drills are paused until smart cube input is available. Existing attempts remain in History.
 Use 1 through 9, 0, - and = in displayed order, or select a mirror pair to drill it alone.

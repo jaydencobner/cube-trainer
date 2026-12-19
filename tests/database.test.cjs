@@ -22,7 +22,7 @@ test("PostgreSQL storage", async t => {
 
     await t.test("repeatable setup and immutable catalogue", async () => {
       for (const [table, n] of Object.entries({
-        schema_migration: 5, trainer_revision: 13, case_definition: 4920, case_view: 87525,
+        schema_migration: 5, trainer_revision: 13, case_definition: 4927, case_view: 87525,
       })) assert.equal((await row("SELECT count(*)::int AS n FROM " + table)).n, n);
       const changed = structuredClone(methods);
       changed[0].trainers[0].title = "changed";

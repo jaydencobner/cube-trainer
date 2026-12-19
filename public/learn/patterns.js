@@ -88,11 +88,11 @@ let fullCases;
 function recognise(id, view, colour) {
   if (id === "4lll") {
     const [stage,...stickers] = view;
-    if (stage === "epll") {
-      const [name] = readEP(stickers);
-      const [code] = readBH(stickers);
-      const pattern = caseNicknames.bh?.[code.toLowerCase()] || bhGuideNames[code];
-      return ["EPLL · "+name,"Corners solved · "+pattern+" → "+name+"."];
+    if (stage === "bh") {
+      const [code,reason] = readBH(stickers);
+      const id = code.toLowerCase();
+      const pattern = caseNicknames["4lll"]?.["bh-"+id] || caseNicknames.bh?.[id] || bhGuideNames[code];
+      return ["BH · "+code,reason.replace(code,()=>pattern)];
     }
     const [name,reason] = recognise(stage,stickers,colour);
     return [stage.toUpperCase()+" · "+name,reason];

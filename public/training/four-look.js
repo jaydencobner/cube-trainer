@@ -14,6 +14,9 @@ function fourLookSession(trainer) {
     label(name) {
       const item = items.get(name);
       const alias = caseNicknames[trainer.id]?.[item.id];
+      if (item.stage === "bh") {
+        return alias || caseNicknames.bh?.[item.id.slice(3)] || bhGuideNames[item.label];
+      }
       return alias ? item.label+" · "+alias : caseLabel(fourLookSources[item.stage],item.label);
     },
     pool() { return trainer.cases.filter(item => item.stage === stage()); },
@@ -21,7 +24,7 @@ function fourLookSession(trainer) {
       colour = top;
       const current = stage().toUpperCase();
       byId("stage-label").textContent = "Round "+round+" · "+(step+1)+"/4 · "+current;
-      byId("question").textContent = "Which "+current+" case is this?";
+      byId("question").textContent = current === "BH" ? "Which BH pattern is this?" : "Which "+current+" case is this?";
       byId("next").textContent = "Try another "+current+" case";
     },
     advance() {

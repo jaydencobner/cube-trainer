@@ -19,23 +19,25 @@ const bhDeductions = buildDeductions(bhDisplay,pllData);
 methods[0].trainers.push(bhDeductions);
 
 const fourLookSources = Object.fromEntries(methods[0].trainers
-  .filter(t => ["eo","co","cp"].includes(t.id)).map(t => [t.id,t]));
-fourLookSources.epll = pllData;
+  .filter(t => ["eo","co","cp","bh"].includes(t.id)).map(t => [t.id,t]));
 function fourLookTrainer() {
-  const stages = ["eo","co","cp","epll"];
+  const stages = ["eo","co","cp","bh"];
   const cases = stages.flatMap(stage => fourLookSources[stage].cases.flatMap(item => {
-    const views = stage === "epll" ? item.views.filter(view => view[4] === "Solved") : item.views;
+    // After CP, the corner is upright and both edges are oriented.
+    // Block would mean the last layer is already solved.
+    if (stage === "bh" && item.name === "CsC") return [];
+    const views = stage === "bh" ? item.views.filter(view => view.length === 4) : item.views;
     if (!views.length) return [];
-    // Prefix IDs and views so CO H and EPLL H remain distinct in history.
+    // Keep stage IDs distinct in session history.
     return [{
       id:stage+"-"+item.id, name:stage.toUpperCase()+" · "+item.name,
       stage, label:item.name, views:views.map(view => [stage,...view])
     }];
   }));
   return {
-    id:"4lll", revision:1, title:"Four-look last layer", stages, cases,
-    summary:"Identify EO, CO, CP and EPLL in sequence.",
-    prompt:"EO → CO → CP → EPLL. Get each step right to advance. After CP, the corners are solved. Read the BH stickers to finish the round."
+    id:"4lll", revision:2, title:"Four-look last layer", stages, cases,
+    summary:"Identify EO, CO, CP and BH in sequence.",
+    prompt:"EO → CO → CP → BH. Get each step right to advance. After CP, the corners are solved. Choose the BH pattern to finish the round."
   };
 }
 methods[0].trainers.push(fourLookTrainer());
@@ -78,8 +80,6 @@ function bhPositions(view) {
 
 function stickerColours(trainer, view, top) {
   if (trainer.id === "4lll") {
-    // The PLL group at the end of the view is metadata, not a corner twist.
-    if (view[0] === "epll") return stickerColours(bhDisplay,view.slice(1,5),top);
     return stickerColours(fourLookSources[view[0]],view.slice(1),top);
   }
   const { colours, rings } = cubePalette;
