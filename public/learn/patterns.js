@@ -97,10 +97,6 @@ function recognise(id, view, colour) {
     const [name,reason] = recognise(stage,stickers,colour);
     return [stage.toUpperCase()+" · "+name,reason];
   }
-  if (id === "bhd") {
-    const row = bhSequence(view);
-    return [row.sequence[view[7]], row.sequence.join(" → ")];
-  }
   if (id === "1lll") {
     const reading = read1LLL(lastLayer,view);
     fullCases ??= new Map(zbTrainers["1lll"].cases.map(c => [c.id,c]));

@@ -1,5 +1,12 @@
 "use strict";
 
+const bhGuideNames = {
+  CsC:"Block", AsA:"Zebra", OsO:"Poles", OxO:"X-ray",
+  CsA:"Lion", AsC:"Rhino", CsO:"Ladder", OsC:"Rope",
+  AsO:"Lightning", OsA:"Rain", CxO:"Loop", OxC:"Ring"
+};
+
+
 // The first comparison always starts at the front edge, even when crossing.
 function readBH([front, leftCorner, rightCorner, right]) {
   const a = relation(front,leftCorner), b = relation(right,rightCorner);

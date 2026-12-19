@@ -63,7 +63,7 @@ async function run() {
   const home = page("").nodes;
   assert.equal(home.menu.hidden, false);
   assert.equal(home.methods.children.length,1);
-  for (const id of ["pll","coll","zbll","oll","ollcp","1lll","ep"]) {
+  for (const id of ["pll","coll","zbll","oll","ollcp","1lll","ep","bhd"]) {
     assert.equal(page("trainer.html?trainer="+id).redirect,"index.html?method=fundamentals");
   }
   const route = "index.html?method=fundamentals";
@@ -73,7 +73,7 @@ async function run() {
   assert.equal(dropdown.open, true);
   assert.equal(dropdown.children[0].textContent, "Fundamentals");
   const cards = dropdown.children.slice(1);
-  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","aoc","bh","bhd","4lll"].map(id => "trainer.html?trainer=" + id));
+  assert.deepEqual(cards.map(c => c.href), ["eo","co","cp","aoc","bh","4lll"].map(id => "trainer.html?trainer=" + id));
   for (const card of cards) {
     const { nodes, document, advance } = page(card.href);
     assert.equal(nodes.home.href, route);
@@ -334,6 +334,6 @@ async function run() {
     nodes.answers.children[answer].click();
     assert.equal(nodes.score.textContent, (i + 1) + " / " + (i + 1) + " correct");
   }
-  console.log("Navigation, all seven active trainers and 100 EO rounds passed.");
+  console.log("Navigation, all six active trainers and 100 EO rounds passed.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

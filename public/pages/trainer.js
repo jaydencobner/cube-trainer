@@ -49,7 +49,7 @@ else {
     caseNicknames = user?.nicknames ?? {};
     if (user) {
       const link = byId("nickname-link");
-      link.href = "account.html?trainer=" + (trainer.id === "bhd" ? "bh" : trainer.id) + (drill.group ? "&group=" + encodeURIComponent(drill.group) : "") + (drill.edgeQuery ?? "") + "#nicknames";
+      link.href = "account.html?trainer=" + trainer.id + (drill.group ? "&group=" + encodeURIComponent(drill.group) : "") + (drill.edgeQuery ?? "") + "#nicknames";
       link.hidden = false;
     }
     initialiseTrainer(drill);

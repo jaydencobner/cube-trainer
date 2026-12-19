@@ -7,17 +7,6 @@ const methods = [
 
 // Keep archived definitions available to storage and historical reports.
 // Only the active methods ship to the browser and appear in the public API.
-const activeMethods = methods.slice();
-const bhDisplay = methods[0].trainers.find(t => t.id === "bh");
-if (typeof module !== "undefined") {
-  methods.push(require("./advanced.js").advancedLastLayer(bhDisplay));
-}
-const pllData = typeof module === "undefined" ? buildPLL(bhDisplay) :
-  methods[1].trainers.find(t => t.id === "pll");
-const buildDeductions = typeof module === "undefined" ? deductionTrainer : require("./deductions.js").deductionTrainer;
-const bhDeductions = buildDeductions(bhDisplay,pllData);
-methods[0].trainers.push(bhDeductions);
-
 const fourLookSources = Object.fromEntries(methods[0].trainers
   .filter(t => ["eo","co","cp","bh"].includes(t.id)).map(t => [t.id,t]));
 function fourLookTrainer() {
@@ -41,6 +30,15 @@ function fourLookTrainer() {
   };
 }
 methods[0].trainers.push(fourLookTrainer());
+const activeMethods = methods.slice();
+if (typeof module !== "undefined") {
+  const bh = fourLookSources.bh;
+  const advanced = require("./advanced.js").advancedLastLayer(bh);
+  const archived = require("./deductions.js").deductionTrainer(bh,advanced.trainers.find(t => t.id === "pll"));
+  // Keep historical BH deduction records linked to their original method.
+  methods[0] = {...methods[0], trainers:[...methods[0].trainers, archived]};
+  methods.push(advanced);
+}
 
 const cubePalette = (() => {
   const colours = [
